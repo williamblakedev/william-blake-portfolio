@@ -8,7 +8,7 @@ export function Projects() {
       id="projects"
       eyebrow="Projects"
       title="Work that had to be correct."
-      intro="Clinical production software and AI-backed product work, both built in teams."
+      intro="Clinical production software and AI-backed products, built in teams and on my own."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         {site.projects.map((project, index) => (
@@ -45,7 +45,7 @@ export function Projects() {
                   </li>
                 ))}
               </ul>
-              {project.href ? (
+              {"href" in project && project.href ? (
                 <a
                   href={project.href}
                   target="_blank"

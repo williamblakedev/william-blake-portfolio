@@ -118,6 +118,25 @@ export const site = {
       role: "Team of 4 — I designed the frontend, including the dashboard and button interactions.",
       href: "https://github.com/rafaelmarcoo/trivia-on-tap",
     },
+    {
+      name: "homelab-mcp",
+      year: "2026",
+      status: "Open source",
+      description:
+        "Five MCP servers that let Claude run my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker. The real work is in what the agent can't do. It has no shell access, and allowlists are checked on both ends. The router gets a rate-limited, read-only path because it crashes on bad requests, and secrets are redacted before any log search. Ships with an eval that scores whether a model uses the tools safely, including a prompt-injection case.",
+      stack: ["Python", "MCP", "Claude API", "SSH", "pytest"],
+      role: "Solo — design, build, tests and the agent eval.",
+      href: "https://github.com/williamblakedev/homelab-mcp",
+    },
+    {
+      name: "Clinx",
+      year: "2026",
+      status: "In development",
+      description:
+        "Clinical PDF extraction. Claude pulls demographics, vitals and labs out of reports and scans, every value keeps a link to its source page, and reviewers correct it side by side with the PDF. Includes four-eyes approval, a hash-chained audit log, FHIR export and per-tenant data. A synthetic benchmark measures field-level accuracy across document layouts without touching real patient data.",
+      stack: ["FastAPI", "Celery", "PostgreSQL", "Next.js", "Claude API", "Docker"],
+      role: "Solo — architecture, pipeline, review UI and evaluation.",
+    },
   ],
   services: {
     eyebrow: "Freelance",
