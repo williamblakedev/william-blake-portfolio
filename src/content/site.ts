@@ -4,9 +4,9 @@ export const site = {
   location: "Auckland, New Zealand",
   url: "https://williamblake.dev",
   email: "william.blake021@gmail.com",
-  linkedin: "https://linkedin.com/in/william-blake-88735936b",
-  githubProfile: "https://github.com/wblake3",
-  github: "https://github.com/wblake3/william-blake-portfolio",
+  linkedin: "https://www.linkedin.com/in/williamblake-dev",
+  githubProfile: "https://github.com/williamblakedev",
+  github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   hero: {
     eyebrow: "Software Engineer · Dimension Software · Auckland",

@@ -3,7 +3,7 @@
 Personal site for [William Blake](https://linkedin.com/in/william-blake-88735936b), a software engineer based in Auckland. Built with Next.js, TypeScript, and Tailwind CSS to showcase product-minded engineering work across AI, healthcare, energy, and full-stack product delivery.
 
 - Live: [williamblake.dev](https://williamblake.dev)
-- Source: [github.com/wblake3/william-blake-portfolio](https://github.com/wblake3/william-blake-portfolio)
+- Source: [github.com/williamblakedev/william-blake-portfolio](https://github.com/williamblakedev/william-blake-portfolio)
 - Custom domain: `williamblake.dev` (live on Vercel)
 
 The portfolio content is centralized in a single file: [`src/content/site.ts`](src/content/site.ts).
