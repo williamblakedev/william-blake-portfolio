@@ -9,9 +9,9 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   hero: {
-    eyebrow: "Software Engineer · Dimension Software · Auckland",
+    eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
-    lede: "Software Engineer at Dimension Software. Working across SQL, Python, React and TypeScript, building APIs and MCP integrations — shipping production systems people can trust.",
+    lede: "Software Engineer at Dimension Software. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake in the mountains",
     primaryCta: { label: "View work", href: "#projects" },
@@ -21,14 +21,15 @@ export const site = {
     eyebrow: "About",
     title: "Build it, ship it, stay with it.",
     body: [
-      "I have commercial experience shipping production software in healthcare and energy — two messy, high-stakes domains where the software has to be correct. Comfortable building features from the ground up, owning them through go-live, and becoming useful in a complex domain quickly.",
-      "I am now a Software Engineer at Dimension Software, where a lot of my work is connecting AI to real systems through MCP (Model Context Protocol) servers. Before that I led a five-person capstone team that shipped a clinical tool for Health New Zealand. I use AI tools well (Cursor, Claude, Copilot), then review the result. Based in Auckland.",
+      "I'm a Software Engineer at Dimension Software, where most of my work is AI engineering and tooling over data: MCP (Model Context Protocol) servers that let Claude read from, and carefully change, an industrial asset-management platform and the SQL and PI System data behind it.",
+      "The interesting part isn't getting a model to call an API. It's making that safe to use on real systems: read-only by default, every change previewed and approved first, logged, and reversible. I test assistant behaviour with evaluations instead of trusting prompts, and I review everything AI writes before it ships.",
+      "Before Dimension I shipped production software in healthcare and energy: a clinical tool I led as a five-person capstone team for Health New Zealand, and a fault-detection model on Azure at Top Energy. Both taught me to get useful in a messy, high-stakes domain quickly. Based in Auckland.",
     ],
     interests: [
-      "AI integrations",
-      "APIs & MCPs",
-      "Hard product problems",
-      "Complex domains",
+      "AI tooling & MCP",
+      "Data & SQL",
+      "Safe-by-default agents",
+      "Evals",
       "Production reliability",
     ],
   },
@@ -39,10 +40,13 @@ export const site = {
       org: "Dimension Software",
       dates: "Sep 2026 — Present",
       summary:
-        "Full-stack feature work, plus the MCP servers that let AI tools read from and act on real business systems.",
+        "AI engineering and tooling over industrial data: the MCP servers and APIs that let AI assistants read from and act on real systems, plus full-stack feature work.",
       points: [
+        "Build and maintain a Python MCP server and plugin that gives Claude read access, and guarded write access, to an industrial asset-management platform: its pages, SQL data sources and the AVEVA PI System behind it.",
+        "Designed the safety model: production is read-only by default, every change is previewed and needs an explicit yes, and each one is logged and can be rolled back.",
+        "Wrote task skills and an evaluation harness so assistant behaviour can be tested and regressions caught, rather than relying on prompts alone.",
+        "Connected the assistant to the team's engineering workflow (Jira, Harvest, Zendesk, Gitea) and ship it to engineers as versioned releases.",
         "Ship features end to end, from the database and back-end services through to the screens people use.",
-        "Design and integrate APIs, and build MCP (Model Context Protocol) servers and integrations that let AI tools work with real business systems.",
       ],
     },
     {
@@ -99,9 +103,28 @@ export const site = {
   ],
   projects: [
     {
+      name: "AI tooling for an industrial data platform",
+      year: "2026",
+      status: "In daily use",
+      featured: true,
+      description:
+        "An MCP server and plugin that lets Claude work with an industrial asset-management platform and the SQL and PI System data behind it. Engineers use it to build and check pages, query and diagnose data sources, and trace stale or broken tags, with the assistant doing the legwork and a person approving every change.",
+      highlights: [
+        "Preview, approve, apply, roll back: no write happens without an explicit yes, and every change is logged and reversible.",
+        "Read-only on production and client systems by default; writes are limited to a development sandbox until approved.",
+        "Skills and an evaluation harness test how the assistant behaves, so changes to prompts and tools don't quietly break it.",
+        "Job state carries across sessions and ties back to tickets and timesheets, so work isn't lost between conversations.",
+      ],
+      stack: ["Python", "MCP", "Claude", "SQL", "AVEVA PI System", "REST APIs"],
+      role: "I design, build and release it. It's internal to Dimension Software, so there's no public repository; I'm happy to walk through it in an interview.",
+      href: null,
+    },
+    {
       name: "ISNCSCI Assessment Tool",
       year: "2025",
       status: "Production",
+      featured: false,
+      highlights: [],
       description:
         "React/TypeScript web app for neurological classification of spinal cord injuries, deployed at a major NZ hospital. Assessment views, draft/status workflows and reusable hooks in a high-stakes clinical setting — software that had to be correct when a clinician was with a patient, not only in a demo.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
@@ -112,6 +135,8 @@ export const site = {
       name: "Trivia on Tap",
       year: "2024",
       status: "Shipped",
+      featured: false,
+      highlights: [],
       description:
         "Full-stack pub quiz with OpenAI for live question generation, plus scoring, persistence and multi-user flows. Built to make an AI-backed product usable rather than leaving it as a prototype.",
       stack: ["React", "TypeScript", "Tailwind", "Supabase", "OpenAI API"],
@@ -125,6 +150,12 @@ export const site = {
     intro:
       "Stuck copying data between Xero, Shopify, spreadsheets and email? I build small, reliable automations that take the manual work off your plate.",
     offers: [
+      {
+        name: "AI assistants",
+        description:
+          "Connect AI tools like Claude to your own data and systems through MCP servers, so they can look things up and take action safely: read-only by default, approval before any change, and a record of what was done.",
+        examples: ["Claude", "OpenAI API", "MCP", "Python"],
+      },
       {
         name: "Workflow automation",
         description:
@@ -143,16 +174,10 @@ export const site = {
           "Turn the spreadsheet everyone edits into one live view of the numbers that matter, refreshed automatically.",
         examples: ["SQL", "PostgreSQL", "React", "Charts"],
       },
-      {
-        name: "AI assistants",
-        description:
-          "Connect AI tools like Claude to your own data and systems through MCP servers, so they can look things up and take action safely.",
-        examples: ["Claude", "OpenAI API", "MCP"],
-      },
     ],
     process: [
       { step: "Consult", detail: "A free first chat about the problem and what a fix looks like." },
-      { step: "Scope", detail: "We agree the scope and pricing together, in writing." },
+      { step: "Scope", detail: "I write up the scope and price for you to agree before any work starts." },
       { step: "Build", detail: "Working software, usually in one to three weeks." },
       { step: "Support", detail: "Optional monthly maintenance once it's live." },
     ],
@@ -175,33 +200,36 @@ export const site = {
   },
   skillGroups: [
     {
-      label: "Core stack",
+      label: "AI engineering",
+      items: [
+        "MCP servers",
+        "Claude",
+        "Tool & skill design",
+        "Agent evals",
+        "Human-approval workflows",
+        "OpenAI API",
+      ],
+    },
+    {
+      label: "Data & backend",
       items: [
         "SQL",
+        "PostgreSQL",
         "Python",
+        "Java",
+        "REST APIs",
+        "AVEVA PI System",
+        "Azure",
+        "FME",
+      ],
+    },
+    {
+      label: "Frontend & tools",
+      items: [
         "React",
         "TypeScript",
-        "REST APIs",
-        "MCP",
-      ],
-    },
-    {
-      label: "AI & cloud",
-      items: [
-        "AI integrations",
-        "Claude",
-        "OpenAI API",
-        "Azure",
-      ],
-    },
-    {
-      label: "Languages & tools",
-      items: [
-        "JavaScript",
-        "Java",
         "Next.js",
         "Node.js",
-        "PostgreSQL",
         "Git",
         "Cursor",
         "Copilot",
