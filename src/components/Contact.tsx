@@ -15,7 +15,8 @@ export function Contact() {
         <div className="glass flex flex-col gap-8 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <p className="max-w-xl text-base leading-7 text-muted sm:text-lg">
             Auckland-based Software Engineer at Dimension Software. Taking on
-            freelance automation and integration work for small businesses.{" "}
+            freelance work for small businesses: AI assistants, MCP servers,
+            skills and automation.{" "}
             <Link
               href="/services"
               className="font-medium text-accent-deep transition-colors hover:text-accent"
