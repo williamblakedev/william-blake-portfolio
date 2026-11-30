@@ -145,34 +145,34 @@ export const site = {
     },
   ],
   services: {
-    eyebrow: "Freelance",
-    title: "Automations and integrations for small businesses.",
+    eyebrow: "Freelance · AI systems & automation",
+    title: "AI that knows your business and works in your tools.",
     intro:
-      "Stuck copying data between Xero, Shopify, spreadsheets and email? I build small, reliable automations that take the manual work off your plate.",
+      "I set up the AI layer for small teams: Claude connected to your systems through MCP servers, skills that teach it how you work, and data structured so it can use it. Safe by default: nothing changes without your approval.",
     offers: [
       {
-        name: "AI assistants",
+        name: "Connect: AI assistants on your systems",
         description:
-          "Connect AI tools like Claude to your own data and systems through MCP servers, so they can look things up and take action safely: read-only by default, approval before any change, and a record of what was done.",
-        examples: ["Claude", "OpenAI API", "MCP", "Python"],
+          "Connect Claude or ChatGPT to the tools you already use, like Xero, Shopify, Google Sheets or your database, through custom MCP servers. It can look things up and take action for you: read-only by default, approval before any change, and a record of what was done.",
+        examples: ["MCP servers", "Claude", "OpenAI API", "Python"],
       },
       {
-        name: "Workflow automation",
+        name: "Teach: skills for how your team works",
         description:
-          "Replace a manual, repetitive task with something that runs on its own: syncing orders, chasing invoices, filing documents, sending reports.",
-        examples: ["Xero", "Shopify", "Google Sheets", "Email"],
+          "Turn your processes, checklists and house style into Claude Skills, so the assistant quotes, writes up jobs or answers customers the way you would, every time. Tested with evaluations so it stays reliable as things change.",
+        examples: ["Claude Skills", "Agent workflows", "Prompt & tool design", "Evals"],
       },
       {
-        name: "Integrations & APIs",
+        name: "Structure: AI-ready data",
         description:
-          "Connect two systems that don't talk to each other, with error handling and alerts so it keeps working when something upstream changes.",
-        examples: ["REST APIs", "Webhooks", "Python", "TypeScript"],
+          "Pull scattered spreadsheets, documents and exports into one clean, structured source the assistant can rely on, with a live dashboard on top if you want one.",
+        examples: ["Data structuring", "Knowledge base", "SQL", "PostgreSQL", "Dashboards"],
       },
       {
-        name: "Dashboards & reporting",
+        name: "Automate: workflows & integrations",
         description:
-          "Turn the spreadsheet everyone edits into one live view of the numbers that matter, refreshed automatically.",
-        examples: ["SQL", "PostgreSQL", "React", "Charts"],
+          "Replace manual, repetitive work with something that runs on its own, like syncing orders, chasing invoices or sending reports, and connect systems that don't talk to each other, with alerts when something upstream breaks.",
+        examples: ["Workflow automation", "Xero", "Shopify", "REST APIs", "Webhooks"],
       },
     ],
     process: [

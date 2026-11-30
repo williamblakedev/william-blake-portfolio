@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Services } from "@/components/Services";
 import { site } from "@/content/site";
 
-const title = `Freelance automation & integrations — ${site.name}`;
+const title = `AI assistants, MCP servers & automation for small business — ${site.name}`;
 const description =
-  "Workflow automation, integrations, dashboards and AI assistants for small businesses in New Zealand.";
+  "Custom AI assistants for small businesses in New Zealand: MCP servers that connect Claude to your tools, Claude Skills for your processes, AI-ready data, and workflow automation.";
 
 export const metadata: Metadata = {
   title,
