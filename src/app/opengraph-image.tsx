@@ -29,7 +29,7 @@ export default function OpenGraphImage() {
             fontWeight: 600,
           }}
         >
-          Software Engineer · Dimension Software · Auckland
+          Software Engineer · AI tooling & data · Auckland
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2 }}>
@@ -44,8 +44,8 @@ export default function OpenGraphImage() {
               color: "#4a6278",
             }}
           >
-            Production software in healthcare and energy. Now building MCP
-            integrations at Dimension Software.
+            AI engineering and tooling over data: MCP servers that let AI
+            assistants work safely with live systems.
           </div>
         </div>
       </div>
