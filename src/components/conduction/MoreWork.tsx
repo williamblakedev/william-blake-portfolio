@@ -2,7 +2,13 @@ import { site } from "@/content/site";
 import { Rail } from "./Rail";
 
 // Newest first; the order reads as a ledger rather than a card grid.
-const ORDER = ["Clinx", "homelab-mcp", "ISNCSCI Assessment Tool", "Trivia on Tap"];
+const ORDER = [
+  "AI tooling for an industrial data platform",
+  "Clinx",
+  "homelab-mcp",
+  "ISNCSCI Assessment Tool",
+  "Trivia on Tap",
+];
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -35,6 +41,16 @@ export function MoreWork() {
                     <p className="label text-signal">{p.status}</p>
                   </div>
                   <p className="mt-4 text-[1.05rem] leading-relaxed text-ink-2">{p.description}</p>
+                  {p.highlights.length > 0 ? (
+                    <ul className="mt-4 space-y-2 text-[1rem] leading-relaxed text-ink-2">
+                      {p.highlights.map((h) => (
+                        <li key={h} className="relative pl-5">
+                          <span aria-hidden="true" className="absolute top-[0.7em] left-0 h-px w-2.5 bg-signal" />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                   <p className="mt-4 text-[0.95rem] leading-relaxed text-ink">{p.role}</p>
                   <p className="readout mt-4 leading-loose text-ink-3">{p.stack.join("  /  ")}</p>
                 </div>

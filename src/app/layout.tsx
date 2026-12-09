@@ -29,7 +29,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 const description =
-  "Software Engineer at Dimension Software in Auckland — SQL, Python, React and TypeScript, building APIs and MCP integrations. Production work in healthcare and energy.";
+  "Software Engineer at Dimension Software in Auckland. AI engineering and tooling over data: MCP servers and APIs on SQL and PI System data, with approvals and rollback built in. Earlier production work in healthcare and energy.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -41,7 +41,9 @@ export const metadata: Metadata = {
     "William Blake",
     "Software Engineer",
     "Auckland",
-    "AI",
+    "AI engineering",
+    "Model Context Protocol",
+    "Data tooling",
     "Dimension Software",
     "SQL",
     "Python",
@@ -78,6 +80,14 @@ const personJsonLd = {
     addressLocality: "Auckland",
     addressCountry: "NZ",
   },
+  knowsAbout: [
+    "AI engineering",
+    "Model Context Protocol",
+    "SQL",
+    "PI System",
+    "Python",
+    "TypeScript",
+  ],
   sameAs: [site.linkedin, site.githubProfile],
 };
 

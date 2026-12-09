@@ -9,9 +9,9 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   hero: {
-    eyebrow: "Software Engineer · Dimension Software · Auckland",
+    eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
-    lede: "Software Engineer at Dimension Software. Working across SQL, Python, React and TypeScript, building APIs and MCP integrations — shipping production systems people can trust.",
+    lede: "Software Engineer at Dimension Software. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake in the mountains",
     primaryCta: { label: "View work", href: "#projects" },
@@ -21,14 +21,15 @@ export const site = {
     eyebrow: "About",
     title: "Build it, ship it, stay with it.",
     body: [
-      "I have commercial experience shipping production software in healthcare and energy — two messy, high-stakes domains where the software has to be correct. Comfortable building features from the ground up, owning them through go-live, and becoming useful in a complex domain quickly.",
-      "I am now a Software Engineer at Dimension Software, where a lot of my work is connecting AI to real systems through MCP (Model Context Protocol) servers. Before that I led a five-person capstone team that shipped a clinical tool for Health New Zealand. I use AI tools well (Cursor, Claude, Copilot), then review the result. Based in Auckland.",
+      "I'm a Software Engineer at Dimension Software, where most of my work is AI engineering and tooling over data: MCP (Model Context Protocol) servers that let Claude read from, and carefully change, an industrial asset-management platform and the SQL and PI System data behind it.",
+      "The interesting part isn't getting a model to call an API. It's making that safe to use on real systems: read-only by default, every change previewed and approved first, logged, and reversible. I test assistant behaviour with evaluations instead of trusting prompts, and I review everything AI writes before it ships.",
+      "Before Dimension I shipped production software in healthcare and energy: a clinical tool I led as a five-person capstone team for Health New Zealand, and a fault-detection model on Azure at Top Energy. Both taught me to get useful in a messy, high-stakes domain quickly. Based in Auckland.",
     ],
     interests: [
-      "AI integrations",
-      "APIs & MCPs",
-      "Hard product problems",
-      "Complex domains",
+      "AI tooling & MCP",
+      "Data & SQL",
+      "Safe-by-default agents",
+      "Evals",
       "Production reliability",
     ],
   },
@@ -39,10 +40,13 @@ export const site = {
       org: "Dimension Software",
       dates: "Sep 2026 — Present",
       summary:
-        "Full-stack feature work, plus the MCP servers that let AI tools read from and act on real business systems.",
+        "AI engineering and tooling over industrial data: the MCP servers and APIs that let AI assistants read from and act on real systems, plus full-stack feature work.",
       points: [
+        "Build and maintain a Python MCP server and plugin that gives Claude read access, and guarded write access, to an industrial asset-management platform: its pages, SQL data sources and the AVEVA PI System behind it.",
+        "Designed the safety model: production is read-only by default, every change is previewed and needs an explicit yes, and each one is logged and can be rolled back.",
+        "Wrote task skills and an evaluation harness so assistant behaviour can be tested and regressions caught, rather than relying on prompts alone.",
+        "Connected the assistant to the team's engineering workflow (Jira, Harvest, Zendesk, Gitea) and ship it to engineers as versioned releases.",
         "Ship features end to end, from the database and back-end services through to the screens people use.",
-        "Design and integrate APIs, and build MCP (Model Context Protocol) servers and integrations that let AI tools work with real business systems.",
       ],
     },
     {
@@ -99,9 +103,28 @@ export const site = {
   ],
   projects: [
     {
+      name: "AI tooling for an industrial data platform",
+      year: "2026",
+      status: "In daily use",
+      featured: true,
+      description:
+        "An MCP server and plugin that lets Claude work with an industrial asset-management platform and the SQL and PI System data behind it. Engineers use it to build and check pages, query and diagnose data sources, and trace stale or broken tags, with the assistant doing the legwork and a person approving every change.",
+      highlights: [
+        "Preview, approve, apply, roll back: no write happens without an explicit yes, and every change is logged and reversible.",
+        "Read-only on production and client systems by default; writes are limited to a development sandbox until approved.",
+        "Skills and an evaluation harness test how the assistant behaves, so changes to prompts and tools don't quietly break it.",
+        "Job state carries across sessions and ties back to tickets and timesheets, so work isn't lost between conversations.",
+      ],
+      stack: ["Python", "MCP", "Claude", "SQL", "AVEVA PI System", "REST APIs"],
+      role: "I design, build and release it. It's internal to Dimension Software, so there's no public repository; I'm happy to walk through it in an interview.",
+      href: null,
+    },
+    {
       name: "ISNCSCI Assessment Tool",
       year: "2025",
       status: "Production",
+      featured: false,
+      highlights: [],
       description:
         "React/TypeScript web app for neurological classification of spinal cord injuries, deployed at a major NZ hospital. Assessment views, draft/status workflows and reusable hooks in a high-stakes clinical setting — software that had to be correct when a clinician was with a patient, not only in a demo.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
@@ -112,6 +135,8 @@ export const site = {
       name: "Trivia on Tap",
       year: "2024",
       status: "Shipped",
+      featured: false,
+      highlights: [],
       description:
         "Full-stack pub quiz with OpenAI for live question generation, plus scoring, persistence and multi-user flows. Built to make an AI-backed product usable rather than leaving it as a prototype.",
       stack: ["React", "TypeScript", "Tailwind", "Supabase", "OpenAI API"],
@@ -124,6 +149,8 @@ export const site = {
       status: "Open source",
       description:
         "Five MCP servers that let Claude run my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker. The real work is in what the agent can't do. It has no shell access, and allowlists are checked on both ends. The router gets a rate-limited, read-only path because it crashes on bad requests, and secrets are redacted before any log search. Ships with an eval that scores whether a model uses the tools safely, including a prompt-injection case.",
+      featured: false,
+      highlights: [],
       stack: ["Python", "MCP", "Claude API", "SSH", "pytest"],
       role: "Solo — design, build, tests and the agent eval.",
       href: "https://github.com/williamblakedev/homelab-mcp",
@@ -134,6 +161,8 @@ export const site = {
       status: "In development",
       description:
         "Clinical PDF extraction. Claude pulls demographics, vitals and labs out of reports and scans, every value keeps a link to its source page, and reviewers correct it side by side with the PDF. Includes four-eyes approval, a hash-chained audit log, FHIR export and per-tenant data. A synthetic benchmark measures field-level accuracy across document layouts without touching real patient data.",
+      featured: false,
+      highlights: [],
       stack: ["FastAPI", "Celery", "PostgreSQL", "Next.js", "Claude API", "Docker"],
       role: "Solo — architecture, pipeline, review UI and evaluation.",
     },
@@ -143,7 +172,7 @@ export const site = {
     hero: {
       kicker: "Software engineer · Auckland",
       line: "I build the software that sits between systems and carries the signal from one end to the other, intact.",
-      now: "Now at Dimension Software, connecting AI to real business systems through MCP.",
+      now: "Now at Dimension Software, building the tooling that lets AI assistants work safely with live industrial data.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
@@ -195,8 +224,8 @@ export const site = {
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I ship features end to end, from the database to the screens people use, and build the MCP servers that let AI tools read from and act on real business systems.",
-        "I run the same idea at home. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
+        "At Dimension I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back. Skills and an evaluation harness catch regressions, instead of trusting prompts.",
+        "That work is internal, so the figure here is the same idea on my own gear. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
         "The real work is in what the agent can't do. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
       ],
       hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
@@ -238,7 +267,7 @@ export const site = {
       title: "Background",
       tools:
         "Day to day: SQL, Python, TypeScript and React, REST APIs and MCP. Also Java, Next.js, Node.js, PostgreSQL, Azure, Claude and the OpenAI API. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
-      freelance: "I also take on small automation and integration work for NZ businesses.",
+      freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
     contact: {
       title: "If it has to work, let's talk.",
@@ -246,39 +275,39 @@ export const site = {
     },
   },
   services: {
-    eyebrow: "Freelance",
-    title: "Automations and integrations for small businesses.",
+    eyebrow: "Freelance · AI systems & automation",
+    title: "AI that knows your business and works in your tools.",
     intro:
-      "Stuck copying data between Xero, Shopify, spreadsheets and email? I build small, reliable automations that take the manual work off your plate.",
+      "I set up the AI layer for small teams: Claude connected to your systems through MCP servers, skills that teach it how you work, and data structured so it can use it. Safe by default: nothing changes without your approval.",
     offers: [
       {
-        name: "Workflow automation",
+        name: "Connect: AI assistants on your systems",
         description:
-          "Replace a manual, repetitive task with something that runs on its own: syncing orders, chasing invoices, filing documents, sending reports.",
-        examples: ["Xero", "Shopify", "Google Sheets", "Email"],
+          "Connect Claude or ChatGPT to the tools you already use, like Xero, Shopify, Google Sheets or your database, through custom MCP servers. It can look things up and take action for you: read-only by default, approval before any change, and a record of what was done.",
+        examples: ["MCP servers", "Claude", "OpenAI API", "Python"],
       },
       {
-        name: "Integrations & APIs",
+        name: "Teach: skills for how your team works",
         description:
-          "Connect two systems that don't talk to each other, with error handling and alerts so it keeps working when something upstream changes.",
-        examples: ["REST APIs", "Webhooks", "Python", "TypeScript"],
+          "Turn your processes, checklists and house style into Claude Skills, so the assistant quotes, writes up jobs or answers customers the way you would, every time. Tested with evaluations so it stays reliable as things change.",
+        examples: ["Claude Skills", "Agent workflows", "Prompt & tool design", "Evals"],
       },
       {
-        name: "Dashboards & reporting",
+        name: "Structure: AI-ready data",
         description:
-          "Turn the spreadsheet everyone edits into one live view of the numbers that matter, refreshed automatically.",
-        examples: ["SQL", "PostgreSQL", "React", "Charts"],
+          "Pull scattered spreadsheets, documents and exports into one clean, structured source the assistant can rely on, with a live dashboard on top if you want one.",
+        examples: ["Data structuring", "Knowledge base", "SQL", "PostgreSQL", "Dashboards"],
       },
       {
-        name: "AI assistants",
+        name: "Automate: workflows & integrations",
         description:
-          "Connect AI tools like Claude to your own data and systems through MCP servers, so they can look things up and take action safely.",
-        examples: ["Claude", "OpenAI API", "MCP"],
+          "Replace manual, repetitive work with something that runs on its own, like syncing orders, chasing invoices or sending reports, and connect systems that don't talk to each other, with alerts when something upstream breaks.",
+        examples: ["Workflow automation", "Xero", "Shopify", "REST APIs", "Webhooks"],
       },
     ],
     process: [
       { step: "Consult", detail: "A free first chat about the problem and what a fix looks like." },
-      { step: "Scope", detail: "We agree the scope and pricing together, in writing." },
+      { step: "Scope", detail: "I write up the scope and price for you to agree before any work starts." },
       { step: "Build", detail: "Working software, usually in one to three weeks." },
       { step: "Support", detail: "Optional monthly maintenance once it's live." },
     ],
@@ -301,33 +330,36 @@ export const site = {
   },
   skillGroups: [
     {
-      label: "Core stack",
+      label: "AI engineering",
+      items: [
+        "MCP servers",
+        "Claude",
+        "Tool & skill design",
+        "Agent evals",
+        "Human-approval workflows",
+        "OpenAI API",
+      ],
+    },
+    {
+      label: "Data & backend",
       items: [
         "SQL",
+        "PostgreSQL",
         "Python",
+        "Java",
+        "REST APIs",
+        "AVEVA PI System",
+        "Azure",
+        "FME",
+      ],
+    },
+    {
+      label: "Frontend & tools",
+      items: [
         "React",
         "TypeScript",
-        "REST APIs",
-        "MCP",
-      ],
-    },
-    {
-      label: "AI & cloud",
-      items: [
-        "AI integrations",
-        "Claude",
-        "OpenAI API",
-        "Azure",
-      ],
-    },
-    {
-      label: "Languages & tools",
-      items: [
-        "JavaScript",
-        "Java",
         "Next.js",
         "Node.js",
-        "PostgreSQL",
         "Git",
         "Cursor",
         "Copilot",
