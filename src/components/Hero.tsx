@@ -81,7 +81,7 @@ export function Hero() {
             className="hero-rise relative mx-auto w-full max-w-md lg:max-w-none"
             style={enter(0.1)}
           >
-            <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+            <div id="portrait-anchor" className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
               <Image
                 src={hero.photo}
                 alt={hero.photoAlt}
@@ -89,7 +89,7 @@ export function Hero() {
                 loading="eager"
                 fetchPriority="high"
                 sizes="(max-width: 1024px) 80vw, 420px"
-                className="object-cover object-[center_22%]"
+                className="hero-photo object-cover object-[center_22%]"
               />
             </div>
           </div>

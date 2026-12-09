@@ -124,3 +124,12 @@ body {
     radial-gradient(900px circle at 78% 18%, var(--hero-glow-1), transparent 55%),
     radial-gradient(700px circle at 12% 82%, var(--hero-glow-2), transparent 50%);
 }
+
+/* The 3D story rebuilds the hero photo from particles; hide the flat copy once it's live. */
+.hero-photo {
+  transition: opacity 0.9s ease;
+}
+
+html[data-story="3d"] .hero-photo {
+  opacity: 0;
+}
