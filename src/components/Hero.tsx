@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
-import { HeroNetwork } from "@/components/HeroNetwork";
+import { HeroScene } from "@/components/HeroScene";
 
 // Hero entrance runs as CSS keyframes so it starts at first paint rather than
 // after hydration. The photo only rises (no fade) so it never delays LCP.
@@ -32,7 +32,7 @@ export function Hero() {
       className="relative isolate min-h-[100svh] overflow-hidden"
     >
       <div aria-hidden="true" className="hero-wash absolute inset-0" />
-      <HeroNetwork />
+      <HeroScene />
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl items-center px-6 py-28 sm:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
           <div className="relative max-w-2xl">
