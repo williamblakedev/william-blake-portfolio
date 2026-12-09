@@ -14,8 +14,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f7faff",
-          color: "#0b1f33",
+          background: "#0b0a08",
+          color: "#ece6da",
           padding: 72,
         }}
       >
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
             fontSize: 22,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#1a6fd4",
+            color: "#ff7a2e",
             fontWeight: 600,
           }}
         >
@@ -41,7 +41,7 @@ export default function OpenGraphImage() {
               maxWidth: 820,
               fontSize: 28,
               lineHeight: 1.4,
-              color: "#4a6278",
+              color: "#a8a195",
             }}
           >
             AI engineering and tooling over data: MCP servers that let AI

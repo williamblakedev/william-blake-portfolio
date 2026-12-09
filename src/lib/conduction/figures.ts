@@ -1,0 +1,457 @@
+// Figures are built in stage-local CSS pixels. Every figure enters at the
+// top of its stage and leaves at the bottom at the same x (the line column),
+// so stacked stages join into one unbroken line down the page.
+
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4 } as const;
+
+export type Poly = {
+  pts: number[]; // x0, y0, x1, y1, ...
+  kind: number;
+  width: number;
+  trig: number; // the signal value at which this line starts conducting
+  speed: number; // how fast it conducts once triggered (1 = in step with the signal)
+  sway?: (i: number, n: number) => number;
+  seed?: number;
+};
+
+export type Level = { label: string; x: number; y: number; u: number };
+export type Pole = { x: number; top: number; base: number; u: number; fault: boolean };
+export type Node = { id: string; x: number; y: number; u: number; side: -1 | 1 };
+
+export type Anchors = {
+  levels?: Level[];
+  poles?: Pole[];
+  hub?: { x: number; y: number; u: number };
+  nodes?: Node[];
+  end?: { x: number; y: number };
+};
+
+export type Figure = {
+  polys: Poly[];
+  uEntry: number;
+  uExit: number;
+  anchors: Anchors;
+  // Extra per-figure values the engine needs, e.g. where the fault pole is.
+  faultU?: number;
+};
+
+const STEP = 3; // px between samples
+
+/** A polyline under construction that knows its own arc length. */
+class Path {
+  pts: number[] = [];
+  private len: number[] = [];
+
+  get last(): [number, number] {
+    const n = this.pts.length;
+    return [this.pts[n - 2], this.pts[n - 1]];
+  }
+
+  private push(x: number, y: number) {
+    const n = this.pts.length;
+    if (n >= 2) {
+      const dx = x - this.pts[n - 2];
+      const dy = y - this.pts[n - 1];
+      const d = Math.hypot(dx, dy);
+      if (d < 0.01) return;
+      this.len.push(this.len[this.len.length - 1] + d);
+    } else {
+      this.len.push(0);
+    }
+    this.pts.push(x, y);
+  }
+
+  move(x: number, y: number) {
+    this.push(x, y);
+    return this;
+  }
+
+  line(x: number, y: number) {
+    const [x0, y0] = this.last;
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / STEP));
+    for (let i = 1; i <= steps; i++) this.push(x0 + ((x - x0) * i) / steps, y0 + ((y - y0) * i) / steps);
+    return this;
+  }
+
+  cubic(c1x: number, c1y: number, c2x: number, c2y: number, x: number, y: number) {
+    const [x0, y0] = this.last;
+    const approx = Math.hypot(c1x - x0, c1y - y0) + Math.hypot(c2x - c1x, c2y - c1y) + Math.hypot(x - c2x, y - c2y);
+    const steps = Math.max(2, Math.ceil(approx / STEP));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const it = 1 - t;
+      this.push(
+        it * it * it * x0 + 3 * it * it * t * c1x + 3 * it * t * t * c2x + t * t * t * x,
+        it * it * it * y0 + 3 * it * it * t * c1y + 3 * it * t * t * c2y + t * t * t * y,
+      );
+    }
+    return this;
+  }
+
+  quad(cx: number, cy: number, x: number, y: number) {
+    const [x0, y0] = this.last;
+    return this.cubic(x0 + (2 / 3) * (cx - x0), y0 + (2 / 3) * (cy - y0), x + (2 / 3) * (cx - x), y + (2 / 3) * (cy - y), x, y);
+  }
+
+  arc(cx: number, cy: number, r: number, a0: number, a1: number) {
+    const steps = Math.max(8, Math.ceil((Math.abs(a1 - a0) * r) / STEP));
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + ((a1 - a0) * i) / steps;
+      if (i === 0 && this.pts.length) this.line(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      else this.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    return this;
+  }
+
+  /** Normalised arc length (0..1) at the current end of the path. */
+  mark() {
+    return this.len[this.len.length - 1];
+  }
+
+  total() {
+    return this.len[this.len.length - 1] || 1;
+  }
+}
+
+/** Connect (x0, 0) at the top of a stage to a point, leaving vertically. */
+function enter(p: Path, lx: number, x: number, y: number) {
+  p.move(lx, 0);
+  if (Math.abs(lx - x) < 1) {
+    p.line(x, y);
+  } else {
+    p.cubic(lx, y * 0.55, x, y * 0.35, x, y);
+  }
+}
+
+function exit(p: Path, lx: number, h: number) {
+  const [x, y] = p.last;
+  if (Math.abs(lx - x) < 1) {
+    p.line(lx, h);
+  } else {
+    const dy = h - y;
+    p.cubic(x, y + dy * 0.6, lx, h - dy * 0.55, lx, h);
+  }
+}
+
+function circle(cx: number, cy: number, r: number) {
+  const p = new Path();
+  p.arc(cx, cy, r, -Math.PI / 2, Math.PI * 1.5);
+  return p.pts;
+}
+
+// ---------------------------------------------------------------------------
+
+export function rail(_w: number, h: number, lx: number): Figure {
+  const p = new Path().move(lx, 0).line(lx, h);
+  return {
+    polys: [{ pts: p.pts, kind: KIND.main, width: 1.6, trig: 0, speed: 1 }],
+    uEntry: 0,
+    uExit: 1,
+    anchors: {},
+  };
+}
+
+export function terminal(w: number, h: number, lx: number): Figure {
+  const endY = Math.min(h * 0.5, 320);
+  const p = new Path().move(lx, 0).line(lx, endY - 12);
+  return {
+    polys: [
+      { pts: p.pts, kind: KIND.main, width: 1.6, trig: 0, speed: 1 },
+      { pts: circle(lx, endY, 12), kind: KIND.branch, width: 1.6, trig: 0.985, speed: 40 },
+      { pts: circle(lx, endY, 4), kind: KIND.branch, width: 3, trig: 0.99, speed: 60 },
+      { pts: circle(lx, endY, 30), kind: KIND.frame, width: 0.8, trig: 0.5, speed: 2 },
+    ],
+    uEntry: 0,
+    uExit: 1,
+    anchors: { end: { x: lx, y: endY } },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 01 The nerve: a spinal cord with the 28 ISNCSCI sensory levels.
+
+export const LEVELS = [
+  "C2", "C3", "C4", "C5", "C6", "C7", "C8",
+  "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12",
+  "L1", "L2", "L3", "L4", "L5",
+  "S1", "S2", "S3", "S4-5",
+];
+
+export function spine(w: number, h: number, lx: number): Figure {
+  const cx = w * 0.5;
+  const yTop = h * 0.13;
+  const yBot = h * 0.8;
+  const main = new Path();
+  enter(main, lx, cx, yTop - 18);
+
+  const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * (yBot - yTop));
+  const levelLen: number[] = [];
+  for (const y of levelYs) {
+    main.line(cx, y);
+    levelLen.push(main.mark());
+  }
+  main.line(cx, yBot + 14);
+  const exitStart = main.mark();
+  exit(main, lx, h);
+  const total = main.total();
+  const uAt = (l: number) => l / total;
+
+  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: 2, trig: 0, speed: 1 }];
+  const reach = Math.min(w * 0.42, 340);
+  const levels: Level[] = [];
+
+  LEVELS.forEach((label, i) => {
+    const y = levelYs[i];
+    const u = uAt(levelLen[i]);
+    levels.push({ label, x: cx, y, u });
+
+    // Region shapes the roots: arms (C5-T1) reach wide, ribs run level,
+    // lumbar and sacral roots fall steeply into the cauda equina.
+    let angle: number;
+    let len: number;
+    if (i < 7) {
+      const k = i / 6;
+      angle = 0.12 + 0.3 * k;
+      len = reach * (0.55 + 0.45 * Math.sin(Math.min(1, (i + 1) / 5) * Math.PI * 0.5));
+    } else if (i < 19) {
+      const k = (i - 7) / 11;
+      angle = 0.38 + 0.18 * k;
+      len = reach * (0.62 - 0.12 * k);
+    } else {
+      // Lumbar and sacral roots run down beside the cord before fanning out.
+      const k = (i - 19) / 8;
+      angle = 1.22 + 0.22 * k;
+      len = (h * 0.975 - y) / Math.sin(angle);
+    }
+
+    const rootSpeed = 22;
+    for (const side of [-1, 1] as const) {
+      const ex = cx + side * Math.cos(angle) * len;
+      const ey = y + Math.sin(angle) * len;
+      const root = new Path().move(cx + side * 1.5, y);
+      if (i < 19) root.quad(cx + side * len * 0.42, y + len * 0.04, ex, ey);
+      else root.cubic(cx + side * 4, y + len * 0.35, cx + side * 8, y + len * 0.6, ex, ey);
+      polys.push({ pts: root.pts, kind: KIND.branch, width: i < 19 ? 1.1 : 0.95, trig: u, speed: rootSpeed });
+
+      // One twig per root, forking off two thirds of the way out.
+      const n = root.pts.length / 2;
+      const fi = Math.floor(n * 0.62);
+      const fx = root.pts[fi * 2];
+      const fy = root.pts[fi * 2 + 1];
+      const tx = root.pts[fi * 2 + 2] - fx;
+      const ty = root.pts[fi * 2 + 3] - fy;
+      const tl = Math.hypot(tx, ty) || 1;
+      const spread = side * (i < 19 ? 0.32 : -0.12);
+      const dx = (tx / tl) * Math.cos(spread) - (ty / tl) * Math.sin(spread);
+      const dy = (tx / tl) * Math.sin(spread) + (ty / tl) * Math.cos(spread);
+      const tlen = len * (i < 19 ? 0.16 : 0.12);
+      const twig = new Path().move(fx, fy).quad(fx + dx * tlen * 0.6, fy + dy * tlen * 0.4, fx + dx * tlen, fy + dy * tlen);
+      polys.push({ pts: twig.pts, kind: KIND.branch, width: 0.75, trig: u + 0.6 / rootSpeed, speed: rootSpeed * 1.4 });
+    }
+
+    // Vertebra tick across the cord.
+    const tick = new Path().move(cx - 6, y).line(cx + 6, y);
+    polys.push({ pts: tick.pts, kind: KIND.frame, width: 0.9, trig: u, speed: 30 });
+  });
+
+  return {
+    polys,
+    uEntry: uAt(levelLen[0]) * 0.9,
+    uExit: uAt(exitStart),
+    anchors: { levels },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 02 The grid: three conductors strung across five poles; one pole is faulty.
+
+export const FAULT_POLE = 3;
+
+export function grid(w: number, h: number, lx: number): Figure {
+  const count = 5;
+  const x0 = w * 0.09;
+  const x1 = w * 0.91;
+  const top = h * 0.38;
+  const base = h * 0.7;
+  const xs = Array.from({ length: count }, (_, k) => x0 + ((x1 - x0) * k) / (count - 1));
+  const span = xs[1] - xs[0];
+  const arm = Math.min(34, span * 0.26);
+  const armY = top + 16;
+  const sag = Math.min(span * 0.11, 20);
+
+  const main = new Path();
+  main.move(lx, 0);
+  main.cubic(lx, top * 0.55, xs[0], top * 0.2, xs[0], top);
+  const iFirst = main.pts.length / 2 - 1;
+  const poleLen: number[] = [main.mark()];
+  for (let k = 0; k < count - 1; k++) {
+    const xa = xs[k];
+    const xb = xs[k + 1];
+    const steps = Math.ceil((xb - xa) / STEP);
+    for (let i = 1; i <= steps; i++) {
+      const s = i / steps;
+      main.line(xa + (xb - xa) * s, top + sag * 4 * s * (1 - s));
+    }
+    poleLen.push(main.mark());
+  }
+  const exitStart = main.mark();
+  const iLast = main.pts.length / 2 - 1;
+  // Down-lead on the last pole, then underground back to the line column.
+  const dx = xs[count - 1] + 9;
+  main.line(dx, top + 26).line(dx, base);
+  main.cubic(dx, base + (h - base) * 0.65, lx, h - (h - base) * 0.6, lx, h);
+  const total = main.total();
+  const uAt = (l: number) => l / total;
+
+  // Sway only on the spans, scaled by how far each sample is from a pole.
+  const spanSway = (pts: number[]) => (i: number) => {
+    const x = pts[i * 2];
+    if (x < xs[0] || x > xs[count - 1]) return 0;
+    let k = 0;
+    while (k < count - 2 && x > xs[k + 1]) k++;
+    const s = (x - xs[k]) / (xs[k + 1] - xs[k]);
+    return 2.6 * 4 * s * (1 - s);
+  };
+
+  const polys: Poly[] = [];
+  const mainSway = spanSway(main.pts);
+  polys.push({
+    pts: main.pts,
+    kind: KIND.main,
+    width: 2,
+    trig: 0,
+    speed: 1,
+    // Only the spans between poles move in the wind.
+    sway: (i) => (i > iFirst && i < iLast ? mainSway(i) : 0),
+  });
+
+  const uFirst = uAt(poleLen[0]);
+  const uLast = uAt(poleLen[count - 1]);
+  const sideSpeed = 1 / Math.max(0.01, uLast - uFirst);
+
+  for (const side of [-1, 1]) {
+    const c = new Path().move(xs[0] + side * arm, armY);
+    for (let k = 0; k < count - 1; k++) {
+      const xa = xs[k] + side * arm;
+      const xb = xs[k + 1] + side * arm;
+      const steps = Math.ceil((xb - xa) / STEP);
+      for (let i = 1; i <= steps; i++) {
+        const s = i / steps;
+        c.line(xa + (xb - xa) * s, armY + sag * 4 * s * (1 - s));
+      }
+    }
+    const cs = spanSway(c.pts);
+    polys.push({ pts: c.pts, kind: KIND.branch, width: 1, trig: uFirst, speed: sideSpeed, sway: (i) => cs(i) * 1.15 });
+  }
+
+  const poles: Pole[] = xs.map((x, k) => {
+    const u = uAt(poleLen[k]);
+    const fault = k === FAULT_POLE;
+    const kind = fault ? KIND.fault : KIND.frame;
+    const drawU = Math.max(0, u - 0.08);
+    polys.push({ pts: new Path().move(x, top - 4).line(x, base).pts, kind, width: 1.6, trig: drawU, speed: 9 });
+    polys.push({ pts: new Path().move(x - arm - 4, armY).line(x + arm + 4, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
+    polys.push({ pts: new Path().move(x - arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
+    polys.push({ pts: new Path().move(x + arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
+    return { x, top, base, u, fault };
+  });
+
+  // Ground line.
+  polys.push({ pts: new Path().move(w * 0.02, base).line(w * 0.98, base).pts, kind: KIND.frame, width: 0.6, trig: 0, speed: 1.4 });
+
+  return {
+    polys,
+    uEntry: uFirst,
+    uExit: uAt(exitStart),
+    anchors: { poles },
+    faultU: poles[FAULT_POLE].u,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 03 The interface: a model at the hub, MCP servers around it. Ticks near
+// both ends of each link are the allowlist checks.
+
+export function systems(
+  w: number,
+  h: number,
+  lx: number,
+  nodeIds: readonly { id: string; slow?: boolean }[],
+): Figure {
+  const cx = w * 0.5;
+  const hy = h * 0.48;
+  const hubR = 18;
+  const rx = Math.min(w * (w < 560 ? 0.34 : 0.38), 290);
+  const ry = Math.min(h * 0.3, 240);
+
+  const main = new Path();
+  enter(main, lx, cx, hy - hubR);
+  const hubLen = main.mark();
+  main.arc(cx, hy, hubR, -Math.PI / 2, Math.PI / 2);
+  const afterHub = main.mark();
+  exit(main, lx, h);
+  const total = main.total();
+  const hubU = hubLen / total;
+  const exitU = afterHub / total;
+
+  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: 2, trig: 0, speed: 1 }];
+  polys.push({ pts: circle(cx, hy, hubR), kind: KIND.branch, width: 1.4, trig: hubU, speed: 6 });
+  polys.push({ pts: circle(cx, hy, 6), kind: KIND.branch, width: 2.4, trig: hubU, speed: 10 });
+
+  // Upper right, right, lower right, left, upper left: clear of the line's path.
+  const angles = [-0.5, 0.28, 1.12, Math.PI - 0.12, Math.PI + 0.55];
+  const linkSpeed = 14;
+  const nodes: Node[] = nodeIds.slice(0, angles.length).map((n, i) => {
+    const a = angles[i];
+    const nx = cx + Math.cos(a) * rx;
+    const ny = hy + Math.sin(a) * ry;
+    const dx = nx - cx;
+    const dy = ny - hy;
+    const dl = Math.hypot(dx, dy);
+    const ux = dx / dl;
+    const uy = dy / dl;
+    const sx = cx + ux * (hubR + 6);
+    const sy = hy + uy * (hubR + 6);
+    const tx = nx - ux * 14;
+    const ty = ny - uy * 14;
+    const bend = (i % 2 ? 1 : -1) * dl * 0.16;
+    const mx = (sx + tx) / 2 - uy * bend;
+    const my = (sy + ty) / 2 + ux * bend;
+    const link = new Path().move(sx, sy).quad(mx, my, tx, ty);
+    const seed = (n.slow ? 10 : 0) + ((i * 0.37) % 1);
+    polys.push({ pts: link.pts, kind: KIND.link, width: 1.2, trig: hubU, speed: linkSpeed, seed });
+
+    // Allowlist checks: a short tick across the link near each end.
+    for (const at of [0.14, 0.86]) {
+      const k = Math.floor((link.pts.length / 2 - 1) * at);
+      const px = link.pts[k * 2];
+      const py = link.pts[k * 2 + 1];
+      const qx = link.pts[k * 2 + 2] - px;
+      const qy = link.pts[k * 2 + 3] - py;
+      const ql = Math.hypot(qx, qy) || 1;
+      const nxp = -qy / ql;
+      const nyp = qx / ql;
+      polys.push({
+        pts: new Path().move(px - nxp * 6, py - nyp * 6).line(px + nxp * 6, py + nyp * 6).pts,
+        kind: KIND.frame,
+        width: 1,
+        trig: hubU + at / linkSpeed,
+        speed: 40,
+      });
+    }
+
+    const nodeTrig = hubU + 1 / linkSpeed;
+    polys.push({ pts: circle(nx, ny, 7), kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 30 });
+    polys.push({ pts: circle(nx, ny, 2.5), kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 40 });
+    polys.push({ pts: circle(nx, ny, 15), kind: KIND.frame, width: 0.7, trig: nodeTrig - 0.05, speed: 20 });
+
+    return { id: n.id, x: nx, y: ny, u: nodeTrig, side: Math.cos(a) >= 0 ? 1 : -1 };
+  });
+
+  return {
+    polys,
+    uEntry: hubU * 0.85,
+    uExit: exitU,
+    anchors: { hub: { x: cx, y: hy, u: hubU }, nodes },
+  };
+}
