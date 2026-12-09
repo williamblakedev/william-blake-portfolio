@@ -1,0 +1,91 @@
+import type { RefObject } from "react";
+
+type ChapterProps = {
+  id: string;
+  index: string;
+  name: string;
+  org: string;
+  role: string;
+  dates: string;
+  title: string;
+  body: readonly string[];
+  sectionRef: RefObject<HTMLElement | null>;
+  elRef: RefObject<HTMLDivElement | null>;
+  /** DOM drawn on top of the figure: labels, readouts, controls. */
+  overlay?: React.ReactNode;
+  children?: React.ReactNode;
+};
+
+export function Chapter({
+  id,
+  index,
+  name,
+  org,
+  role,
+  dates,
+  title,
+  body,
+  sectionRef,
+  elRef,
+  overlay,
+  children,
+}: ChapterProps) {
+  const headingId = `${id}-title`;
+  return (
+    <section
+      id={id}
+      ref={sectionRef}
+      aria-labelledby={headingId}
+      data-chapter={`${index} ${name}`}
+      className="relative scroll-mt-0 min-[900px]:min-h-[215vh]"
+    >
+      <div className="stage-col">
+        <div ref={elRef} className="stage-sticky">
+          {overlay}
+        </div>
+      </div>
+
+      <div className="col-text pt-14 pb-[24vh] min-[900px]:pt-[22vh] min-[900px]:pb-[30vh]">
+        <header className="rise">
+          <p className="label flex items-baseline gap-3 text-signal">
+            <span className="readout text-signal">{index}</span>
+            <span>{name}</span>
+          </p>
+          <p className="mt-6 font-display text-[0.95rem] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_105]">
+            {org}
+          </p>
+          <p className="mt-1 text-[0.95rem] text-ink-2">
+            {role} <span className="text-ink-3">·</span> <span className="whitespace-nowrap">{dates}</span>
+          </p>
+          <h2
+            id={headingId}
+            className="display mt-10 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink"
+          >
+            {title}
+          </h2>
+        </header>
+        <div className="prose-body mt-10 max-w-[36rem]">
+          {body.map((p, i) => (
+            <p key={i} className="rise" style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
+              {p}
+            </p>
+          ))}
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function Stack({ items }: { items: readonly string[] }) {
+  return (
+    <p className="readout mt-10 leading-loose text-ink-2">
+      {items.map((s, i) => (
+        <span key={s}>
+          {i > 0 ? <span className="px-2 text-ink-3">/</span> : null}
+          {s}
+        </span>
+      ))}
+    </p>
+  );
+}

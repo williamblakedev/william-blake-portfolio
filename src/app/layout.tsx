@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Archivo, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { Providers } from "@/components/Providers";
+import { ViewportVars } from "@/components/ViewportVars";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const instrument = Instrument_Sans({
-  variable: "--font-instrument",
+// Display and labels: Archivo, using its width axis for the wide headlines.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Reading text: a serif with optical sizes, so long copy reads like copy.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["normal", "italic"],
+});
+
+// Instrument readouts only.
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
 });
 
@@ -54,9 +64,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Stored choice wins; otherwise follow the OS. Dark stays the no-JS default.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'||(!t&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.remove('dark');}catch(e){}})();`;
-
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -78,26 +85,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-NZ"
-      className={`${instrument.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${archivo.variable} ${newsreader.variable} ${jetbrains.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background font-sans text-foreground">
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeScript }}
-        />
+      <body className="min-h-full bg-bg text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <Providers>
-          <Nav />
-          {children}
-          <Footer />
-        </Providers>
+        <ViewportVars />
+        <Nav />
+        {children}
+        <Footer />
         <Analytics />
       </body>
     </html>

@@ -1,0 +1,191 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { site } from "@/content/site";
+import type { Level } from "@/lib/conduction/figures";
+import type { FrameInfo } from "@/lib/conduction/engine";
+import { Chapter, Stack } from "./Chapter";
+import { useStage } from "./Root";
+
+// Labels shown at rest; every level is reachable by hover and the stepper.
+const SHOWN = new Set(["C2", "C5", "T1", "T6", "T12", "L1", "L5", "S1", "S4-5"]);
+
+export function Nerve() {
+  const c = site.conduction.nerve;
+  const readoutRef = useRef<HTMLSpanElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
+  const levelsRef = useRef<Level[]>([]);
+  const [cut, setCut] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+
+  const onFrame = useCallback(
+    (f: FrameInfo) => {
+      const levels = levelsRef.current;
+      if (!f.visible || !levels.length || !readoutRef.current) return;
+      const limit = cut === null ? f.signal : Math.min(f.signal, (levels[cut].u + levels[cut + 1].u) / 2);
+      let at = -1;
+      for (let i = 0; i < levels.length; i++) if (levels[i].u <= limit + 1e-4) at = i;
+      const text =
+        cut !== null
+          ? `Cut below ${levels[cut].label} · no signal past it`
+          : at < 0
+            ? "Signal · waiting"
+            : `Signal · ${levels[at].label}`;
+      if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
+      const nodes = labelsRef.current?.children;
+      if (nodes) {
+        for (let i = 0; i < nodes.length; i++) {
+          const el = nodes[i] as HTMLElement;
+          const idx = Number(el.dataset.i);
+          const lit = idx <= at ? "1" : "0";
+          if (el.dataset.lit !== lit) el.dataset.lit = lit;
+        }
+      }
+    },
+    [cut],
+  );
+
+  const { elRef, sectionRef, handleRef, layout } = useStage("spine", { onFrame });
+  const levels = useMemo(() => layout?.anchors.levels ?? [], [layout]);
+  // Engine callbacks read this; keep it in sync with the latest layout.
+  // and push the chosen cut to the engine as a position along the cord.
+  useEffect(() => {
+    levelsRef.current = levels;
+    const h = handleRef.current;
+    if (h && levels.length) h.params.cut = cut === null ? 1 : (levels[cut].u + levels[cut + 1].u) / 2;
+  }, [levels, cut, handleRef]);
+
+  const applyCut = (idx: number | null) => setCut(idx);
+
+  const nearest = (clientY: number, rectTop: number) => {
+    const y = clientY - rectTop;
+    let best = 0;
+    for (let i = 0; i < levels.length; i++) {
+      if (Math.abs(levels[i].y - y) < Math.abs(levels[best].y - y)) best = i;
+    }
+    return Math.min(best, levels.length - 2);
+  };
+
+  const cx = levels[0]?.x ?? 0;
+  const top = levels[0]?.y ?? 0;
+  const bottom = levels[levels.length - 1]?.y ?? 0;
+
+  const overlay = levels.length ? (
+    <div className="gl-only absolute inset-0">
+      <p className="readout absolute -translate-x-full text-right whitespace-nowrap text-signal" style={{ left: cx - 22, top: top - 58 }}>
+        <span ref={readoutRef}>Signal · waiting</span>
+      </p>
+
+      <div ref={labelsRef} aria-hidden="true">
+        {levels.map((l, i) =>
+          SHOWN.has(l.label) || hover === i || cut === i ? (
+            <span
+              key={l.label}
+              data-i={i}
+              className="readout absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
+              style={{ left: cx - 16, top: l.y }}
+            >
+              {l.label}
+            </span>
+          ) : null,
+        )}
+      </div>
+
+      {/* Pointer: hover the cord to pick a level, click to cut below it. */}
+      <div
+        aria-hidden="true"
+        className="absolute cursor-crosshair"
+        style={{ left: cx - 70, width: 140, top: top - 10, height: bottom - top + 20 }}
+        onPointerMove={(e) => setHover(nearest(e.clientY, e.currentTarget.parentElement!.getBoundingClientRect().top))}
+        onPointerLeave={() => setHover(null)}
+        onClick={(e) => {
+          const idx = nearest(e.clientY, e.currentTarget.parentElement!.getBoundingClientRect().top);
+          applyCut(cut === idx ? null : idx);
+        }}
+      />
+      {hover !== null ? (
+        <span
+          className="readout pointer-events-none absolute -translate-y-1/2 rounded-sm bg-bg/80 px-2 py-1 text-ink"
+          style={{ left: cx + 18, top: (levels[hover].y + levels[hover + 1].y) / 2 }}
+        >
+          {cut === hover ? "Click to heal" : `Cut below ${levels[hover].label}`}
+        </span>
+      ) : null}
+
+      <div
+        className="absolute right-0 flex flex-col items-end gap-2 text-right max-[899px]:right-3"
+        style={{ top: top - 62 }}
+        role="group"
+        aria-label="Simulate a spinal cord injury"
+      >
+        <span className="label text-ink-3">Simulate an injury</span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="readout h-8 w-8 rounded-full border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            aria-label="Move the injury up one level"
+            disabled={cut === 0}
+            onClick={() => applyCut(cut === null ? 11 : Math.max(0, cut - 1))}
+          >
+            ↑
+          </button>
+          <span className="readout min-w-[7.5rem] text-center text-ink" aria-live="polite">
+            {cut === null ? "None" : `Below ${levels[cut].label}`}
+          </span>
+          <button
+            type="button"
+            className="readout h-8 w-8 rounded-full border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            aria-label="Move the injury down one level"
+            disabled={cut === levels.length - 2}
+            onClick={() => applyCut(cut === null ? 11 : Math.min(levels.length - 2, cut + 1))}
+          >
+            ↓
+          </button>
+        </div>
+        {cut !== null ? (
+          <button type="button" className="readout text-ink-2 underline underline-offset-4 hover:text-ink" onClick={() => applyCut(null)}>
+            Clear
+          </button>
+        ) : null}
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <Chapter
+      id="work"
+      index={c.index}
+      name={c.name}
+      org={c.org}
+      role={c.role}
+      dates={c.dates}
+      title={c.title}
+      body={c.body}
+      sectionRef={sectionRef}
+      elRef={elRef}
+      overlay={overlay}
+    >
+      <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
+        {c.tryIt}
+      </p>
+      <Stack items={c.stack} />
+      <p className="mt-4">
+        <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
+          Source on GitHub
+        </a>
+      </p>
+      <figure className="rise mt-16 max-w-[34rem]">
+        <Image
+          src={c.photo}
+          alt={c.photoAlt}
+          width={1200}
+          height={600}
+          sizes="(min-width: 900px) 34rem, 90vw"
+          className="photo aspect-[2/1] w-full object-cover"
+        />
+        <figcaption className="readout mt-3 text-ink-3">{c.photoCaption}</figcaption>
+      </figure>
+    </Chapter>
+  );
+}

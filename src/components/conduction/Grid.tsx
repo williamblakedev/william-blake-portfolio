@@ -1,0 +1,90 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { site } from "@/content/site";
+import type { Pole } from "@/lib/conduction/figures";
+import type { FrameInfo } from "@/lib/conduction/engine";
+import { Chapter, Stack } from "./Chapter";
+import { useStage } from "./Root";
+
+export function Grid() {
+  const c = site.conduction.grid;
+  const polesRef = useRef<Pole[]>([]);
+  const scanRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  const shown = useRef(-2);
+
+  const onFrame = useCallback((f: FrameInfo) => {
+    const poles = polesRef.current;
+    const scan = scanRef.current;
+    if (!f.visible || !poles.length || !scan || !tagRef.current) return;
+    let at = -1;
+    for (let i = 0; i < poles.length; i++) if (poles[i].u <= f.signal + 1e-4) at = i;
+    if (at === shown.current) return;
+    shown.current = at;
+    if (at < 0) {
+      scan.style.opacity = "0";
+      return;
+    }
+    const p = poles[at];
+    scan.style.opacity = "1";
+    scan.style.transform = `translate(${p.x - 40}px, ${p.top - 34}px)`;
+    scan.dataset.fault = p.fault ? "1" : "0";
+    tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "fault flagged" : "clear"}`;
+  }, []);
+
+  const { elRef, sectionRef, layout } = useStage("grid", { onFrame });
+  const poles = layout?.anchors.poles;
+
+  useEffect(() => {
+    polesRef.current = poles ?? [];
+    shown.current = -2;
+  }, [poles]);
+
+  const height = poles?.length ? poles[0].base - poles[0].top + 46 : 0;
+
+  const overlay = poles?.length ? (
+    <div className="gl-only pointer-events-none absolute inset-0" aria-hidden="true">
+      <div
+        ref={scanRef}
+        data-fault="0"
+        className="group absolute top-0 left-0 w-20 opacity-0 transition-[transform,opacity] duration-500 ease-out"
+        style={{ height }}
+      >
+        <span className="absolute top-0 left-0 h-3 w-3 border-t border-l border-ink-2 group-data-[fault=1]:border-signal" />
+        <span className="absolute top-0 right-0 h-3 w-3 border-t border-r border-ink-2 group-data-[fault=1]:border-signal" />
+        <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-ink-2 group-data-[fault=1]:border-signal" />
+        <span className="absolute right-0 bottom-0 h-3 w-3 border-r border-b border-ink-2 group-data-[fault=1]:border-signal" />
+        <span
+          ref={tagRef}
+          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[fault=1]:text-signal"
+        />
+      </div>
+      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4" style={{ top: poles[0].base + 22 }}>
+        {c.caption}
+      </p>
+    </div>
+  ) : null;
+
+  return (
+    <Chapter
+      id="grid"
+      index={c.index}
+      name={c.name}
+      org={c.org}
+      role={c.role}
+      dates={c.dates}
+      title={c.title}
+      body={c.body}
+      sectionRef={sectionRef}
+      elRef={elRef}
+      overlay={overlay}
+    >
+      <p className="rise mt-12 flex items-baseline gap-4">
+        <span className="display text-[clamp(3rem,2rem+3vw,5rem)] text-signal">95%</span>
+        <span className="max-w-[16rem] text-base leading-snug text-ink-2">accuracy and recall on pole-imagery fault detection</span>
+      </p>
+      <Stack items={c.stack} />
+    </Chapter>
+  );
+}

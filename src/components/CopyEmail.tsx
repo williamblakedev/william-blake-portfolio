@@ -5,9 +5,11 @@ import { site } from "@/content/site";
 
 type CopyEmailProps = {
   className?: string;
+  /** Show the address beside the button (when it isn't already on screen). */
+  withAddress?: boolean;
 };
 
-export function CopyEmail({ className }: CopyEmailProps) {
+export function CopyEmail({ className, withAddress = false }: CopyEmailProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -26,16 +28,18 @@ export function CopyEmail({ className }: CopyEmailProps) {
   }
 
   return (
-    <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted ${className ?? ""}`}>
-      <span>
-        or email <span className="select-all font-medium text-foreground">{site.email}</span>
-      </span>
+    <p className={`readout flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2 ${className ?? ""}`}>
+      {withAddress ? (
+        <span>
+          or email <span className="select-all text-ink">{site.email}</span>
+        </span>
+      ) : null}
       <button
         type="button"
         onClick={copy}
-        className="rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-foreground transition hover:border-accent/50"
+        className="rounded-full border border-rule-strong px-3 py-1 text-ink transition-colors hover:border-signal"
       >
-        <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+        <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
       </button>
     </p>
   );

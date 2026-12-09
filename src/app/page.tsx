@@ -1,22 +1,26 @@
-import { About } from "@/components/About";
-import { Contact } from "@/components/Contact";
-import { Experience } from "@/components/Experience";
-import { Hero } from "@/components/Hero";
-import { Projects } from "@/components/Projects";
-import { Skills } from "@/components/Skills";
-import { StoryScene } from "@/components/StoryScene";
-import { site } from "@/content/site";
+import { Background } from "@/components/conduction/Background";
+import { Contact } from "@/components/conduction/Contact";
+import { Grid } from "@/components/conduction/Grid";
+import { Hero } from "@/components/conduction/Hero";
+import { MoreWork } from "@/components/conduction/MoreWork";
+import { Nerve } from "@/components/conduction/Nerve";
+import { ConductionRoot } from "@/components/conduction/Root";
+import { Systems } from "@/components/conduction/Systems";
+import { Thesis } from "@/components/conduction/Thesis";
 
 export default function Home() {
   return (
-    <main id="main">
-      <StoryScene photo={site.hero.photo} />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Contact />
-    </main>
+    <ConductionRoot>
+      <main id="main">
+        <Hero />
+        <Thesis />
+        <Nerve />
+        <Grid />
+        <Systems />
+        <MoreWork />
+        <Background />
+        <Contact />
+      </main>
+    </ConductionRoot>
   );
 }

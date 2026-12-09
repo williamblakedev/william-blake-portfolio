@@ -1,0 +1,292 @@
+// GLSL for the conduction line. Everything is drawn as screen-space ribbons
+// in CSS pixels, so widths stay crisp and match the DOM exactly.
+
+// Line kinds, shared with figures.ts:
+// 0 main   the conducting line itself (lights with the signal, can be cut)
+// 1 frame  structure: poles, ticks, rings (ink only)
+// 2 link   conducts, then carries packets both ways
+// 3 fault  structure that flickers once the signal reaches it
+// 4 branch conducts like main, never shows the cut gap
+
+export const lineVertex = /* glsl */ `
+attribute vec2 aPrev;
+attribute vec2 aNext;
+attribute vec4 aA; // side, u, trig, speed
+attribute vec4 aB; // len, kind, width, sway
+attribute float aSeed;
+
+uniform vec2 uRes;
+uniform vec2 uOff;
+uniform float uTime;
+
+varying float vSide;
+varying float vU;
+varying float vTrig;
+varying float vSpeed;
+varying float vLen;
+varying float vKind;
+varying float vHw;
+varying float vCore;
+varying float vSeed;
+
+vec2 swayed(vec2 p, float amp) {
+  return p + vec2(0.0, amp * sin(uTime * 1.25 + p.x * 0.011));
+}
+
+void main() {
+  float side = aA.x;
+  vec2 p = swayed(position.xy, aB.w);
+  vec2 pr = swayed(aPrev, aB.w);
+  vec2 nx = swayed(aNext, aB.w);
+
+  vec2 dA = p - pr;
+  vec2 dB = nx - p;
+  float la = length(dA);
+  float lb = length(dB);
+  dA = la > 1e-4 ? dA / la : (lb > 1e-4 ? dB / lb : vec2(1.0, 0.0));
+  dB = lb > 1e-4 ? dB / lb : dA;
+  vec2 t = dA + dB;
+  t = length(t) > 1e-4 ? normalize(t) : dA;
+  vec2 n = vec2(-t.y, t.x);
+  float miter = 1.0 / max(dot(n, vec2(-dA.y, dA.x)), 0.6);
+
+  float core = aB.z * 0.5;
+  float hw = core + 7.0;
+  vec2 s = uOff + p + n * side * hw * miter;
+
+  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
+
+  vSide = side;
+  vU = aA.y;
+  vTrig = aA.z;
+  vSpeed = aA.w;
+  vLen = aB.x;
+  vKind = aB.y;
+  vHw = hw * miter;
+  vCore = core;
+  vSeed = aSeed;
+}
+`;
+
+export const lineFragment = /* glsl */ `
+uniform float uDraw;
+uniform float uSignal;
+uniform float uCut;
+uniform float uTime;
+uniform float uOpacity;
+uniform float uFault;
+uniform vec3 uInk;
+uniform vec3 uAmber;
+uniform vec3 uHot;
+
+varying float vSide;
+varying float vU;
+varying float vTrig;
+varying float vSpeed;
+varying float vLen;
+varying float vKind;
+varying float vHw;
+varying float vCore;
+varying float vSeed;
+
+bool isKind(float k) { return abs(vKind - k) < 0.5; }
+
+void main() {
+  float px = abs(vSide) * vHw;
+  float core = 1.0 - smoothstep(vCore - 0.7, vCore + 0.7, px);
+  float glow = exp(-px * px / 16.0);
+
+  // Draw-in: the pen travels along each line in order.
+  float drawn = (uDraw - vTrig) * vSpeed;
+  if (vU > drawn) discard;
+
+  bool conducts = isKind(0.0) || isKind(2.0) || isKind(4.0);
+
+  // The cut (a simulated injury) severs the main line with a small gap.
+  if (isKind(0.0) && uCut < 0.999 && abs(vU - uCut) * vLen < 7.0) discard;
+
+  float dead = 0.0;
+  if (conducts && vTrig > uCut + 0.0001) dead = 1.0;
+  if (isKind(0.0) && vU > uCut) dead = 1.0;
+
+  float sig = min(uSignal, uCut);
+  float ls = (sig - vTrig) * vSpeed;
+  float lit = conducts ? step(vU, ls) * (1.0 - dead) : 0.0;
+
+  float behindPx = (ls - vU) * vLen;
+  // Only the stage the signal is currently travelling through shows a head.
+  float head = lit * exp(-max(behindPx, 0.0) / 70.0) * step(ls, 1.02) * (1.0 - step(0.999, uSignal));
+  float pen = exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
+
+  vec3 col = uInk * (0.24 * core + 0.05 * glow) * (1.0 - 0.6 * dead);
+
+  if (lit > 0.5) {
+    if (isKind(2.0)) {
+      float slow = vSeed >= 10.0 ? 0.3 : 1.0;
+      float ph = fract(vSeed);
+      float a = fract(vU * vLen / 150.0 - uTime * 0.85 * slow + ph);
+      float b = fract(vU * vLen / 210.0 + uTime * 0.55 * slow + ph * 1.7);
+      float pa = smoothstep(0.9, 1.0, a) * (slow < 1.0 ? step(0.66, fract(vU * vLen / 450.0 - uTime * 0.25 + ph)) : 1.0);
+      float pb = smoothstep(0.93, 1.0, b);
+      col = uAmber * (0.32 * core + 0.08 * glow)
+          + uHot * pa * (1.1 * core + 0.9 * glow)
+          + uInk * pb * (0.7 * core + 0.35 * glow);
+    } else {
+      float shimmer = 0.86 + 0.14 * sin(vU * vLen * 0.045 - uTime * 3.2);
+      col = uAmber * (0.78 * core + 0.26 * glow) * shimmer;
+    }
+    col += uHot * head * (1.2 * core + 1.0 * glow);
+  }
+
+  col += uHot * pen * (core + glow) * 0.7;
+
+  if (isKind(3.0)) {
+    float flick = step(0.45, fract(sin(floor(uTime * 16.0) * 91.7) * 437.5));
+    col += uAmber * uFault * (0.4 + 0.6 * flick) * (1.3 * core + 1.1 * glow);
+  }
+
+  gl_FragColor = vec4(col * uOpacity, 1.0);
+}
+`;
+
+// The hero: a braided cable of fibres that sweeps in from the left and
+// narrows into the single line that runs down the page.
+export const heroVertex = /* glsl */ `
+attribute vec4 aSeed;
+
+uniform vec2 uRes;
+uniform vec2 uOff;
+uniform vec2 uP0;
+uniform vec2 uP1;
+uniform vec2 uP2;
+uniform vec2 uP3;
+uniform float uR;
+uniform float uTime;
+uniform float uTight;
+uniform vec2 uMouse;
+uniform float uMouseOn;
+uniform vec2 uClickPos;
+uniform float uClickT;
+uniform float uSeg;
+
+varying float vSide;
+varying float vHw;
+varying float vCore;
+varying float vT;
+varying float vZ;
+varying float vNear;
+varying float vRing;
+varying vec4 vSeed;
+
+vec2 bez(float t) {
+  float it = 1.0 - t;
+  return it * it * it * uP0 + 3.0 * it * it * t * uP1 + 3.0 * it * t * t * uP2 + t * t * t * uP3;
+}
+
+vec2 bezd(float t) {
+  float it = 1.0 - t;
+  return 3.0 * it * it * (uP1 - uP0) + 6.0 * it * t * (uP2 - uP1) + 3.0 * t * t * (uP3 - uP2);
+}
+
+float envelope(float t) {
+  return (1.0 - smoothstep(0.42, 0.985, t)) * (0.7 + 0.3 * sin(t * 4.2 + 0.6));
+}
+
+// x, y in viewport px; z is depth in px (towards the viewer is positive).
+vec3 fibre(float t) {
+  vec2 c = bez(t);
+  vec2 d = normalize(bezd(t) + vec2(1e-5));
+  vec2 n = vec2(-d.y, d.x);
+  float env = envelope(t);
+  float R = uR * env * (1.0 - 0.6 * uTight);
+  float rf = sqrt(aSeed.y);
+  float ang = aSeed.x * 6.2831 + t * (4.0 + aSeed.z * 3.0) + uTime * (0.1 + 0.08 * aSeed.w);
+  float wob = sin(t * 15.0 + aSeed.w * 40.0 + uTime * 0.8) * 0.12
+            + sin(t * 6.0 - uTime * 0.45 + aSeed.z * 20.0) * 0.1;
+  float r = R * rf * (1.0 + wob);
+  vec2 p = uOff + c + n * r * cos(ang);
+  float z = r * sin(ang);
+
+  vec2 dm = p - uMouse;
+  float dl = length(dm);
+  float push = uMouseOn * 46.0 * exp(-dl * dl / 19600.0) * smoothstep(0.0, 0.25, env);
+  p += (dl > 0.001 ? dm / dl : vec2(0.0)) * push;
+  return vec3(p, z);
+}
+
+void main() {
+  float t = position.x;
+  float side = position.y;
+  float dt = 1.0 / uSeg;
+  vec3 f = fibre(t);
+  vec3 fp = fibre(max(t - dt, 0.0));
+  vec3 fn = fibre(min(t + dt, 1.0));
+  vec2 tg = fn.xy - fp.xy;
+  tg = length(tg) > 1e-4 ? normalize(tg) : vec2(1.0, 0.0);
+  vec2 n = vec2(-tg.y, tg.x);
+
+  float zn = clamp(f.z / max(uR, 1.0), -1.0, 1.0);
+  float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
+  float hw = core + 3.5;
+  vec2 s = f.xy + n * side * hw;
+  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
+
+  float dm = length(f.xy - uMouse);
+  vNear = uMouseOn * exp(-dm * dm / 26000.0);
+  float age = uTime - uClickT;
+  float ring = length(f.xy - uClickPos) - age * 720.0;
+  vRing = exp(-ring * ring / 500.0) * exp(-age * 1.4) * step(0.0, age);
+
+  vSide = side;
+  vHw = hw;
+  vCore = core;
+  vT = t;
+  vZ = zn;
+  vSeed = aSeed;
+}
+`;
+
+export const heroFragment = /* glsl */ `
+uniform float uTime;
+uniform float uOpacity;
+uniform float uConv;
+uniform vec3 uInk;
+uniform vec3 uAmber;
+uniform vec3 uHot;
+
+varying float vSide;
+varying float vHw;
+varying float vCore;
+varying float vT;
+varying float vZ;
+varying float vNear;
+varying float vRing;
+varying vec4 vSeed;
+
+void main() {
+  float px = abs(vSide) * vHw;
+  float core = 1.0 - smoothstep(vCore - 0.6, vCore + 0.6, px);
+  float glow = exp(-px * px / 7.0);
+  float depth = 0.5 + 0.5 * vZ;
+
+  // Pulses ride every fibre towards the page, faster on some than others.
+  float sp = 0.05 + 0.07 * vSeed.z;
+  float pp = fract(uTime * sp + vSeed.w * 7.0);
+  float d = pp - vT;
+  float pulse = d >= 0.0 ? exp(-d * 22.0) : exp(d * 380.0);
+  float carries = step(0.45, fract(vSeed.x * 13.7 + vSeed.y * 5.1));
+
+  float fadeIn = smoothstep(0.0, 0.06, vT);
+  vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
+  col += uAmber * pulse * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
+  col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
+  col += uHot * vRing * (core + glow) * 1.4;
+  // Where the fibres converge they stack additively; scale them back so the
+  // bundle hands over to a single amber thread instead of a white blowout.
+  float tail = smoothstep(0.62, 0.97, vT);
+  col *= mix(1.0, uConv, tail);
+  col += uAmber * smoothstep(0.88, 1.0, vT) * uConv * 0.16 * (core + glow);
+
+  gl_FragColor = vec4(col * fadeIn * uOpacity, 1.0);
+}
+`;

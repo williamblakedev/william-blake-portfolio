@@ -1,6 +1,4 @@
 import { site } from "@/content/site";
-import { Reveal } from "@/components/Reveal";
-import { Section } from "@/components/Section";
 import { CopyEmail } from "@/components/CopyEmail";
 
 export function Services() {
@@ -8,63 +6,52 @@ export function Services() {
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(services.cta.subject)}&body=${encodeURIComponent(services.cta.body)}`;
 
   return (
-    <Section
-      id="services"
-      eyebrow={services.eyebrow}
-      title={services.title}
-      intro={services.intro}
-      titleAs="h1"
-    >
-      <div className="grid gap-6 md:grid-cols-2">
-        {services.offers.map((offer, index) => (
-          <Reveal
-            key={offer.name}
-            delay={index * 0.08}
-            direction={index % 2 === 0 ? "left" : "right"}
-          >
-            <article className="glass flex h-full flex-col rounded-3xl p-6 sm:p-8">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+    <section id="services" aria-labelledby="services-title" className="pt-[18vh] pb-[14vh]">
+      <div className="col-wide">
+        <p className="label text-signal">{services.eyebrow}</p>
+        <h1 id="services-title" className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">
+          {services.title}
+        </h1>
+        <p className="prose-body mt-8 max-w-[40rem]">{services.intro}</p>
+
+        <ol className="mt-20 grid border-t border-rule md:grid-cols-2">
+          {services.offers.map((offer, i) => (
+            <li
+              key={offer.name}
+              className={`border-b border-rule py-10 md:pr-12 ${i % 2 === 1 ? "md:border-l md:pl-12" : ""}`}
+            >
+              <p className="readout text-signal">0{i + 1}</p>
+              <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
                 {offer.name}
               </h2>
-              <p className="mt-4 flex-1 text-base leading-7 text-muted">
-                {offer.description}
-              </p>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {offer.examples.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full border border-line bg-card px-3 py-1 text-xs text-muted"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </Reveal>
-        ))}
-      </div>
+              <p className="mt-4 text-[1.05rem] leading-relaxed text-ink-2">{offer.description}</p>
+              <p className="readout mt-5 text-ink-3">{offer.examples.join("  /  ")}</p>
+            </li>
+          ))}
+        </ol>
 
-      <Reveal delay={0.1}>
-        <div className="glass mt-6 rounded-3xl p-6 sm:p-8">
-          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {services.process.map((item, index) => (
-              <li key={item.step}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-deep">
-                  {String(index + 1).padStart(2, "0")} · {item.step}
+        <div className="mt-20 grid gap-10 md:grid-cols-[1fr_1fr]">
+          <ol className="space-y-6">
+            {services.process.map((item, i) => (
+              <li key={item.step} className="grid grid-cols-[3rem_1fr] gap-4">
+                <span className="readout pt-1 text-signal">0{i + 1}</span>
+                <p className="text-[1.05rem] leading-relaxed text-ink-2">
+                  <span className="font-display font-semibold text-ink">{item.step}.</span> {item.detail}
                 </p>
-                <p className="mt-2 text-sm leading-6 text-muted">{item.detail}</p>
               </li>
             ))}
           </ol>
-          <a
-            href={mailto}
-            className="mt-8 inline-flex h-12 items-center rounded-full bg-cta px-6 text-sm font-medium text-cta-ink shadow-[0_10px_30px_rgba(59,158,255,0.28)] transition hover:bg-cta-hover"
-          >
-            {services.cta.label}
-          </a>
-          <CopyEmail className="mt-4" />
+          <div>
+            <a
+              href={mailto}
+              className="label inline-flex h-12 items-center rounded-full bg-signal px-7 text-bg transition-colors hover:bg-signal-hot"
+            >
+              {services.cta.label}
+            </a>
+            <CopyEmail className="mt-5" withAddress />
+          </div>
         </div>
-      </Reveal>
-    </Section>
+      </div>
+    </section>
   );
 }
