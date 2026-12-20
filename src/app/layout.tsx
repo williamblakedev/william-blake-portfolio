@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { ViewportVars } from "@/components/ViewportVars";
-import { site } from "@/content/site";
+import { personId, site } from "@/content/site";
 import "./globals.css";
 
 // Display and labels: Archivo, using its width axis for the wide headlines.
@@ -69,8 +69,10 @@ export const metadata: Metadata = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": personId,
   name: site.name,
   jobTitle: site.title,
+  description: "Software engineer in Auckland, New Zealand.",
   url: site.url,
   image: `${site.url}${site.hero.photo}`,
   worksFor: { "@type": "Organization", name: site.experience[0].org },

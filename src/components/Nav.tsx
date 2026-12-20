@@ -50,9 +50,9 @@ export function Nav() {
           <Link href="/" className="label whitespace-nowrap text-ink transition-colors hover:text-signal-hot">
             William Blake
           </Link>
-          <ul className="label flex items-center gap-4 text-ink-2 sm:gap-8">
+          <ul className="label flex items-center gap-4 text-ink-2 sm:gap-6 lg:gap-8">
             {site.nav.map((item) => (
-              <li key={item.href} className={item.label === "Work" || item.label === "Contact" ? undefined : "max-sm:hidden"}>
+              <li key={item.href} className={item.label === "Work" || item.label === "Contact" ? undefined : "max-md:hidden"}>
                 <Link href={item.href} className="transition-colors hover:text-ink">
                   {item.label}
                 </Link>
