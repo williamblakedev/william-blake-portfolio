@@ -370,9 +370,13 @@ export const site = {
   nav: [
     { label: "Work", href: "/#work" },
     { label: "Projects", href: "/#more" },
+    { label: "Writing", href: "/writing" },
     { label: "Background", href: "/#background" },
     { label: "Contact", href: "/#contact" },
   ],
 } as const;
 
 export type Site = typeof site;
+
+// Ties the Person in the layout and the author of each post into one entity.
+export const personId = `${site.url}/#person`;

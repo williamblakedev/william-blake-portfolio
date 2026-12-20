@@ -10,6 +10,11 @@ export function Footer() {
         </p>
         <ul className="readout flex flex-wrap gap-x-6 gap-y-2 text-ink-2">
           <li>
+            <Link href="/writing" className="hover:text-ink">
+              Writing
+            </Link>
+          </li>
+          <li>
             <Link href="/services" className="hover:text-ink">
               Freelance
             </Link>
