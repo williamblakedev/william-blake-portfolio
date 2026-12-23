@@ -78,8 +78,8 @@ needs a language. `automated: true` adds the note telling readers an agent wrote
 ## Publishing
 
 1. Reread the draft as a sceptical engineer. Recheck each claim against its source.
-2. `npm ci`, commit the file, then `git fetch origin main && node scripts/check-post.mjs`. Fix the post
-   until it passes. Never edit the checker or the workflow.
+2. `npm ci`, commit the file, then `git fetch origin main` and
+   `NODE_USE_ENV_PROXY=1 node scripts/check-post.mjs`. Fix the post until it passes. Never edit the checker or the workflow.
 3. The commit message is `Post: <title>`. Push to a branch starting `claude/`.
    `.github/workflows/publish-post.yml` checks it again, builds, commits it to `main` and deletes the
    branch. Don't touch `main` yourself or open a PR.

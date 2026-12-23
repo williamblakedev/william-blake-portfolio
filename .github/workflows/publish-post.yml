@@ -1,7 +1,8 @@
 # Publishes posts from the weekly writing task. A push to a claude/ branch whose commit message starts
 # with "Post: " is checked, built, committed to main (which deploys through Vercel) and confirmed live.
 #
-# Everything runs from main's code. The only thing taken from the branch is the post file itself.
+# The scripts and site code come from main; only the post file is taken from the branch. GitHub does read
+# this workflow file from the pushed branch, so this gate catches mistakes, not someone with write access.
 # To stop publishing: disable this workflow in the Actions tab. To pull a post: revert its commit.
 name: Publish post
 

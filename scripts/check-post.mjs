@@ -20,6 +20,8 @@ if (changes.length !== 1 || status !== "A" || !/^content\/writing\/[a-z0-9]+(-[a
   fail([`the branch must add exactly one ${DIR}<slug>.md and change nothing else. It has:\n  ${changes.join("\n  ") || "no changes"}`]);
 }
 if (!git("ls-tree", ref, "--", path).startsWith("100644 ")) fail([`${path} must be a regular file`]);
+// The diff is against the merge base, so a branch cut before a post went out could still replace it.
+if (git("ls-tree", "origin/main", "--", path)) fail([`${path} is already published`]);
 
 let post;
 try {
@@ -54,18 +56,28 @@ marked.walkTokens(marked.lexer(body), (token) => {
 const words = prose.join(" ").split(/\s+/).filter(Boolean).length;
 check(words >= 450 && words <= 1300, `the post is ${words} words, it should be 450 to 1300`);
 
-// Things that must never go out unreviewed. The header and commit message are public too.
-const everything = [path, title, description, tags.join(" "), body, git("log", "--format=%B", `origin/main..${ref}`)].join("\n");
+// Things that must never go out unreviewed. The header and commit message are public too. The rendered
+// text is included so that formatting inside a phrase doesn't hide it.
+const rendered = marked
+  .parse(body, { async: false })
+  .replace(/<[^>]*>/g, "")
+  .replace(/&nbsp;|&#160;|&#xa0;/gi, " ");
+const message = git("log", "--format=%B", `origin/main..${ref}`);
+const everything = [path, title, description, tags.join(" "), body, rendered, message].join("\n").replace(/\s+/g, " ");
 const BLOCKED = [
-  [/\bdimension(?:\s+software|\s+ltd)\b|\bat dimension\b/i, "the employer"],
-  [/\baveva\b|\bosisoft\b|\bpi (?:system|web api|vision)\b/i, "the employer's product area"],
-  [/\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w+|AKIA[A-Z0-9]{16}|xox[a-z]-[\w-]+)|-----BEGIN [A-Z ]*PRIVATE KEY/, "something that looks like a secret"],
+  [/\bdimension\W*software\b|\bdimension\s+ltd\b/i, "the employer"],
+  [/\b[Aa]t Dimension\b(?!\s*\d)/, "the employer"],
+  [/\baveva\b|\bosisoft\b|(?<!raspberry )\bpi (?:system|web api|vision)\b|\bhistorians?\b|\bindustrial asset/i, "the employer's product area"],
+  [/\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w+|AKIA[A-Z0-9]{16}|AIza[\w-]{30,}|xox[a-z]-[\w-]+)|-----BEGIN [A-Z ]*PRIVATE KEY/, "something that looks like a secret"],
+  [/\b[a-z][a-z0-9+]*:\/\/[^\s/:@]+:[^\s/@]+@/i, "a URL with a password in it"],
+  [/\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b/, "a private network address"],
 ];
 for (const [pattern, what] of BLOCKED) {
   const hit = pattern.exec(everything);
   if (hit) problems.push(`mentions ${what}: "${hit[0].slice(0, 12)}..."`);
 }
-check(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test([title, description, body].join("\n")), "contains an email address");
+const emails = [title, description, body].join("\n").match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi) ?? [];
+check(emails.every((email) => /^git@|@example\.(?:com|org|net)$/i.test(email)), "contains an email address");
 const filler = /\b(?:in today's (?:fast-paced|digital|ever)|ever-evolving|game.?changer|delve|in conclusion|unlock the (?:power|potential)|let's dive in)\b/i.exec(everything);
 if (filler) problems.push(`filler phrase: "${filler[0]}"`);
 
@@ -95,8 +107,9 @@ for (const href of links) {
 check(external.size >= 2, `link at least 2 sources, found ${external.size}`);
 for (const [href, result] of await Promise.all([...external].map(async (href) => [href, await probe(href)]))) {
   if (result === "ok") continue;
-  // Some sites refuse automated requests. That isn't proof the page is missing.
-  if (/^(401|403|405|429|5\d\d)$/.test(result)) console.warn(`warning: couldn't confirm ${href} (${result})`);
+  // Some sites refuse automated requests, and a sandbox may block the network. Neither proves the page
+  // is missing, so outside CI only a 404 or 410 counts.
+  if (/^(401|403|405|429|5\d\d)$/.test(result) || (!process.env.CI && !/^(404|410)$/.test(result))) console.warn(`warning: couldn't confirm ${href} (${result})`);
   else problems.push(`dead link: ${href} (${result})`);
 }
 
