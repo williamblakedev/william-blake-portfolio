@@ -71,6 +71,15 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           className="prose-body post mt-12 max-w-[42rem]"
           dangerouslySetInnerHTML={{ __html: renderPost(post) }}
         />
+        {post.automated && (
+          <p className="mt-12 max-w-[42rem] border-t border-rule pt-6 text-[1.05rem] leading-relaxed text-ink-2">
+            Researched, written and published by an AI agent I set up, without my review of each post. Found a mistake?{" "}
+            <a href={`mailto:${site.email}?subject=${encodeURIComponent(`Correction: ${post.title}`)}`} className="link">
+              Tell me
+            </a>{" "}
+            and I&apos;ll fix it.
+          </p>
+        )}
       </article>
     </main>
   );

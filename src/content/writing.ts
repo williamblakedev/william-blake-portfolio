@@ -1,18 +1,15 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked } from "marked";
+import { parsePost } from "@/lib/frontmatter.mjs";
 
-// Post text lives in content/writing/<slug>.md. Newest first.
-export const posts = [
-  {
-    slug: "isncsci-mcp-server",
-    title: "Building an MCP server for spinal cord injury exams",
-    description:
-      "Designing an MCP tool that takes 132 clinical scores: why it accepts ranges, refuses to fill gaps, and leaves the classification to tested code.",
-    published: "2026-12-20",
-    tags: ["MCP", "TypeScript", "Tool design"],
-  },
-] as const;
+const dir = join(process.cwd(), "content/writing");
+
+// Each post is one file, content/writing/<slug>.md: a header, then the text. Newest first.
+export const posts = readdirSync(dir)
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => ({ slug: file.slice(0, -3), ...parsePost(readFileSync(join(dir, file), "utf8"), file) }))
+  .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export type Post = (typeof posts)[number];
 
@@ -22,8 +19,7 @@ export function getPost(slug: string): Post | undefined {
 
 /** Only for our own Markdown files: the HTML isn't sanitised. */
 export function renderPost(post: Post): string {
-  const file = join(process.cwd(), "content/writing", `${post.slug}.md`);
-  return marked.parse(readFileSync(file, "utf8"), { async: false });
+  return marked.parse(post.body, { async: false });
 }
 
 export function formatDate(date: string): string {
