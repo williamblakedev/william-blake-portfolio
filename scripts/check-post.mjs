@@ -100,10 +100,14 @@ for (const [href, result] of await Promise.all([...external].map(async (href) =>
   else problems.push(`dead link: ${href} (${result})`);
 }
 
-if (problems.length) fail(problems);
-const slug = path.slice(DIR.length, -3);
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `path=${path}\nslug=${slug}\n`);
-console.log(`ok: ${path}, ${words} words, ${external.size} sources`);
+if (problems.length) {
+  report(problems);
+  process.exitCode = 1; // not exit(): closing sockets can crash Node on Windows
+} else {
+  const slug = path.slice(DIR.length, -3);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `path=${path}\nslug=${slug}\n`);
+  console.log(`ok: ${path}, ${words} words, ${external.size} sources`);
+}
 
 async function probe(href) {
   let result = "no response";
@@ -124,7 +128,11 @@ async function probe(href) {
   return result;
 }
 
-function fail(list) {
+function report(list) {
   console.error(`Not publishable:\n- ${list.join("\n- ")}`);
+}
+
+function fail(list) {
+  report(list);
   process.exit(1);
 }
