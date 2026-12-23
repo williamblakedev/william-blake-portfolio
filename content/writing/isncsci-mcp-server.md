@@ -1,3 +1,10 @@
+---
+title: Building an MCP server for spinal cord injury exams
+description: Designing an MCP tool that takes 132 clinical scores: why it accepts ranges, refuses to fill gaps, and leaves the classification to tested code.
+published: 2026-12-20
+tags: MCP, TypeScript, Tool design
+---
+
 A spinal cord injury exam has 132 scores in it. I wanted an AI assistant to be able to classify one, and I didn't want the model doing the classifying.
 
 The exam is called ISNCSCI. A clinician tests light touch and pin prick at 28 levels on each side of the body, plus ten key muscles on each side. Fixed rules then turn those scores into a level and a grade. I met those rules leading a capstone team that built an assessment tool for Health New Zealand, and they're fiddly. That makes them a bad fit for a language model, which can give you a confident grade with no sign that it skipped a step.

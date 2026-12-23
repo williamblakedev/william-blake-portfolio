@@ -1,0 +1,61 @@
+# Publishes posts. A push to a claude/ branch whose commit message starts
+# with "Post: " is checked, built, committed to main (which deploys through Vercel) and confirmed live.
+#
+# The scripts and site code come from main; only the post file is taken from the branch. GitHub does read
+# this workflow file from the pushed branch, so this gate catches mistakes, not someone with write access.
+# To stop publishing: disable this workflow in the Actions tab. To pull a post: revert its commit.
+name: Publish post
+
+on:
+  push:
+    branches: ["claude/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-post
+
+jobs:
+  publish:
+    if: startsWith(github.event.head_commit.message, 'Post: ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check the post
+        id: post
+        run: node scripts/check-post.mjs "$GITHUB_SHA"
+      - name: Build with the post in place
+        run: |
+          git checkout "$GITHUB_SHA" -- "$POST_PATH"
+          npm run build
+        env:
+          POST_PATH: ${{ steps.post.outputs.path }}
+      - name: Publish to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -C "$GITHUB_SHA" -- "$POST_PATH"
+          git push origin HEAD:main
+          git push origin --delete "$GITHUB_REF_NAME" || true
+        env:
+          POST_PATH: ${{ steps.post.outputs.path }}
+      - name: Confirm it's live
+        run: |
+          for _ in $(seq 40); do
+            curl -fsS -o /dev/null "https://williamblake.dev/writing/$SLUG" 2>/dev/null && exit 0
+            sleep 15
+          done
+          echo "::error::The post is on main but https://williamblake.dev/writing/$SLUG isn't up after 10 minutes. Check the Vercel deployment."
+          exit 1
+        env:
+          SLUG: ${{ steps.post.outputs.slug }}
