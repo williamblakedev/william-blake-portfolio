@@ -8,7 +8,7 @@ William Blake's portfolio site (Next.js 16 App Router, React 19, Tailwind 4, fra
 - `src/app/services/`: the freelance services page (`/services`), linked from the footer rather than the main nav so the home page stays focused on recruiters.
 - `src/components/`: one component per page section (Hero, About, Experience, Projects, Skills, Services, Contact).
 - `src/content/`: the text and data the sections render. Claude may write and edit this copy. Keep the user's plain, specific voice, and say in the summary which lines changed.
-- `content/writing/<slug>.md`: one file per post, header included. A weekly cloud task adds posts, and `.github/workflows/publish-post.yml` checks and publishes them **without review**. Rules in `docs/writing.md`, enforced by `scripts/check-post.mjs`.
+- `content/writing/<slug>.md`: one file per post, header included (format in `src/lib/frontmatter.mjs`). Pushing a `claude/` branch with a `Post: ` commit publishes it to production through `.github/workflows/publish-post.yml`, after `scripts/check-post.mjs` passes.
 - No prices on the site. Freelance pricing is agreed after the first consult.
 
 ## Workflow

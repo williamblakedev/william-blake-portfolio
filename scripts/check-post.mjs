@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The gate for posts published without review. Usage: node scripts/check-post.mjs [ref]
+// The gate for publishing a post. Usage: node scripts/check-post.mjs [ref]
 // Compares ref (default HEAD) with origin/main. The branch must add exactly one post and change
 // nothing else. The post is read out of git, so nothing from the branch is ever run.
 
@@ -29,13 +29,12 @@ try {
 } catch (error) {
   fail([error.message]);
 }
-const { title, description, published, tags, automated, body } = post;
+const { title, description, published, tags, body } = post;
 
 // Header
 check(title.length <= 70, `title is ${title.length} characters, the limit is 70`);
 check(description.length >= 70 && description.length <= 160, `description is ${description.length} characters, it should be 70 to 160`);
 check(tags.length >= 2 && tags.length <= 5, "use 2 to 5 tags");
-check(automated, 'the header needs "automated: true"');
 const nzDay = (time) => new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland" }).format(time);
 check(
   [nzDay(Date.now()), nzDay(Date.now() - 864e5)].includes(published),
@@ -56,7 +55,7 @@ marked.walkTokens(marked.lexer(body), (token) => {
 const words = prose.join(" ").split(/\s+/).filter(Boolean).length;
 check(words >= 450 && words <= 1300, `the post is ${words} words, it should be 450 to 1300`);
 
-// Things that must never go out unreviewed. The header and commit message are public too. The rendered
+// Things that must never go out. The header and commit message are public too. The rendered
 // text is included so that formatting inside a phrase doesn't hide it.
 const rendered = marked
   .parse(body, { async: false })

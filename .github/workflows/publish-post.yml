@@ -1,4 +1,4 @@
-# Publishes posts from the weekly writing task. A push to a claude/ branch whose commit message starts
+# Publishes posts. A push to a claude/ branch whose commit message starts
 # with "Post: " is checked, built, committed to main (which deploys through Vercel) and confirmed live.
 #
 # The scripts and site code come from main; only the post file is taken from the branch. GitHub does read

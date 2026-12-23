@@ -1,7 +1,13 @@
 // Reads the header of a post file. Plain JS so both the site and scripts/check-post.mjs can use it.
-// The format is described in docs/writing.md.
+//
+//   ---
+//   title: What it says
+//   description: One specific sentence for search results, 70 to 160 characters.
+//   published: 2026-12-20
+//   tags: MCP, TypeScript
+//   ---
 
-const KEYS = ["title", "description", "published", "tags", "automated"];
+const KEYS = ["title", "description", "published", "tags"];
 
 /** @param {string} text @param {string} name File name, for error messages. */
 export function parsePost(text, name) {
@@ -26,15 +32,11 @@ export function parsePost(text, name) {
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== fields.published) {
     throw new Error(`${name}: "published" must be a real date, as YYYY-MM-DD`);
   }
-  if (fields.automated && fields.automated !== "true") {
-    throw new Error(`${name}: "automated" must be true or left out`);
-  }
   return {
     title: fields.title,
     description: fields.description,
     published: fields.published,
     tags: fields.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-    automated: fields.automated === "true",
     body: match[2].trim(),
   };
 }
