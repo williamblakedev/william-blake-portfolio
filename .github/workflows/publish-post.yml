@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   publish:
-    if: startsWith(github.event.head_commit.message, 'Post: ')
+    if: "startsWith(github.event.head_commit.message, 'Post: ')"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
