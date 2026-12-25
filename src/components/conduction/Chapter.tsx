@@ -13,6 +13,8 @@ type ChapterProps = {
   elRef: RefObject<HTMLDivElement | null>;
   /** DOM drawn on top of the figure: labels, readouts, controls. */
   overlay?: React.ReactNode;
+  /** A panel at the foot of the figure. The stage grows on phones to fit it. */
+  dock?: React.ReactNode;
   children?: React.ReactNode;
 };
 
@@ -28,6 +30,7 @@ export function Chapter({
   sectionRef,
   elRef,
   overlay,
+  dock,
   children,
 }: ChapterProps) {
   const headingId = `${id}-title`;
@@ -39,9 +42,10 @@ export function Chapter({
       data-chapter={`${index} ${name}`}
       className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[180vh]"
     >
-      <div className="stage-col">
+      <div className={dock ? "stage-col has-dock" : "stage-col"}>
         <div ref={elRef} className="stage-sticky">
           {overlay}
+          {dock ? <div className="stage-dock">{dock}</div> : null}
         </div>
       </div>
 
@@ -59,7 +63,7 @@ export function Chapter({
           </p>
           <h2
             id={headingId}
-            className="display mt-10 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink"
+            className="display sweep mt-10 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink"
           >
             {title}
           </h2>

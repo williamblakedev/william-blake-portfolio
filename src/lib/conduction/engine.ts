@@ -8,21 +8,26 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
 } from "three";
 import * as F from "./figures";
+import { Glow } from "./glow";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
 export type StageKind = "hero" | "rail" | "spine" | "grid" | "systems" | "terminal";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
 
+/** A request travelling along one link: where it is, how bright, and how lit its server is. */
+export type Flight = { id: number; at: number; light: number; glow: number };
+
 export type StageHandle = {
   kind: StageKind;
   el: HTMLElement | null;
   /** For sticky figures: the tall section whose scroll drives the figure. */
   section: HTMLElement | null;
-  params: { cut: number };
+  params: { cut: number; flight?: Flight };
   nodes?: readonly { id: string; slow?: boolean }[];
   onLayout?: (anchors: F.Anchors, size: { w: number; h: number }) => void;
   onFrame?: (f: FrameInfo) => void;
@@ -55,11 +60,11 @@ function lineGeometry(polys: F.Poly[]) {
     tris += (n - 1) * 2;
   }
   const pos = new Float32Array(verts * 3);
-  const prev = new Float32Array(verts * 2);
-  const next = new Float32Array(verts * 2);
+  const prev = new Float32Array(verts * 3);
+  const next = new Float32Array(verts * 3);
   const a = new Float32Array(verts * 4);
   const b = new Float32Array(verts * 4);
-  const seed = new Float32Array(verts);
+  const extra = new Float32Array(verts * 3);
   const index = new Uint32Array(tris * 3);
 
   let v = 0;
@@ -81,15 +86,18 @@ function lineGeometry(polys: F.Poly[]) {
       const py = i > 0 ? pts[i * 2 - 1] : 2 * y - pts[3];
       const nx = i < n - 1 ? pts[i * 2 + 2] : 2 * x - pts[i * 2 - 2];
       const ny = i < n - 1 ? pts[i * 2 + 3] : 2 * y - pts[i * 2 - 1];
+      const z = p.z?.[i] ?? 0;
+      const pz = p.z?.[i - 1] ?? z;
+      const nz = p.z?.[i + 1] ?? z;
       const u = cum[i] / total;
       const sway = p.sway ? p.sway(i, n) : 0;
       for (const side of [-1, 1]) {
-        pos.set([x, y, 0], v * 3);
-        prev.set([px, py], v * 2);
-        next.set([nx, ny], v * 2);
+        pos.set([x, y, z], v * 3);
+        prev.set([px, py, pz], v * 3);
+        next.set([nx, ny, nz], v * 3);
         a.set([side, u, p.trig, p.speed], v * 4);
         b.set([total, p.kind, p.width, sway], v * 4);
-        seed[v] = p.seed ?? 0;
+        extra.set([p.seed ?? 0, p.turn ? 1 : 0, p.id ?? -1], v * 3);
         v++;
       }
     }
@@ -102,11 +110,11 @@ function lineGeometry(polys: F.Poly[]) {
 
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(pos, 3));
-  g.setAttribute("aPrev", new BufferAttribute(prev, 2));
-  g.setAttribute("aNext", new BufferAttribute(next, 2));
+  g.setAttribute("aPrev", new BufferAttribute(prev, 3));
+  g.setAttribute("aNext", new BufferAttribute(next, 3));
   g.setAttribute("aA", new BufferAttribute(a, 4));
   g.setAttribute("aB", new BufferAttribute(b, 4));
-  g.setAttribute("aSeed", new BufferAttribute(seed, 1));
+  g.setAttribute("aExtra", new BufferAttribute(extra, 3));
   g.setIndex(new BufferAttribute(index, 1));
   return g;
 }
@@ -152,6 +160,10 @@ export class Engine {
   private mouse = { x: -9999, y: -9999, on: 0, target: 0 };
   private click = { x: -9999, y: -9999, t: -100 };
   private fibres: number;
+  private glow: Glow | null = null;
+  // Slow devices step down: first the glow goes, then the resolution.
+  private quality = 2;
+  private pace = { last: 0, slow: 0, n: 0 };
   // Same breakpoint as the CSS (which counts the scrollbar), so layout and engine agree.
   private phone = window.matchMedia("(max-width: 899px)");
 
@@ -163,6 +175,7 @@ export class Engine {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
     this.renderer.setClearColor(0x0b0a08, 1);
+    if (Glow.supported(this.renderer)) this.glow = new Glow(this.renderer);
     this.fibres = this.phone.matches ? 90 : 200;
     window.addEventListener("pointermove", this.onMove, { passive: true });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
@@ -189,6 +202,7 @@ export class Engine {
       l.mat.dispose();
     }
     this.live.clear();
+    this.glow?.dispose();
     this.renderer.dispose();
   }
 
@@ -265,6 +279,10 @@ export class Engine {
           uSignal: { value: 0 },
           uCut: { value: 1 },
           uFault: { value: 0 },
+          uFade: { value: 1 },
+          uAxis: { value: 0 },
+          uTurn: { value: 0 },
+          uFlight: { value: new Vector4(-1, 0, 0, 0) },
         },
       });
       geo = new BufferGeometry();
@@ -323,14 +341,36 @@ export class Engine {
     h.onLayout?.(fig.anchors, { w, h: hgt });
   }
 
+  /** Watch real frame times and step quality down if this device can't keep up. */
+  private keepPace() {
+    const now = performance.now();
+    const dt = now - this.pace.last;
+    this.pace.last = now;
+    // Ignore the first moments and gaps from a hidden tab.
+    if (now - this.t0 < 2500 || dt > 250 || this.quality === 0) return;
+    this.pace.n++;
+    if (dt > 24) this.pace.slow++;
+    if (this.pace.n < 90) return;
+    if (this.pace.slow > 45) {
+      this.quality--;
+      this.glow?.dispose();
+      this.glow = null;
+      this.renderer.setClearColor(0x0b0a08, 1);
+    }
+    this.pace.n = 0;
+    this.pace.slow = 0;
+  }
+
   private frame() {
+    this.keepPace();
     const W = document.documentElement.clientWidth;
     const H = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.quality === 0 ? 1.25 : 2);
     if (W !== this.size.w || H !== this.size.h || dpr !== this.size.dpr) {
       this.size = { w: W, h: H, dpr };
       this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(W, H, false);
+      this.glow?.resize(this.canvas.width, this.canvas.height);
     }
     const mobile = this.phone.matches;
     const t = this.now();
@@ -380,6 +420,7 @@ export class Engine {
       const fig = l.fig!;
       let signal: number;
       let draw: number;
+      let fade = 1;
       if (h.kind === "rail" || h.kind === "terminal") {
         const head = H * 0.6;
         const span = h.kind === "terminal" && fig.anchors.end ? fig.anchors.end.y : r.height;
@@ -392,6 +433,7 @@ export class Engine {
         const pOut = clamp01((H - s.bottom) / (H * 0.4));
         signal = fig.uEntry * pIn + (fig.uExit - fig.uEntry) * p + (1 - fig.uExit) * pOut;
         draw = 1.35 * smooth(clamp01((H - s.top) / (H * 0.9)));
+        fade = 1 - 0.85 * smooth(clamp01((H * 0.8 - s.bottom) / (H * 0.6)));
       } else {
         // Phone: the stage is an ordinary block above the text.
         signal = clamp01((H * 0.75 - r.top) / (r.height * 0.95));
@@ -402,12 +444,22 @@ export class Engine {
       u.uSignal.value = signal;
       u.uDraw.value = draw;
       u.uCut.value = h.params.cut;
+      u.uFade.value = fade;
+      if (fig.axis !== undefined) {
+        u.uAxis.value = fig.axis;
+        // The figure turns as you scroll through it, and leans a little towards the pointer.
+        const lean = this.mouse.on * (this.mouse.x / W - 0.5) * 0.3;
+        u.uTurn.value = this.reduced ? 0.35 : (signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
+      }
+      const flight = h.params.flight;
+      if (flight) u.uFlight.value.set(flight.id, flight.at, flight.light, flight.glow);
       if (fig.faultU !== undefined) {
         u.uFault.value = clamp01((signal - fig.faultU) * 40);
       }
       h.onFrame?.({ signal, visible: true, mobile });
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (this.glow) this.glow.render(this.scene, this.camera, this.reduced ? 0 : Math.floor(t * 14) % 64);
+    else this.renderer.render(this.scene, this.camera);
   }
 }

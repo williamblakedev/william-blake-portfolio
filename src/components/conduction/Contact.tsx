@@ -11,7 +11,7 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="relative pt-[14vh] pb-[18vh]">
       <div ref={elRef} className="rail-col" aria-hidden="true" />
       <div className="col-text">
-        <h2 id="contact-title" className="display rise text-[clamp(2.6rem,1.6rem+3.6vw,5.4rem)] text-ink">
+        <h2 id="contact-title" className="display rise sweep text-[clamp(2.6rem,1.6rem+3.6vw,5.4rem)] text-ink">
           {contact.title}
         </h2>
         <p className="rise prose-body mt-8">{contact.body}</p>

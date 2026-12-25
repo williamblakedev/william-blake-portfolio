@@ -2,7 +2,7 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5 } as const;
 
 export type Poly = {
   pts: number[]; // x0, y0, x1, y1, ...
@@ -12,6 +12,12 @@ export type Poly = {
   speed: number; // how fast it conducts once triggered (1 = in step with the signal)
   sway?: (i: number, n: number) => number;
   seed?: number;
+  /** Depth at each point, towards the viewer. Only used when `turn` is set. */
+  z?: number[];
+  /** Turns with the figure around its vertical axis. */
+  turn?: boolean;
+  /** Which node a link or ring belongs to, so one request can light it. */
+  id?: number;
 };
 
 export type Level = { label: string; x: number; y: number; u: number };
@@ -33,6 +39,8 @@ export type Figure = {
   anchors: Anchors;
   // Extra per-figure values the engine needs, e.g. where the fault pole is.
   faultU?: number;
+  /** x of the vertical axis that `turn` lines rotate around. */
+  axis?: number;
 };
 
 const STEP = 3; // px between samples
@@ -231,7 +239,17 @@ export function spine(w: number, h: number, lx: number): Figure {
       const root = new Path().move(cx + side * 1.5, y);
       if (i < 19) root.quad(cx + side * len * 0.42, y + len * 0.04, ex, ey);
       else root.cubic(cx + side * 4, y + len * 0.35, cx + side * 8, y + len * 0.6, ex, ey);
-      polys.push({ pts: root.pts, kind: KIND.branch, width: i < 19 ? 1.1 : 0.95, trig: u, speed: rootSpeed });
+      // Each root leaves the cord towards the viewer; its partner leaves away from it.
+      const depth = i < 19 ? len * 0.42 : Math.sin(i * 2.4 + side) * len * 0.12;
+      const curve = (pts: number[], end: number) => {
+        const last = pts.length / 2 - 1;
+        return Array.from({ length: last + 1 }, (_, k) => end * Math.sin(((k / last) * Math.PI) / 2));
+      };
+      polys.push({ pts: root.pts, z: curve(root.pts, depth), turn: true, kind: KIND.branch, width: i < 19 ? 1.1 : 0.95, trig: u, speed: rootSpeed });
+      if (i < 19) {
+        const back = new Path().move(cx + side * 1.5, y).quad(cx + side * len * 0.34, y + len * 0.02, cx + side * Math.cos(angle) * len * 0.8, y + Math.sin(angle) * len * 0.7);
+        polys.push({ pts: back.pts, z: curve(back.pts, -len * 0.5), turn: true, kind: KIND.branch, width: 0.8, trig: u, speed: rootSpeed });
+      }
 
       // One twig per root, forking off two thirds of the way out.
       const n = root.pts.length / 2;
@@ -246,18 +264,27 @@ export function spine(w: number, h: number, lx: number): Figure {
       const dy = (tx / tl) * Math.sin(spread) + (ty / tl) * Math.cos(spread);
       const tlen = len * (i < 19 ? 0.16 : 0.12);
       const twig = new Path().move(fx, fy).quad(fx + dx * tlen * 0.6, fy + dy * tlen * 0.4, fx + dx * tlen, fy + dy * tlen);
-      polys.push({ pts: twig.pts, kind: KIND.branch, width: 0.75, trig: u + 0.6 / rootSpeed, speed: rootSpeed * 1.4 });
+      const twigZ = depth * Math.sin((0.62 * Math.PI) / 2);
+      polys.push({ pts: twig.pts, z: twig.pts.filter((_, k) => k % 2 === 0).map(() => twigZ), turn: true, kind: KIND.branch, width: 0.75, trig: u + 0.6 / rootSpeed, speed: rootSpeed * 1.4 });
     }
 
-    // Vertebra tick across the cord.
-    const tick = new Path().move(cx - 6, y).line(cx + 6, y);
-    polys.push({ pts: tick.pts, kind: KIND.frame, width: 0.9, trig: u, speed: 30 });
+    // A vertebra: a ring around the cord, wider towards the lower back.
+    const r = i < 24 ? 8 + (i / 23) * 9 : 7;
+    const ring: number[] = [];
+    const ringZ: number[] = [];
+    for (let k = 0; k <= 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      ring.push(cx + Math.cos(a) * r, y);
+      ringZ.push(Math.sin(a) * r);
+    }
+    polys.push({ pts: ring, z: ringZ, turn: true, kind: KIND.branch, width: 0.9, trig: u, speed: 30 });
   });
 
   return {
     polys,
     uEntry: uAt(levelLen[0]) * 0.9,
     uExit: uAt(exitStart),
+    axis: cx,
     anchors: { levels },
   };
 }
@@ -350,10 +377,34 @@ export function grid(w: number, h: number, lx: number): Figure {
     const kind = fault ? KIND.fault : KIND.frame;
     const drawU = Math.max(0, u - 0.08);
     polys.push({ pts: new Path().move(x, top - 4).line(x, base).pts, kind, width: 1.6, trig: drawU, speed: 9 });
-    polys.push({ pts: new Path().move(x - arm - 4, armY).line(x + arm + 4, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
+    if (fault) {
+      // The fault: the crossarm has split at the pole and one side has dropped.
+      const drop = (arm + 4) * 0.42;
+      polys.push({ pts: new Path().move(x - arm - 4, armY).line(x - 1, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
+      polys.push({ pts: new Path().move(x + 3, armY + 3).line(x + arm + 2, armY + 3 + drop).pts, kind, width: 1.6, trig: drawU, speed: 9 });
+    } else {
+      polys.push({ pts: new Path().move(x - arm - 4, armY).line(x + arm + 4, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
+    }
     polys.push({ pts: new Path().move(x - arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
     polys.push({ pts: new Path().move(x + arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
     return { x, top, base, u, fault };
+  });
+
+  // Depth: a ridge and a second, smaller line of poles further away.
+  const ridge = new Path().move(0, base - h * 0.1);
+  ridge.cubic(w * 0.25, base - h * 0.17, w * 0.42, base - h * 0.05, w * 0.62, base - h * 0.11);
+  ridge.cubic(w * 0.76, base - h * 0.16, w * 0.9, base - h * 0.12, w, base - h * 0.08);
+  polys.push({ pts: ridge.pts, kind: KIND.far, width: 0.8, trig: 0, speed: 1.2 });
+  const farY = base - h * 0.105;
+  const far = Array.from({ length: 9 }, (_, k) => w * (0.04 + k * 0.115));
+  far.forEach((x, k) => {
+    const fy = farY - h * 0.075 + Math.sin(k * 1.7) * 3;
+    polys.push({ pts: new Path().move(x, fy).line(x, farY + 6).pts, kind: KIND.far, width: 0.9, trig: 0.05 * k, speed: 6 });
+    polys.push({ pts: new Path().move(x - 6, fy + 5).line(x + 6, fy + 5).pts, kind: KIND.far, width: 0.8, trig: 0.05 * k, speed: 6 });
+    if (k < far.length - 1) {
+      const ny = farY - h * 0.075 + Math.sin((k + 1) * 1.7) * 3;
+      polys.push({ pts: new Path().move(x, fy).quad((x + far[k + 1]) / 2, Math.max(fy, ny) + 10, far[k + 1], ny).pts, kind: KIND.far, width: 0.6, trig: 0.05 * k, speed: 5 });
+    }
   });
 
   // Ground line.
@@ -379,10 +430,13 @@ export function systems(
   nodeIds: readonly { id: string; slow?: boolean }[],
 ): Figure {
   const cx = w * 0.5;
-  const hy = h * 0.48;
+  // The approval panel sits under the figure, so the hub rides high.
+  const narrow = w < 560;
+  const hy = h * (narrow ? 0.34 : 0.39);
   const hubR = 18;
-  const rx = Math.min(w * (w < 560 ? 0.34 : 0.38), 290);
-  const ry = Math.min(h * 0.3, 240);
+  const rx = Math.min(w * (narrow ? 0.34 : 0.38), 290);
+  // Keep the lowest server above the panel on short screens.
+  const ry = Math.max(70, Math.min(h * (narrow ? 0.22 : 0.26), 230, h - hy - 245));
 
   const main = new Path();
   enter(main, lx, cx, hy - hubR);
@@ -419,7 +473,7 @@ export function systems(
     const my = (sy + ty) / 2 + ux * bend;
     const link = new Path().move(sx, sy).quad(mx, my, tx, ty);
     const seed = (n.slow ? 10 : 0) + ((i * 0.37) % 1);
-    polys.push({ pts: link.pts, kind: KIND.link, width: 1.2, trig: hubU, speed: linkSpeed, seed });
+    polys.push({ pts: link.pts, kind: KIND.link, width: 1.2, trig: hubU, speed: linkSpeed, seed, id: i });
 
     // Allowlist checks: a short tick across the link near each end.
     for (const at of [0.14, 0.86]) {
@@ -441,8 +495,8 @@ export function systems(
     }
 
     const nodeTrig = hubU + 1 / linkSpeed;
-    polys.push({ pts: circle(nx, ny, 7), kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 30 });
-    polys.push({ pts: circle(nx, ny, 2.5), kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 40 });
+    polys.push({ pts: circle(nx, ny, 7), id: i, kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 30 });
+    polys.push({ pts: circle(nx, ny, 2.5), id: i, kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 40 });
     polys.push({ pts: circle(nx, ny, 15), kind: KIND.frame, width: 0.7, trig: nodeTrig - 0.05, speed: 20 });
 
     return { id: n.id, x: nx, y: ny, u: nodeTrig, side: Math.cos(a) >= 0 ? 1 : -1 };
@@ -450,8 +504,9 @@ export function systems(
 
   return {
     polys,
-    uEntry: hubU * 0.85,
-    uExit: exitU,
+    // Every link is live by the time the figure is in place, so the demo is ready to use.
+    uEntry: hubU + 1.1 / linkSpeed,
+    uExit: Math.max(exitU, hubU + 0.2),
     anchors: { hub: { x: cx, y: hy, u: hubU }, nodes },
   };
 }

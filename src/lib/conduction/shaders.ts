@@ -7,17 +7,20 @@
 // 2 link   conducts, then carries packets both ways
 // 3 fault  structure that flickers once the signal reaches it
 // 4 branch conducts like main, never shows the cut gap
+// 5 far    scenery in the distance, always faint
 
 export const lineVertex = /* glsl */ `
-attribute vec2 aPrev;
-attribute vec2 aNext;
+attribute vec3 aPrev;
+attribute vec3 aNext;
 attribute vec4 aA; // side, u, trig, speed
 attribute vec4 aB; // len, kind, width, sway
-attribute float aSeed;
+attribute vec3 aExtra; // seed, turns with the figure, node id
 
 uniform vec2 uRes;
 uniform vec2 uOff;
 uniform float uTime;
+uniform float uAxis;
+uniform float uTurn;
 
 varying float vSide;
 varying float vU;
@@ -28,16 +31,26 @@ varying float vKind;
 varying float vHw;
 varying float vCore;
 varying float vSeed;
+varying float vId;
+varying float vDepth;
 
-vec2 swayed(vec2 p, float amp) {
-  return p + vec2(0.0, amp * sin(uTime * 1.25 + p.x * 0.011));
+// Sways in the wind, or turns around the vertical axis. z comes back as depth.
+vec3 placed(vec3 p, float amp) {
+  if (aExtra.y < 0.5) return vec3(p.x, p.y + amp * sin(uTime * 1.25 + p.x * 0.011), 0.0);
+  float c = cos(uTurn);
+  float s = sin(uTurn);
+  float dx = p.x - uAxis;
+  float z = p.z * c - dx * s;
+  float k = 1.0 / (1.0 - z / 1500.0);
+  return vec3(uAxis + (dx * c + p.z * s) * k, p.y + z * 0.2, z);
 }
 
 void main() {
   float side = aA.x;
-  vec2 p = swayed(position.xy, aB.w);
-  vec2 pr = swayed(aPrev, aB.w);
-  vec2 nx = swayed(aNext, aB.w);
+  vec3 here = placed(position, aB.w);
+  vec2 p = here.xy;
+  vec2 pr = placed(aPrev, aB.w).xy;
+  vec2 nx = placed(aNext, aB.w).xy;
 
   vec2 dA = p - pr;
   vec2 dB = nx - p;
@@ -64,7 +77,10 @@ void main() {
   vKind = aB.y;
   vHw = hw * miter;
   vCore = core;
-  vSeed = aSeed;
+  vSeed = aExtra.x;
+  vId = aExtra.z;
+  // Nearer lines are brighter, further ones sink back.
+  vDepth = aExtra.y < 0.5 ? 1.0 : clamp(0.8 + here.z / 260.0, 0.3, 1.35);
 }
 `;
 
@@ -75,6 +91,8 @@ uniform float uCut;
 uniform float uTime;
 uniform float uOpacity;
 uniform float uFault;
+uniform float uFade;
+uniform vec4 uFlight; // node id, position along the link, brightness, node glow
 uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
@@ -88,6 +106,8 @@ varying float vKind;
 varying float vHw;
 varying float vCore;
 varying float vSeed;
+varying float vId;
+varying float vDepth;
 
 bool isKind(float k) { return abs(vKind - k) < 0.5; }
 
@@ -140,12 +160,27 @@ void main() {
 
   col += uHot * pen * (core + glow) * 0.7;
 
+  // One request on its way to a server, or waiting at the gate for a person.
+  if (vId > -0.5 && abs(vId - uFlight.x) < 0.5) {
+    if (isKind(2.0)) {
+      float d = (uFlight.y - vU) * vLen;
+      float comet = d >= 0.0 ? exp(-d / 34.0) : exp(-d * d / 14.0);
+      col += uHot * comet * uFlight.z * lit * (1.8 * core + 1.5 * glow);
+    } else {
+      col += uHot * uFlight.w * (1.4 * core + 1.4 * glow);
+    }
+  }
+
+  if (isKind(5.0)) col = uInk * (0.1 * core + 0.02 * glow);
+
   if (isKind(3.0)) {
     float flick = step(0.45, fract(sin(floor(uTime * 16.0) * 91.7) * 437.5));
     col += uAmber * uFault * (0.4 + 0.6 * flick) * (1.3 * core + 1.1 * glow);
   }
 
-  gl_FragColor = vec4(col * uOpacity, 1.0);
+  // Structure dissolves as a chapter ends; the line itself carries on.
+  float fade = isKind(0.0) ? 1.0 : uFade;
+  gl_FragColor = vec4(col * vDepth * fade * uOpacity, 1.0);
 }
 `;
 

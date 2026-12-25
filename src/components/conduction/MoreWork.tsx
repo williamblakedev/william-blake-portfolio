@@ -10,7 +10,7 @@ export function MoreWork() {
     <section id="more" aria-labelledby="more-title" className="relative py-[12vh]">
       <Rail />
       <div className="col-wide">
-        <h2 id="more-title" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
+        <h2 id="more-title" className="display rise sweep text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
           {site.conduction.more.title}
         </h2>
         <ol className="mt-12">

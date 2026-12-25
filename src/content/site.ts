@@ -196,6 +196,34 @@ export const site = {
       ],
       hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
       hub: "Claude",
+      demo: {
+        label: "Demo: approve or reject what Claude asks to do",
+        asks: "Claude is asking you",
+        logTitle: "Your log",
+        note: "A demo with made-up requests. The pattern is the one I build at work: nothing changes without a yes.",
+        requests: [
+          {
+            node: "mac",
+            call: 'restart_service("plex")',
+            why: "Plex has stopped answering. Restart it?",
+            approved: "Restarted, because you said yes. It's in the log.",
+            rejected: "Nothing changed. Your no is in the log too.",
+          },
+          {
+            node: "budget",
+            call: 'apply_rule("supermarkets", "Groceries")',
+            why: "Claude can suggest a rule. Only you can apply it.",
+            approved: "Rule applied by you, not by the model.",
+            rejected: "Rule dropped. Your budget is untouched.",
+          },
+          {
+            node: "pc",
+            call: 'run_shell("rm -rf ~")',
+            why: "",
+            blocked: "A web page told Claude to run this. It never reached you: there's no shell to call.",
+          },
+        ],
+      },
       nodes: [
         {
           id: "mac",
