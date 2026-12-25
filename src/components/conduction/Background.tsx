@@ -10,7 +10,7 @@ export function Background() {
     <section id="background" aria-labelledby="background-title" className="relative py-[12vh]">
       <Rail />
       <div className="col-text">
-        <h2 id="background-title" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
+        <h2 id="background-title" className="display rise sweep text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
           {background.title}
         </h2>
 
@@ -28,6 +28,7 @@ export function Background() {
               </ul>
             </div>
             {"image" in edu && edu.image ? (
+              <div className="photo-lit w-44">
               <Image
                 src={edu.image}
                 alt={edu.imageAlt}
@@ -36,6 +37,7 @@ export function Background() {
                 sizes="11rem"
                 className="photo aspect-[4/5] w-44 object-cover"
               />
+              </div>
             ) : null}
           </div>
         ) : null}

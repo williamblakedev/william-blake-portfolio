@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { site } from "@/content/site";
 import { formatDate, posts } from "@/content/writing";
 
@@ -33,7 +34,9 @@ export default function WritingPage() {
             </p>
             <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
               <Link href={`/writing/${post.slug}`} className="transition-colors hover:text-signal-hot">
-                {post.title}
+                <ViewTransition name={`post-${post.slug}`} share="title" default="none">
+<span className="inline-block">{post.title}</span>
+</ViewTransition>
               </Link>
             </h2>
             <p className="mt-4 max-w-[40rem] text-[1.05rem] leading-relaxed text-ink-2">{post.description}</p>

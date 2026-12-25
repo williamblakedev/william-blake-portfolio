@@ -85,7 +85,7 @@ export function Nerve() {
             <span
               key={l.label}
               data-i={i}
-              className="readout tick absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
+              className="readout tick rounded-sm bg-bg/60 pl-1 absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
               style={{ left: cx - 16, top: l.y }}
             >
               {l.label}
@@ -178,6 +178,7 @@ export function Nerve() {
         </a>
       </p>
       <figure className="rise mt-16 max-w-[34rem]">
+        <div className="photo-lit">
         <Image
           src={c.photo}
           alt={c.photoAlt}
@@ -186,6 +187,7 @@ export function Nerve() {
           sizes="(min-width: 900px) 34rem, 90vw"
           className="photo aspect-[2/1] w-full object-cover"
         />
+        </div>
         <figcaption className="readout mt-3 text-ink-3">{c.photoCaption}</figcaption>
       </figure>
     </Chapter>

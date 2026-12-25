@@ -1,15 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
+import { Approval, type Outcome } from "./Approval";
 import { Chapter } from "./Chapter";
 import { useStage } from "./Root";
 
 const NODES = site.conduction.systems.nodes;
 
+// Where a request waits: the allowlist check nearest the hub.
+const GATE = 0.14;
+const ease = (k: number) => 1 - (1 - k) ** 3;
+
 export function Systems() {
   const c = site.conduction.systems;
-  const { elRef, sectionRef, layout } = useStage("systems", { nodes: NODES });
+  const trip = useRef<{ id: number; outcome: Outcome; since: number }>({ id: -1, outcome: "waiting", since: 0 });
+  const stage = useRef<ReturnType<typeof useStage>["handleRef"]["current"]>(null);
+
+  // Move the request along its link: hover at the gate, then go, turn back or die there.
+  const onFrame = useCallback(() => {
+    const h = stage.current;
+    if (!h) return;
+    const { id, outcome, since } = trip.current;
+    const s = (performance.now() - since) / 1000;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const f = (h.params.flight ??= { id: -1, at: 0, light: 0, glow: 0 });
+    f.id = id;
+    f.glow = 0;
+    if (outcome === "waiting") {
+      f.at = GATE * (still ? 1 : ease(Math.min(1, s / 0.6)));
+      f.light = still ? 1 : 0.85 + 0.35 * Math.sin(s * 5);
+    } else if (outcome === "approved") {
+      const k = still ? 1 : Math.min(1, s / 0.9);
+      f.at = GATE + (1 - GATE) * ease(k);
+      f.light = k < 1 ? 1.5 : 0;
+      f.glow = k < 1 ? 0 : still ? 0.6 : 0.5 + 1.6 * Math.exp(-(s - 0.9) * 1.6);
+    } else {
+      const k = still ? 1 : Math.min(1, s / 0.7);
+      f.at = outcome === "blocked" ? GATE : GATE * (1 - k);
+      f.light = outcome === "blocked" ? 2.2 * (1 - k) : 1 - k;
+    }
+  }, []);
+  const { elRef, sectionRef, handleRef, layout } = useStage("systems", { nodes: NODES, onFrame });
+
+  // After useStage's own effect, so the first request shows before anyone clicks.
+  useEffect(() => {
+    stage.current = handleRef.current;
+  });
+
+  const onChange = useCallback((node: string, outcome: Outcome) => {
+    trip.current = { id: NODES.findIndex((n) => n.id === node), outcome, since: performance.now() };
+  }, []);
   const [active, setActive] = useState<string | null>(null);
   const hub = layout?.anchors.hub;
   const nodes = layout?.anchors.nodes ?? [];
@@ -37,6 +78,8 @@ export function Systems() {
             : { left: right ? n.x + 20 : n.x - 20, top: n.y };
           // Keep the detail card inside the stage.
           const cardLeft = right ? Math.min(n.x - 120, w - 250) : Math.max(n.x - 120, 0);
+          // The lowest servers open upwards, clear of the approval panel.
+          const up = n.y > hub.y + 40;
           return (
             <li key={n.id}>
               <button
@@ -61,8 +104,8 @@ export function Systems() {
                 <p
                   id={`node-${n.id}`}
                   role="tooltip"
-                  className="pointer-events-none absolute w-[240px] border-l border-signal bg-bg/90 py-2 pr-2 pl-3 text-[0.95rem] leading-snug text-ink"
-                  style={{ left: narrow ? Math.max(0, Math.min(n.x - 120, w - 240)) : cardLeft, top: n.y + (narrow ? 44 : 22) }}
+                  className="pointer-events-none absolute z-[2] w-[240px] border-l border-signal bg-bg/90 py-2 pr-2 pl-3 text-[0.95rem] leading-snug text-ink"
+                  style={{ left: narrow ? Math.max(0, Math.min(n.x - 120, w - 240)) : cardLeft, top: up ? n.y - 16 : n.y + (narrow ? 44 : 22), transform: up ? "translateY(-100%)" : undefined }}
                 >
                   {data.detail}
                 </p>
@@ -87,10 +130,12 @@ export function Systems() {
       sectionRef={sectionRef}
       elRef={elRef}
       overlay={overlay}
+      dock={<Approval onChange={onChange} />}
     >
       <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
         {c.hint}
       </p>
+      <p className="rise mt-6 max-w-[34rem] text-base leading-relaxed text-ink-2">{c.demo.note}</p>
     </Chapter>
   );
 }

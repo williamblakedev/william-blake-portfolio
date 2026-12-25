@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { personId, site } from "@/content/site";
 import { formatDate, getPost, posts, renderPost } from "@/content/writing";
@@ -67,7 +68,11 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           {" · "}
           <time dateTime={post.published}>{formatDate(post.published)}</time>
         </p>
-        <h1 className="display mt-6 max-w-[20ch] text-[clamp(2.2rem,1.5rem+2.8vw,4.25rem)] text-ink">{post.title}</h1>
+        <h1 className="display mt-6 max-w-[20ch] text-[clamp(2.2rem,1.5rem+2.8vw,4.25rem)] text-ink">
+<ViewTransition name={`post-${post.slug}`} share="title" default="none">
+<span className="inline-block">{post.title}</span>
+</ViewTransition>
+</h1>
         <div
           className="prose-body post mt-12 max-w-[42rem]"
           dangerouslySetInnerHTML={{ __html: renderPost(post) }}
@@ -85,7 +90,9 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
                   href={`/writing/${other.slug}`}
                   className="font-display text-xl font-bold tracking-tight text-ink transition-colors [font-variation-settings:'wdth'_112] hover:text-signal-hot"
                 >
-                  {other.title}
+                  <ViewTransition name={`post-${other.slug}`} share="title" default="none">
+<span className="inline-block">{other.title}</span>
+</ViewTransition>
                 </Link>
                 <p className="readout mt-2 text-ink-3">
                   <time dateTime={other.published}>{formatDate(other.published)}</time>

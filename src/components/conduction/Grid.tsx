@@ -12,6 +12,7 @@ export function Grid() {
   const polesRef = useRef<Pole[]>([]);
   const scanRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
+  const marksRef = useRef<HTMLDivElement>(null);
   const shown = useRef(-2);
   const widthRef = useRef(0);
 
@@ -23,6 +24,10 @@ export function Grid() {
     for (let i = 0; i < poles.length; i++) if (poles[i].u <= f.signal + 1e-4) at = i;
     if (at === shown.current) return;
     shown.current = at;
+    // Every pole the signal has passed keeps its result.
+    for (const m of marksRef.current?.children ?? []) {
+      (m as HTMLElement).dataset.done = Number((m as HTMLElement).dataset.i) <= at ? "1" : "0";
+    }
     if (at < 0) {
       scan.style.opacity = "0";
       return;
@@ -34,7 +39,14 @@ export function Grid() {
     scan.dataset.end = x > widthRef.current * 0.5 ? "1" : "0";
     scan.style.transform = `translate(${x}px, ${p.top - 34}px)`;
     scan.dataset.fault = p.fault ? "1" : "0";
-    tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "fault flagged" : "clear"}`;
+    // Restart the sweep for this pole.
+    const beam = scan.querySelector<HTMLElement>(".scan-beam");
+    if (beam) {
+      beam.style.animation = "none";
+      void beam.offsetWidth;
+      beam.style.animation = "";
+    }
+    tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "split crossarm" : "clear"}`;
   }, []);
 
   const { elRef, sectionRef, layout } = useStage("grid", { onFrame });
@@ -60,12 +72,27 @@ export function Grid() {
         <span className="absolute top-0 right-0 h-3 w-3 border-t border-r border-ink-2 group-data-[fault=1]:border-signal" />
         <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-ink-2 group-data-[fault=1]:border-signal" />
         <span className="absolute right-0 bottom-0 h-3 w-3 border-r border-b border-ink-2 group-data-[fault=1]:border-signal" />
+        <span className="scan-beam" />
         <span
           ref={tagRef}
           className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
         />
       </div>
-      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4" style={{ top: poles[0].base + 22 }}>
+      <div ref={marksRef}>
+        {poles.map((p, i) => (
+          <span
+            key={i}
+            data-i={i}
+            data-done="0"
+            data-fault={p.fault ? "1" : "0"}
+            className="readout absolute -translate-x-1/2 text-ink-2 opacity-0 transition-opacity duration-500 data-[done=1]:opacity-100 data-[fault=1]:text-signal"
+            style={{ left: p.x, top: p.base + 10 }}
+          >
+            {p.fault ? "Fault" : "OK"}
+          </span>
+        ))}
+      </div>
+      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4" style={{ top: poles[0].base + 44 }}>
         {c.caption}
       </p>
     </div>
