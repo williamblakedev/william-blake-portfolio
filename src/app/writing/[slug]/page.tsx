@@ -37,6 +37,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
   const post = getPost((await params).slug);
   if (!post) notFound();
 
+  const more = posts.filter((other) => other.slug !== post.slug).slice(0, 2);
   const url = `${site.url}/writing/${post.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,6 +73,28 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           dangerouslySetInnerHTML={{ __html: renderPost(post) }}
         />
       </article>
+      {more.length > 0 ? (
+        <aside aria-labelledby="more-writing" className="mt-20 max-w-[42rem] border-t border-rule pt-10">
+          <h2 id="more-writing" className="label text-ink-2">
+            More writing
+          </h2>
+          <ul className="mt-6 space-y-6">
+            {more.map((other) => (
+              <li key={other.slug}>
+                <Link
+                  href={`/writing/${other.slug}`}
+                  className="font-display text-xl font-bold tracking-tight text-ink transition-colors [font-variation-settings:'wdth'_112] hover:text-signal-hot"
+                >
+                  {other.title}
+                </Link>
+                <p className="readout mt-2 text-ink-3">
+                  <time dateTime={other.published}>{formatDate(other.published)}</time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      ) : null}
     </main>
   );
 }

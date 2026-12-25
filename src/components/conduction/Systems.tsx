@@ -91,11 +91,6 @@ export function Systems() {
       <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
         {c.hint}
       </p>
-      <p className="mt-8">
-        <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
-          homelab-mcp on GitHub
-        </a>
-      </p>
     </Chapter>
   );
 }

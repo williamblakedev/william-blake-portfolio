@@ -18,7 +18,7 @@ export function Contact() {
         <p className="rise mt-12">
           <a
             href={`mailto:${site.email}`}
-            className="group inline-flex flex-wrap items-baseline gap-x-3 font-display text-[clamp(1.25rem,0.9rem+1.5vw,2.1rem)] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_110] hover:text-signal-hot"
+            className="group inline-flex flex-wrap items-baseline gap-x-3 font-display text-[clamp(1rem,4.6vw,1.25rem)] min-[900px]:text-[clamp(1.3rem,0.5rem+1.6vw,2.1rem)] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_110] hover:text-signal-hot"
           >
             <span className="break-all underline decoration-signal/60 decoration-1 underline-offset-[0.2em] group-hover:decoration-signal">
               {site.email}
@@ -26,19 +26,19 @@ export function Contact() {
           </a>
         </p>
         <CopyEmail className="mt-4" />
-        <ul className="rise label mt-14 flex flex-wrap gap-x-8 gap-y-3 text-ink-2">
+        <ul className="rise label mt-14 flex flex-wrap gap-x-8 text-ink-2">
           <li>
-            <a href={site.cv} className="hover:text-ink" download>
+            <a href={site.cv} className="inline-flex min-h-11 items-center hover:text-ink" download>
               CV (PDF)
             </a>
           </li>
           <li>
-            <a href={site.linkedin} className="hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.linkedin} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               LinkedIn
             </a>
           </li>
           <li>
-            <a href={site.githubProfile} className="hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.githubProfile} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               GitHub
             </a>
           </li>

@@ -15,7 +15,7 @@ export function Hero() {
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
-        <p className="label enter absolute top-[15%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
+        <p className="label enter absolute bottom-[83%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
           {hero.kicker}
         </p>
 
@@ -41,10 +41,11 @@ export function Hero() {
         </div>
 
         <div
-          className="enter absolute top-[calc(19%+clamp(3.6rem,13.2vw,13.5rem)*1.75)] max-w-[34ch] min-[900px]:hidden"
+          className="enter absolute top-[calc(19%+clamp(3.6rem,13.2vw,13.5rem)*1.85)] max-w-[34ch] min-[900px]:hidden"
           style={{ "--d": "700ms" } as React.CSSProperties}
         >
           <p className="font-serif text-lg leading-snug text-ink">{hero.line}</p>
+          <p className="mt-3 text-base leading-relaxed text-ink-2 [@media(max-height:699px)]:hidden">{hero.now}</p>
         </div>
 
         <div

@@ -13,6 +13,7 @@ export function Grid() {
   const scanRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
   const shown = useRef(-2);
+  const widthRef = useRef(0);
 
   const onFrame = useCallback((f: FrameInfo) => {
     const poles = polesRef.current;
@@ -28,7 +29,10 @@ export function Grid() {
     }
     const p = poles[at];
     scan.style.opacity = "1";
-    scan.style.transform = `translate(${p.x - 40}px, ${p.top - 34}px)`;
+    // Keep the frame and its label inside the stage at the last pole.
+    const x = Math.min(p.x - 40, widthRef.current - 84);
+    scan.dataset.end = x > widthRef.current * 0.5 ? "1" : "0";
+    scan.style.transform = `translate(${x}px, ${p.top - 34}px)`;
     scan.dataset.fault = p.fault ? "1" : "0";
     tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "fault flagged" : "clear"}`;
   }, []);
@@ -38,8 +42,9 @@ export function Grid() {
 
   useEffect(() => {
     polesRef.current = poles ?? [];
+    widthRef.current = layout?.w ?? 0;
     shown.current = -2;
-  }, [poles]);
+  }, [poles, layout]);
 
   const height = poles?.length ? poles[0].base - poles[0].top + 46 : 0;
 
@@ -57,7 +62,7 @@ export function Grid() {
         <span className="absolute right-0 bottom-0 h-3 w-3 border-r border-b border-ink-2 group-data-[fault=1]:border-signal" />
         <span
           ref={tagRef}
-          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[fault=1]:text-signal"
+          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
         />
       </div>
       <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4" style={{ top: poles[0].base + 22 }}>

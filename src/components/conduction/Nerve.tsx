@@ -73,7 +73,9 @@ export function Nerve() {
 
   const overlay = levels.length ? (
     <div className="gl-only absolute inset-0">
-      <p className="readout absolute -translate-x-full text-right whitespace-nowrap text-signal" style={{ left: cx - 22, top: top - 58 }}>
+      <p className="readout absolute top-[var(--readout-top)] -translate-x-full text-right whitespace-nowrap text-signal min-[900px]:top-[max(var(--readout-top),4.5rem)]"
+        style={{ left: cx - 22, "--readout-top": `${top - 58}px` } as React.CSSProperties}
+      >
         <span ref={readoutRef}>Signal · waiting</span>
       </p>
 
@@ -83,7 +85,7 @@ export function Nerve() {
             <span
               key={l.label}
               data-i={i}
-              className="readout absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
+              className="readout tick absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
               style={{ left: cx - 16, top: l.y }}
             >
               {l.label}
@@ -114,8 +116,8 @@ export function Nerve() {
       ) : null}
 
       <div
-        className="absolute right-0 flex flex-col items-end gap-2 text-right max-[899px]:right-3"
-        style={{ top: top - 62 }}
+        className="absolute top-[var(--controls-top)] right-0 flex flex-col items-end gap-2 text-right max-[899px]:right-3 min-[900px]:top-[max(var(--controls-top),4.5rem)]"
+        style={{ "--controls-top": `${top - 62}px` } as React.CSSProperties}
         role="group"
         aria-label="Simulate a spinal cord injury"
       >
