@@ -7,7 +7,7 @@ export function Background() {
   const edu = site.experience.find((e) => e.kind === "education");
   const { background } = site.conduction;
   return (
-    <section id="background" aria-labelledby="background-title" className="relative py-[16vh]">
+    <section id="background" aria-labelledby="background-title" className="relative py-[12vh]">
       <Rail />
       <div className="col-text">
         <h2 id="background-title" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
@@ -15,7 +15,7 @@ export function Background() {
         </h2>
 
         {edu ? (
-          <div className="rise mt-14 grid gap-8 sm:grid-cols-[1fr_11rem]">
+          <div className="rise mt-14 grid gap-8 sm:max-[899px]:grid-cols-[1fr_11rem] min-[1200px]:grid-cols-[1fr_11rem]">
             <div>
               <p className="font-display text-[0.95rem] font-semibold text-ink [font-variation-settings:'wdth'_105]">{edu.org}</p>
               <p className="mt-1 text-[0.95rem] text-ink-2">

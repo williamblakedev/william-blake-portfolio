@@ -101,68 +101,34 @@ export const site = {
       ],
     },
   ],
+  // Projects without a chapter of their own on the home page.
   projects: [
-    {
-      name: "AI tooling for an industrial data platform",
-      year: "2026",
-      status: "In daily use",
-      featured: true,
-      description:
-        "An MCP server and plugin that lets Claude work with an industrial asset-management platform and the SQL and PI System data behind it. Engineers use it to build and check pages, query and diagnose data sources, and trace stale or broken tags, with the assistant doing the legwork and a person approving every change.",
-      highlights: [
-        "Preview, approve, apply, roll back: no write happens without an explicit yes, and every change is logged and reversible.",
-        "Read-only on production and client systems by default; writes are limited to a development sandbox until approved.",
-        "Skills and an evaluation harness test how the assistant behaves, so changes to prompts and tools don't quietly break it.",
-        "Job state carries across sessions and ties back to tickets and timesheets, so work isn't lost between conversations.",
-      ],
-      stack: ["Python", "MCP", "Claude", "SQL", "AVEVA PI System", "REST APIs"],
-      role: "I design, build and release it. It's internal to Dimension Software, so there's no public repository; I'm happy to walk through it in an interview.",
-      href: null,
-    },
-    {
-      name: "ISNCSCI Assessment Tool",
-      year: "2025",
-      status: "Production",
-      featured: false,
-      highlights: [],
-      description:
-        "React/TypeScript web app for neurological classification of spinal cord injuries, deployed at a major NZ hospital. Assessment views, draft/status workflows and reusable hooks in a high-stakes clinical setting — software that had to be correct when a clinician was with a patient, not only in a demo.",
-      stack: ["Next.js", "React", "TypeScript", "Supabase"],
-      role: "Team of 5 — I led the team, set the direction, built the dashboard and profile section, and managed the database.",
-      href: "https://github.com/Vrishab17/SpinalCordProject",
-    },
     {
       name: "Trivia on Tap",
       year: "2024",
       status: "Shipped",
-      featured: false,
-      highlights: [],
       description:
-        "Full-stack pub quiz with OpenAI for live question generation, plus scoring, persistence and multi-user flows. Built to make an AI-backed product usable rather than leaving it as a prototype.",
+        "A full-stack pub quiz that writes its questions live with OpenAI, with scoring, saved games and multi-user flows.",
       stack: ["React", "TypeScript", "Tailwind", "Supabase", "OpenAI API"],
       role: "Team of 4 — I designed the frontend, including the dashboard and button interactions.",
       href: "https://github.com/rafaelmarcoo/trivia-on-tap",
     },
     {
-      name: "homelab-mcp",
+      name: "isncsci-mcp",
       year: "2026",
       status: "Open source",
       description:
-        "Five MCP servers that let Claude run my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker. The real work is in what the agent can't do. It has no shell access, and allowlists are checked on both ends. The router gets a rate-limited, read-only path because it crashes on bad requests, and secrets are redacted before any log search. Ships with an eval that scores whether a model uses the tools safely, including a prompt-injection case.",
-      featured: false,
-      highlights: [],
-      stack: ["Python", "MCP", "Claude API", "SSH", "pytest"],
-      role: "Solo — design, build, tests and the agent eval.",
-      href: "https://github.com/williamblakedev/homelab-mcp",
+        "An MCP server that classifies spinal cord injury exams. An AI assistant passes in the scores and a tested algorithm works out the result, so the model never does the maths. Missing or invalid scores come back as errors, not guesses. For education and software testing, not clinical use.",
+      stack: ["TypeScript", "MCP", "Node.js", "npm"],
+      role: "Solo — the MCP interface and input checks, around the Praxis Spinal Cord Institute's algorithm.",
+      href: "https://github.com/williamblakedev/isncsci-mcp",
     },
     {
       name: "Clinx",
       year: "2026",
       status: "In development",
       description:
-        "Clinical PDF extraction. Claude pulls demographics, vitals and labs out of reports and scans, every value keeps a link to its source page, and reviewers correct it side by side with the PDF. Includes four-eyes approval, a hash-chained audit log, FHIR export and per-tenant data. A synthetic benchmark measures field-level accuracy across document layouts without touching real patient data.",
-      featured: false,
-      highlights: [],
+        "Clinical PDF extraction. Claude pulls demographics, vitals and labs out of reports and scans, every value links to its source page, and reviewers correct it beside the PDF. Accuracy is measured on synthetic documents, never real patient data.",
       stack: ["FastAPI", "Celery", "PostgreSQL", "Next.js", "Claude API", "Docker"],
       role: "Solo — architecture, pipeline, review UI and evaluation.",
     },
@@ -171,8 +137,8 @@ export const site = {
   conduction: {
     hero: {
       kicker: "Software engineer · Auckland",
-      line: "I build the software that sits between systems and carries the signal from one end to the other, intact.",
-      now: "Now at Dimension Software, building the tooling that lets AI assistants work safely with live industrial data.",
+      line: "I build the tools that let AI assistants work safely with real systems.",
+      now: "Now at Dimension Software, working with live industrial data. Before that, a spinal injury assessment tool for Health New Zealand and fault detection for Top Energy.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
@@ -229,7 +195,6 @@ export const site = {
         "The real work is in what the agent can't do. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
       ],
       hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
-      href: "https://github.com/williamblakedev/homelab-mcp",
       hub: "Claude",
       nodes: [
         {

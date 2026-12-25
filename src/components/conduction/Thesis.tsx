@@ -4,7 +4,7 @@ import { Rail } from "./Rail";
 export function Thesis() {
   const { thesis } = site.conduction;
   return (
-    <section aria-label="What I do" className="relative py-[22vh]">
+    <section aria-label="What I do" className="relative py-[14vh]">
       <Rail />
       <div className="col-text">
         <ol className="space-y-10">

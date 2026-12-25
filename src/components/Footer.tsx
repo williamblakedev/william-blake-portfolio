@@ -8,29 +8,29 @@ export function Footer() {
         <p className="readout text-ink-3">
           {site.name} · {site.location}
         </p>
-        <ul className="readout flex flex-wrap gap-x-6 gap-y-2 text-ink-2">
+        <ul className="readout flex flex-wrap gap-x-6 text-ink-2">
           <li>
-            <Link href="/writing" className="hover:text-ink">
+            <Link href="/writing" className="inline-flex min-h-11 items-center hover:text-ink">
               Writing
             </Link>
           </li>
           <li>
-            <Link href="/services" className="hover:text-ink">
+            <Link href="/services" className="inline-flex min-h-11 items-center hover:text-ink">
               Freelance
             </Link>
           </li>
           <li>
-            <a href={site.linkedin} className="hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.linkedin} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               LinkedIn
             </a>
           </li>
           <li>
-            <a href={site.githubProfile} className="hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.githubProfile} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               GitHub
             </a>
           </li>
           <li>
-            <a href={site.github} className="hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.github} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               Source
             </a>
           </li>

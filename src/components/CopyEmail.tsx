@@ -37,7 +37,7 @@ export function CopyEmail({ className, withAddress = false }: CopyEmailProps) {
       <button
         type="button"
         onClick={copy}
-        className="rounded-full border border-rule-strong px-3 py-1 text-ink transition-colors hover:border-signal"
+        className="rounded-full border border-rule-strong min-h-11 px-4 text-ink transition-colors hover:border-signal"
       >
         <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
       </button>

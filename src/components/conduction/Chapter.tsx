@@ -37,7 +37,7 @@ export function Chapter({
       ref={sectionRef}
       aria-labelledby={headingId}
       data-chapter={`${index} ${name}`}
-      className="relative scroll-mt-0 min-[900px]:min-h-[215vh]"
+      className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[180vh]"
     >
       <div className="stage-col">
         <div ref={elRef} className="stage-sticky">
@@ -45,7 +45,7 @@ export function Chapter({
         </div>
       </div>
 
-      <div className="col-text pt-14 pb-[24vh] min-[900px]:pt-[22vh] min-[900px]:pb-[30vh]">
+      <div className="col-text pt-10 pb-[12vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
         <header className="rise">
           <p className="label flex items-baseline gap-3 text-signal">
             <span className="readout text-signal">{index}</span>

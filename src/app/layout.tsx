@@ -97,6 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-NZ"
+      data-scroll-behavior="smooth"
       className={`${archivo.variable} ${newsreader.variable} ${jetbrains.variable} h-full`}
       suppressHydrationWarning
     >
