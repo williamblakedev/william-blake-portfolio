@@ -6,13 +6,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: site.url,
-      lastModified: new Date(),
+      // The home page also lists the latest posts.
+      lastModified: [site.updated.home, posts[0].published].sort()[1],
       changeFrequency: "monthly",
       priority: 1,
     },
     {
       url: `${site.url}/services`,
-      lastModified: new Date(),
+      lastModified: site.updated.services,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${site.url}/services/mcp-servers`,
+      lastModified: site.updated.mcpServers,
       changeFrequency: "monthly",
       priority: 0.8,
     },
