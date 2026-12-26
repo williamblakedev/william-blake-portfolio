@@ -30,6 +30,11 @@ export function Footer() {
             </a>
           </li>
           <li>
+            <a href={site.huggingFace} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
+              Hugging Face
+            </a>
+          </li>
+          <li>
             <a href={site.github} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               Source
             </a>
