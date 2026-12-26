@@ -9,10 +9,37 @@ import { Nerve } from "@/components/conduction/Nerve";
 import { ConductionRoot } from "@/components/conduction/Root";
 import { Systems } from "@/components/conduction/Systems";
 import { Thesis } from "@/components/conduction/Thesis";
+import { personId, site } from "@/content/site";
+
+// The site name Google shows, and this page as the profile of the Person in the layout.
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      name: site.name,
+      alternateName: "williamblake.dev",
+      url: `${site.url}/`,
+      inLanguage: "en-NZ",
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${site.url}/#profile`,
+      url: site.url,
+      isPartOf: { "@id": `${site.url}/#website` },
+      mainEntity: { "@type": "Person", "@id": personId, name: site.name },
+    },
+  ],
+};
 
 export default function Home() {
   return (
     <ConductionRoot>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c") }}
+      />
       <main id="main">
         <Hero />
         <Thesis />

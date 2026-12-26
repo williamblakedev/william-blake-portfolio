@@ -1,9 +1,9 @@
+import Link from "next/link";
 import { site } from "@/content/site";
-import { CopyEmail } from "@/components/CopyEmail";
+import { StartProject } from "@/components/StartProject";
 
 export function Services() {
   const { services } = site;
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(services.cta.subject)}&body=${encodeURIComponent(services.cta.body)}`;
 
   return (
     <section id="services" aria-labelledby="services-title" className="pt-[18vh] pb-[14vh]">
@@ -26,31 +26,18 @@ export function Services() {
               </h2>
               <p className="mt-4 text-[1.05rem] leading-relaxed text-ink-2">{offer.description}</p>
               <p className="readout mt-5 text-ink-3">{offer.examples.join("  /  ")}</p>
+              {"link" in offer && (
+                <p className="mt-5 text-base">
+                  <Link href={offer.link.href} className="link">
+                    {offer.link.label}
+                  </Link>
+                </p>
+              )}
             </li>
           ))}
         </ol>
 
-        <div className="mt-20 grid gap-10 md:grid-cols-[1fr_1fr]">
-          <ol className="space-y-6">
-            {services.process.map((item, i) => (
-              <li key={item.step} className="grid grid-cols-[3rem_1fr] gap-4">
-                <span className="readout pt-1 text-signal">0{i + 1}</span>
-                <p className="text-[1.05rem] leading-relaxed text-ink-2">
-                  <span className="font-display font-semibold text-ink">{item.step}.</span> {item.detail}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <div>
-            <a
-              href={mailto}
-              className="label inline-flex h-12 items-center rounded-full bg-signal px-7 text-bg transition-colors hover:bg-signal-hot"
-            >
-              {services.cta.label}
-            </a>
-            <CopyEmail className="mt-5" withAddress />
-          </div>
-        </div>
+        <StartProject />
       </div>
     </section>
   );

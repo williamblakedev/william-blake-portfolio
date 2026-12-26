@@ -10,6 +10,8 @@ export const site = {
   devTo: "https://dev.to/williamblakedev",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
+  // When each page's text last changed, for the sitemap. Update these with the copy.
+  updated: { home: "2026-12-26", services: "2026-12-26", mcpServers: "2026-12-26" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
@@ -316,6 +318,7 @@ export const site = {
         description:
           "Connect Claude or ChatGPT to the tools you already use, like Xero, Shopify, Google Sheets or your database, through custom MCP servers. It can look things up and take action for you: read-only by default, approval before any change, and a record of what was done.",
         examples: ["MCP servers", "Claude", "OpenAI API", "Python"],
+        link: { label: "More about MCP servers", href: "/services/mcp-servers" },
       },
       {
         name: "Teach: skills for how your team works",
@@ -357,6 +360,78 @@ export const site = {
         "",
         "Thanks,",
       ].join("\n"),
+    },
+  },
+  mcpServers: {
+    eyebrow: "Freelance · MCP servers",
+    title: "Custom MCP servers for New Zealand businesses.",
+    intro:
+      "An MCP server is the piece that lets an AI assistant like Claude or ChatGPT use your own systems: look up an order, check a job, draft an update. I'm a software engineer in Auckland and I build them for small teams, with limits on what the assistant can touch.",
+    sections: [
+      {
+        title: "What it's good for",
+        body: "MCP (Model Context Protocol) is an open standard for connecting AI assistants to other software. A custom server is worth building when the answer lives in your systems and people keep copying it into a chat window by hand.",
+        points: [
+          "Asking questions of a database or spreadsheet in plain English.",
+          "Looking things up across tools like Xero, Shopify or Google Sheets in one conversation.",
+          "Letting the assistant prepare a change, such as a draft invoice or a record update, for someone to approve.",
+        ],
+      },
+      {
+        title: "How I keep it safe",
+        body: "The model shouldn't be the thing that decides what it's allowed to do. Those limits go in the code behind each tool.",
+        points: [
+          "Read-only by default. It can only change what you've agreed it can.",
+          "Changes are previewed, and nothing happens without a yes.",
+          "Every change is logged, so you can see what was done.",
+          "Tested with evaluations, including attempts to trick the assistant into misusing its tools.",
+        ],
+      },
+    ],
+    work: {
+      title: "MCP servers I've built",
+      intro: "Both are open source, so you can read the code before you talk to me.",
+      items: [
+        {
+          name: "homelab-mcp",
+          description:
+            "Five servers that let Claude look after my own machines without giving it a shell.",
+          href: "https://github.com/williamblakedev/homelab-mcp",
+          post: "/writing/homelab-mcp-allowlists",
+        },
+        {
+          name: "isncsci-mcp",
+          description:
+            "Classifies spinal cord injury exams with a tested algorithm, so the model never does the maths. For education and software testing.",
+          href: "https://github.com/williamblakedev/isncsci-mcp",
+          post: "/writing/isncsci-mcp-server",
+        },
+      ],
+    },
+    questions: {
+      title: "Common questions",
+      items: [
+        {
+          question: "Do I need a custom server?",
+          answer:
+            "Not always. Many popular tools already have a connector, and if one covers what you need I'll say so. Custom makes sense for your own database, an older system, or tighter limits than the ready-made one gives you.",
+        },
+        {
+          question: "Does it only work with Claude?",
+          answer:
+            "No. MCP is an open standard, so the same server can work with other assistants that support it, including ChatGPT.",
+        },
+        {
+          question: "Where does my data go?",
+          answer:
+            "The server can run on your own machine or hosting. Whatever the assistant looks up is sent to the AI provider you use, so we agree what it can see before I build anything.",
+        },
+        {
+          question: "Do you only work in Auckland?",
+          answer:
+            "I'm based in Auckland, but I'm comfortable working remotely and flying in for project work.",
+        },
+      ],
     },
   },
   skillGroups: [
