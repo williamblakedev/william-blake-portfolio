@@ -122,6 +122,7 @@ export const site = {
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
       role: "Solo — the MCP interface and input checks, around the Praxis Spinal Cord Institute's algorithm.",
       href: "https://github.com/williamblakedev/isncsci-mcp",
+      demo: "/isncsci",
     },
     {
       name: "Clinx",

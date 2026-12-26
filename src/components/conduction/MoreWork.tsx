@@ -37,6 +37,11 @@ export function MoreWork() {
                   <p className="label text-signal">{p.status}</p>
                   <p className="mt-3 text-[0.95rem] leading-relaxed text-ink">{p.role}</p>
                   <p className="readout mt-3 leading-relaxed text-ink-3">{p.stack.join(" / ")}</p>
+                  {"demo" in p && (
+                    <a href={p.demo} className="mt-2 inline-flex min-h-11 items-center text-[0.95rem] text-ink underline decoration-signal/60 underline-offset-4 hover:text-signal-hot">
+                      Try it in your browser
+                    </a>
+                  )}
                 </div>
               </article>
             </li>
