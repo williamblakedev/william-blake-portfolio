@@ -6,7 +6,7 @@ export const site = {
   email: "william.blake021@gmail.com",
   linkedin: "https://www.linkedin.com/in/williamblake-dev",
   githubProfile: "https://github.com/williamblakedev",
-  huggingFace: "https://huggingface.co/will-blake",
+  huggingFace: "https://huggingface.co/williamblakedev",
   devTo: "https://dev.to/williamblakedev",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",

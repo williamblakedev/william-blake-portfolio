@@ -42,6 +42,11 @@ export function Contact() {
               GitHub
             </a>
           </li>
+          <li>
+            <a href={site.huggingFace} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
+              Hugging Face
+            </a>
+          </li>
         </ul>
       </div>
     </section>
