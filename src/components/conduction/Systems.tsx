@@ -136,6 +136,11 @@ export function Systems() {
         {c.hint}
       </p>
       <p className="rise mt-6 max-w-[34rem] text-base leading-relaxed text-ink-2">{c.demo.note}</p>
+      <p className="mt-8">
+        <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
+          homelab-mcp on GitHub
+        </a>
+      </p>
     </Chapter>
   );
 }

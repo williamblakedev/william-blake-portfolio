@@ -6,6 +6,7 @@ export const site = {
   email: "william.blake021@gmail.com",
   linkedin: "https://www.linkedin.com/in/williamblake-dev",
   githubProfile: "https://github.com/williamblakedev",
+  huggingFace: "https://huggingface.co/will-blake",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   hero: {
@@ -197,6 +198,7 @@ export const site = {
       ],
       hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
       hub: "Claude",
+      href: "https://github.com/williamblakedev/homelab-mcp",
       demo: {
         label: "Demo: approve or reject what Claude asks to do",
         asks: "Claude is asking you",
