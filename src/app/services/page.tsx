@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/services" },
-  openGraph: { title, description, type: "website", url: "/services", locale: "en_NZ" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, type: "website", url: "/services", locale: "en_NZ", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 export default function ServicesPage() {
