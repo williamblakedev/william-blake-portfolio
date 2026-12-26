@@ -90,7 +90,7 @@ const personJsonLd = {
     "Python",
     "TypeScript",
   ],
-  sameAs: [site.linkedin, site.githubProfile, site.huggingFace],
+  sameAs: [site.linkedin, site.githubProfile, site.huggingFace, site.devTo],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

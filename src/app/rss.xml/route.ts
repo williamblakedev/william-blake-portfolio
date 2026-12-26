@@ -1,10 +1,14 @@
 import { site } from "@/content/site";
-import { posts } from "@/content/writing";
+import { posts, renderPost } from "@/content/writing";
 
 export const dynamic = "force-static";
 
 const escapeXml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Feed readers and DEV's importer have no base URL, so site links must be absolute.
+const cdata = (html: string) =>
+  `<![CDATA[${html.replace(/href="\//g, `href="${site.url}/`).replaceAll("]]>", "]]]]><![CDATA[>")}]]>`;
 
 export function GET() {
   const items = posts.map((post) => {
@@ -15,11 +19,12 @@ export function GET() {
       <guid>${url}</guid>
       <pubDate>${new Date(post.published).toUTCString()}</pubDate>
       <description>${escapeXml(post.description)}</description>
+      <content:encoded>${cdata(renderPost(post))}</content:encoded>
     </item>`;
   });
 
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${site.name}: writing</title>
     <link>${site.url}/writing</link>
