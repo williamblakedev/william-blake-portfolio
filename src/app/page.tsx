@@ -1,3 +1,4 @@
+import { Answers } from "@/components/conduction/Answers";
 import { Background } from "@/components/conduction/Background";
 import { Contact } from "@/components/conduction/Contact";
 import { Grid } from "@/components/conduction/Grid";
@@ -21,6 +22,7 @@ export default function Home() {
         <MoreWork />
         <LatestWriting />
         <Background />
+        <Answers />
         <Contact />
       </main>
     </ConductionRoot>

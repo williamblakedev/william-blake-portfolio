@@ -263,6 +263,40 @@ export const site = {
         "Day to day: SQL, Python, TypeScript and React, REST APIs and MCP. Also Java, Next.js, Node.js, PostgreSQL, Azure, Claude and the OpenAI API. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
       freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
+    answers: {
+      title: "Quick answers",
+      items: [
+        {
+          question: "What stack does William use?",
+          answer:
+            "I'm pretty agnostic when it comes to languages, but my core would be Python, TypeScript, C++, Bash and Java. I use Claude Code, Docker, GitHub and Vercel daily as well.",
+        },
+        {
+          question: "Where is William based?",
+          answer:
+            "I'm based in Auckland currently, but I'm comfortable working remotely and flying in for project work.",
+        },
+        {
+          question: "What does William do outside of work?",
+          answer:
+            "I'm a big gamer. I love open world adventure and strategy games. Otherwise I read, explore the outdoors, spend time with my girlfriend and friends, and keep fit.",
+        },
+        {
+          question: "How can I work with William?",
+          answer:
+            "Drop me a message on my LinkedIn, or for anything urgent give me an email at william.blake021@gmail.com and we can talk about how I can help you :)",
+          links: [
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev" },
+            { label: "Email", href: "mailto:william.blake021@gmail.com" },
+          ],
+        },
+        {
+          question: "Is this the William Blake who wrote The Tyger?",
+          answer:
+            "I get this a lot at 22 in New Zealand. He died in 1827, so he's slow to reply on LinkedIn. My form of poetry is melodramatic code...",
+        },
+      ],
+    },
     contact: {
       title: "If it has to work, let's talk.",
       body: "I'm in Auckland. Email is the fastest way to reach me.",
