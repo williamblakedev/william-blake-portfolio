@@ -67,6 +67,10 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           </Link>
           {" · "}
           <time dateTime={post.published}>{formatDate(post.published)}</time>
+          {" · "}
+          <Link href="/about" rel="author" className="hover:text-ink">
+            By {site.name}
+          </Link>
         </p>
         <h1 className="display mt-6 max-w-[20ch] text-[clamp(2.2rem,1.5rem+2.8vw,4.25rem)] text-ink">
 <ViewTransition name={`post-${post.slug}`} share="title" default="none">

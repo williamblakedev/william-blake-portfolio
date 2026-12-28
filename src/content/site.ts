@@ -1,5 +1,6 @@
 export const site = {
   name: "William Blake",
+  handle: "williamblakedev",
   title: "Software Engineer",
   location: "Auckland, New Zealand",
   url: "https://williamblake.dev",
@@ -11,7 +12,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-26", services: "2026-12-26", mcpServers: "2026-12-26" },
+  updated: { home: "2026-12-28", about: "2026-12-28", services: "2026-12-26", mcpServers: "2026-12-26" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
@@ -307,6 +308,44 @@ export const site = {
       body: "I'm in Auckland. Email is the fastest way to reach me.",
     },
   },
+  aboutPage: {
+    eyebrow: "About",
+    title: "William Blake, software engineer in Auckland.",
+    intro:
+      "I'm a Software Engineer at Dimension Software in Auckland, New Zealand. Online I'm williamblakedev. I build MCP servers, which connect AI assistants like Claude to real systems, and the APIs and data tooling behind them.",
+    sections: [
+      {
+        title: "What I work on",
+        body: "At Dimension I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
+      },
+      {
+        title: "Before that",
+        body: "I led a five-person AUT capstone team building a spinal cord injury assessment tool for Health New Zealand, and built a fault-detection model on Azure at Top Energy.",
+      },
+    ],
+    projects: {
+      title: "Open source and writing",
+      items: [
+        {
+          name: "homelab-mcp",
+          description: "Five MCP servers that let Claude look after my homelab without giving it a shell.",
+          href: "https://github.com/williamblakedev/homelab-mcp",
+          more: { label: "How I built it", href: "/writing/homelab-mcp-allowlists" },
+        },
+        {
+          name: "isncsci-mcp",
+          description:
+            "An MCP server that classifies spinal cord injury exams with a tested algorithm. For education and software testing, not clinical use.",
+          href: "https://github.com/williamblakedev/isncsci-mcp",
+          more: { label: "How I built it", href: "/writing/isncsci-mcp-server" },
+        },
+      ],
+    },
+    profiles: {
+      title: "Find me online",
+      intro: "These are my accounts.",
+    },
+  },
   services: {
     eyebrow: "Freelance · AI systems & automation",
     title: "AI that knows your business and works in your tools.",
@@ -483,6 +522,14 @@ export const site = {
 } as const;
 
 export type Site = typeof site;
+
+// Accounts that are William's: linked with rel="me" and listed as sameAs in the Person data.
+export const profiles = [
+  { label: "LinkedIn", handle: "williamblake-dev", href: site.linkedin },
+  { label: "GitHub", handle: site.handle, href: site.githubProfile },
+  { label: "Hugging Face", handle: site.handle, href: site.huggingFace },
+  { label: "DEV", handle: site.handle, href: site.devTo },
+] as const;
 
 // Ties the Person in the layout and the author of each post into one entity.
 export const personId = `${site.url}/#person`;

@@ -1,6 +1,6 @@
 "use client";
 
-import { site } from "@/content/site";
+import { profiles, site } from "@/content/site";
 import { CopyEmail } from "@/components/CopyEmail";
 import { useStage } from "./Root";
 
@@ -32,21 +32,14 @@ export function Contact() {
               CV (PDF)
             </a>
           </li>
-          <li>
-            <a href={site.linkedin} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={site.githubProfile} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href={site.huggingFace} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              Hugging Face
-            </a>
-          </li>
+          {profiles.map((profile) => (
+            <li key={profile.href}>
+              <a href={profile.href} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="me noreferrer">
+                {profile.label}
+                <span className="ml-2 normal-case text-ink-3">{profile.handle}</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
