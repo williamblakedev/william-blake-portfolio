@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { ViewportVars } from "@/components/ViewportVars";
-import { personId, site } from "@/content/site";
+import { personId, profiles, site } from "@/content/site";
 import "./globals.css";
 
 // Display and labels: Archivo, using its width axis for the wide headlines.
@@ -28,13 +28,14 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const title = `${site.name} — ${site.title} in Auckland, New Zealand`;
 const description =
   "Software Engineer at Dimension Software in Auckland. AI engineering and tooling over data: MCP servers and APIs on SQL and PI System data, with approvals and rollback built in. Earlier production work in healthcare and energy.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   alternates: { canonical: "/" },
-  title: `${site.name} — ${site.title}`,
+  title,
   description,
   authors: [{ name: site.name }],
   keywords: [
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     "MCP",
   ],
   openGraph: {
-    title: `${site.name} — ${site.title}`,
+    title,
     description,
     type: "website",
     url: "/",
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.title}`,
+    title,
     description,
   },
 };
@@ -71,6 +72,7 @@ const personJsonLd = {
   "@type": "Person",
   "@id": personId,
   name: site.name,
+  alternateName: site.handle,
   jobTitle: site.title,
   description: "Software engineer in Auckland, New Zealand.",
   url: site.url,
@@ -90,7 +92,7 @@ const personJsonLd = {
     "Python",
     "TypeScript",
   ],
-  sameAs: [site.linkedin, site.githubProfile, site.huggingFace, site.devTo],
+  sameAs: profiles.map((profile) => profile.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

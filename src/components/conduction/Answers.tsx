@@ -20,7 +20,7 @@ export function Answers() {
               {"links" in item && (
                 <p className="mt-3 flex gap-6 text-base">
                   {item.links.map((link) => (
-                    <a key={link.href} href={link.href} className="link">
+                    <a key={link.href} href={link.href} className="link" rel={link.href === site.linkedin ? "me" : undefined}>
                       {link.label}
                     </a>
                   ))}

@@ -19,7 +19,7 @@ const homeJsonLd = {
       "@type": "WebSite",
       "@id": `${site.url}/#website`,
       name: site.name,
-      alternateName: "williamblake.dev",
+      alternateName: ["williamblake.dev", site.handle],
       url: `${site.url}/`,
       inLanguage: "en-NZ",
     },

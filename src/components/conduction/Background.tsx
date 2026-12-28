@@ -50,6 +50,12 @@ export function Background() {
             What I can build for you
           </Link>
         </p>
+
+        <p className="rise mt-4 text-base">
+          <Link href="/about" className="link">
+            More about me, and where to find me online
+          </Link>
+        </p>
       </div>
     </section>
   );

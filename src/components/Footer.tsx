@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/content/site";
+import { profiles, site } from "@/content/site";
 
 export function Footer() {
   return (
@@ -10,6 +10,11 @@ export function Footer() {
         </p>
         <ul className="readout flex flex-wrap gap-x-6 text-ink-2">
           <li>
+            <Link href="/about" className="inline-flex min-h-11 items-center hover:text-ink">
+              About
+            </Link>
+          </li>
+          <li>
             <Link href="/writing" className="inline-flex min-h-11 items-center hover:text-ink">
               Writing
             </Link>
@@ -19,21 +24,13 @@ export function Footer() {
               Freelance
             </Link>
           </li>
-          <li>
-            <a href={site.linkedin} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={site.githubProfile} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href={site.huggingFace} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
-              Hugging Face
-            </a>
-          </li>
+          {profiles.map((profile) => (
+            <li key={profile.href}>
+              <a href={profile.href} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="me noreferrer">
+                {profile.label}
+              </a>
+            </li>
+          ))}
           <li>
             <a href={site.github} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
               Source
