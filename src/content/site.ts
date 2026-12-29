@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-28", about: "2026-12-28", services: "2026-12-26", mcpServers: "2026-12-26" },
+  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-26" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
@@ -132,11 +132,13 @@ export const site = {
     {
       name: "Clinx",
       year: "2026",
-      status: "In development",
+      status: "Open source",
       description:
-        "Clinical PDF extraction. Claude pulls demographics, vitals and labs out of reports and scans, every value links to its source page, and reviewers correct it beside the PDF. Accuracy is measured on synthetic documents, never real patient data.",
-      stack: ["FastAPI", "Celery", "PostgreSQL", "Next.js", "Claude API", "Docker"],
-      role: "Solo — architecture, pipeline, review UI and evaluation.",
+        "One of these 16 lab results is wrong, and the software that read it was 88% sure. Can you find it? Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Tested on synthetic reports only.",
+      stack: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Claude API", "MCP"],
+      role: "Solo — architecture, pipeline, review screens and evaluation.",
+      href: "https://github.com/williamblakedev/Clinx",
+      demo: "/clinx",
     },
   ],
   // The home page: one line of light that becomes each piece of work.
@@ -339,6 +341,13 @@ export const site = {
           href: "https://github.com/williamblakedev/isncsci-mcp",
           more: { label: "How I built it", href: "/writing/isncsci-mcp-server" },
         },
+        {
+          name: "Clinx",
+          description:
+            "Turns lab reports into structured data, shows where every value came from, and says when it might be wrong. A demonstration on synthetic reports, not for clinical use.",
+          href: "https://github.com/williamblakedev/Clinx",
+          more: { label: "Try the demo", href: "/clinx" },
+        },
       ],
     },
     profiles: {
@@ -370,6 +379,13 @@ export const site = {
         description:
           "Pull scattered spreadsheets, documents and exports into one clean, structured source the assistant can rely on, with a live dashboard on top if you want one.",
         examples: ["Data structuring", "Knowledge base", "SQL", "PostgreSQL", "Dashboards"],
+      },
+      {
+        name: "Read: document AI that knows when to ask",
+        description:
+          "Turn PDFs, scans and forms into data you can use. Every value links back to its place on the page, and anything doubtful goes to a person instead of slipping through. I measure how often it's wrong on your own documents before you rely on it.",
+        examples: ["Claude", "OCR", "Human review", "Evals", "Python"],
+        link: { label: "Find the mistake in the Clinx demo", href: "/clinx" },
       },
       {
         name: "Automate: workflows & integrations",

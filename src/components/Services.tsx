@@ -18,7 +18,7 @@ export function Services() {
           {services.offers.map((offer, i) => (
             <li
               key={offer.name}
-              className={`border-b border-rule py-10 md:pr-12 ${i % 2 === 1 ? "md:border-l md:pl-12" : ""}`}
+              className={`border-b border-rule py-10 md:pr-12 md:last:odd:col-span-2 ${i % 2 === 1 ? "md:border-l md:pl-12" : ""}`}
             >
               <p className="readout text-signal">0{i + 1}</p>
               <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
