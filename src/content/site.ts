@@ -16,7 +16,7 @@ export const site = {
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
-    lede: "Software Engineer at Dimension Software. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
+    lede: "Software engineer in Auckland. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake in the mountains",
     primaryCta: { label: "View work", href: "#projects" },
@@ -26,7 +26,7 @@ export const site = {
     eyebrow: "About",
     title: "Build it, ship it, stay with it.",
     body: [
-      "I'm a Software Engineer at Dimension Software, where most of my work is AI engineering and tooling over data: MCP (Model Context Protocol) servers that let Claude read from, and carefully change, an industrial asset-management platform and the SQL and PI System data behind it.",
+      "I'm a software engineer. At Dimension Software, most of my work is AI engineering and tooling over data: MCP (Model Context Protocol) servers that let Claude read from, and carefully change, an industrial asset-management platform and the SQL and PI System data behind it.",
       "The interesting part isn't getting a model to call an API. It's making that safe to use on real systems: read-only by default, every change previewed and approved first, logged, and reversible. I test assistant behaviour with evaluations instead of trusting prompts, and I review everything AI writes before it ships.",
       "Before Dimension I shipped production software in healthcare and energy: a clinical tool I led as a five-person capstone team for Health New Zealand, and a fault-detection model on Azure at Top Energy. Both taught me to get useful in a messy, high-stakes domain quickly. Based in Auckland.",
     ],
@@ -41,7 +41,7 @@ export const site = {
   experience: [
     {
       kind: "work",
-      role: "Software Engineer",
+      role: "Graduate Software Engineer",
       org: "Dimension Software",
       dates: "Sep 2026 — Present",
       summary:
@@ -146,7 +146,7 @@ export const site = {
     hero: {
       kicker: "Software engineer · Auckland",
       line: "I build the tools that let AI assistants work safely with real systems.",
-      now: "Now at Dimension Software, working with live industrial data. Before that, a spinal injury assessment tool for Health New Zealand and fault detection for Top Energy.",
+      now: "Now working with live industrial data. Before that, a spinal injury assessment tool for Health New Zealand and fault detection for Top Energy.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
@@ -194,7 +194,7 @@ export const site = {
       index: "03",
       name: "The interface",
       org: "Dimension Software",
-      role: "Software Engineer",
+      role: "Graduate Software Engineer",
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
@@ -314,11 +314,11 @@ export const site = {
     eyebrow: "About",
     title: "William Blake, software engineer in Auckland.",
     intro:
-      "I'm a Software Engineer at Dimension Software in Auckland, New Zealand. Online I'm williamblakedev. I build MCP servers, which connect AI assistants like Claude to real systems, and the APIs and data tooling behind them.",
+      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build MCP servers, which connect AI assistants like Claude to real systems, and the APIs and data tooling behind them.",
     sections: [
       {
         title: "What I work on",
-        body: "At Dimension I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
+        body: "At Dimension Software I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
       },
       {
         title: "Before that",
