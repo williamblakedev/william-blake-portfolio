@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-26", clinx: "2026-12-30" },
+  updated: { home: "2026-12-30", about: "2026-12-30", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
@@ -50,7 +50,7 @@ export const site = {
         "Build and maintain a Python MCP server and plugin that gives Claude read access, and guarded write access, to an industrial asset-management platform: its pages, SQL data sources and the AVEVA PI System behind it.",
         "Designed the safety model: production is read-only by default, every change is previewed and needs an explicit yes, and each one is logged and can be rolled back.",
         "Wrote task skills and an evaluation harness so assistant behaviour can be tested and regressions caught, rather than relying on prompts alone.",
-        "Connected the assistant to the team's engineering workflow (Jira, Harvest, Zendesk, Gitea) and ship it to engineers as versioned releases.",
+        "Connected the assistant to the team's engineering workflow and ship it to engineers as versioned releases.",
         "Ship features end to end, from the database and back-end services through to the screens people use.",
       ],
     },
@@ -64,7 +64,7 @@ export const site = {
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
       summary:
-        "Led a team of five building the ISNCSCI Assessment Tool, production software clinicians use daily, as my degree's capstone project.",
+        "Led a team of five building the ISNCSCI Assessment Tool, used in production at Health New Zealand, as my degree's capstone project.",
       points: [
         "Set the technical direction, managed the Supabase PostgreSQL database, and built the clinician dashboard and profile section.",
         "Owned work through requirements, implementation, testing, go-live and support, rather than treating ship as the end.",
@@ -166,7 +166,7 @@ export const site = {
       title: "Twenty-eight levels. No room to be roughly right.",
       body: [
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. They test sensation and movement at 28 levels, C2 down to S4-5, and the scores decide where the injury sits and how complete it is. The rules are fiddly, and a clinician acts on the result.",
-        "I led the five-person team that built the assessment tool clinicians now use daily at a major NZ hospital. I set the technical direction, ran the Supabase PostgreSQL database and built the clinician dashboard and profiles, then stayed with it through testing, go-live and support.",
+        "I led the five-person team that built the ISNCSCI assessment tool, now used in production at Health New Zealand. I set the technical direction, ran the Supabase PostgreSQL database and built the clinician dashboard and profiles, then stayed with it through testing, go-live and support.",
         "Most of the job was learning a dense clinical domain fast enough to be trusted with it: sitting with clinicians, finding the awkward flows, and fixing them.",
       ],
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That's the picture the exam maps out.",
@@ -322,7 +322,7 @@ export const site = {
       },
       {
         title: "Before that",
-        body: "I led a five-person AUT capstone team building a spinal cord injury assessment tool for Health New Zealand, and built a fault-detection model on Azure at Top Energy.",
+        body: "I led a five-person AUT capstone team building a spinal cord injury assessment tool that's used in production at Health New Zealand, and built a fault-detection model on Azure at Top Energy.",
       },
     ],
     projects: {
