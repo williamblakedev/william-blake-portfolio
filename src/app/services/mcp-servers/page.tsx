@@ -71,13 +71,18 @@ export default function McpServersPage() {
             <li key={item.name}>
               <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
               <p className={`mt-3 ${text}`}>{item.description}</p>
-              <p className="mt-4 flex gap-6 text-base">
+              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base">
                 <a href={item.href} className="link" target="_blank" rel="noreferrer">
                   Code<span className="sr-only"> for {item.name}</span>
                 </a>
                 <Link href={item.post} className="link">
                   How I built it<span className="sr-only">: {item.name}</span>
                 </Link>
+                {"listing" in item && (
+                  <a href={item.listing} className="link" target="_blank" rel="noreferrer">
+                    Listed on Serverdex<span className="sr-only">: {item.name}</span>
+                  </a>
+                )}
               </p>
             </li>
           ))}
