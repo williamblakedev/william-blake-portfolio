@@ -2,7 +2,7 @@ import { site } from "@/content/site";
 import { Rail } from "./Rail";
 
 // Newest first. The three chapters above cover the other projects, so they aren't repeated here.
-const ORDER = ["isncsci-mcp", "Clinx", "Trivia on Tap"];
+const ORDER = ["Clinx", "isncsci-mcp", "Trivia on Tap"];
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -20,16 +20,12 @@ export function MoreWork() {
                 <div>
                   <p className="readout text-ink-3">{p.year}</p>
                   <h3 className="mt-2 font-display text-[1.6rem] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
-                    {"href" in p && p.href ? (
-                      <a href={p.href} target="_blank" rel="noreferrer" className="group inline-flex items-baseline gap-2 hover:text-signal-hot">
-                        {p.name}
-                        <span aria-hidden="true" className="text-base text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-signal">
-                          ↗
-                        </span>
-                      </a>
-                    ) : (
-                      p.name
-                    )}
+                    <a href={p.href} target="_blank" rel="noreferrer" className="group inline-flex items-baseline gap-2 hover:text-signal-hot">
+                      {p.name}
+                      <span aria-hidden="true" className="text-base text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-signal">
+                        ↗
+                      </span>
+                    </a>
                   </h3>
                 </div>
                 <p className="text-[1.05rem] leading-relaxed text-ink-2">{p.description}</p>

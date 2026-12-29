@@ -5,9 +5,12 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     qualities: [75],
   },
-  // A self-contained page, built from demo/ in the isncsci-mcp repo.
+  // Self-contained pages, each built from demo/ in its own repo: isncsci-mcp and Clinx.
   async rewrites() {
-    return [{ source: "/isncsci", destination: "/isncsci/index.html" }];
+    return [
+      { source: "/isncsci", destination: "/isncsci/index.html" },
+      { source: "/clinx", destination: "/clinx/index.html" },
+    ];
   },
   // One canonical host for search engines: www → apex.
   async redirects() {

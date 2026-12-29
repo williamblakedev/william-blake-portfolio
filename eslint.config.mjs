@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Built from demo/ in the Clinx repo:
+    "public/clinx/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
