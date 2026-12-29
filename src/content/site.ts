@@ -100,7 +100,7 @@ export const site = {
       summary:
         "Software engineering across Python, Java, SQL and TypeScript — building working systems, not just completing labs.",
       points: [
-        "Advanced courses in AI & ML, Data Science, Project Management and codebases.",
+        "Advanced courses in AI and ML, data science and project management.",
         "Full stack applications including Taxi App, Pub Quiz using OpenAI, Shortest Path Maze Finder and a Digital ISNCSCI web app.",
         "Member of AUT CSEA, AUT Basketball and AUT Gym.",
       ],
