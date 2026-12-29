@@ -30,7 +30,7 @@ const jetbrains = JetBrains_Mono({
 
 const title = `${site.name} — ${site.title} in Auckland, New Zealand`;
 const description =
-  "Software Engineer at Dimension Software in Auckland. AI engineering and tooling over data: MCP servers and APIs on SQL and PI System data, with approvals and rollback built in. Earlier production work in healthcare and energy.";
+  "Software engineer in Auckland, New Zealand. AI engineering and tooling over data: MCP servers and APIs on SQL and PI System data, with approvals and rollback built in. Earlier production work in healthcare and energy.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -73,7 +73,7 @@ const personJsonLd = {
   "@id": personId,
   name: site.name,
   alternateName: site.handle,
-  jobTitle: site.title,
+  jobTitle: site.experience[0].role,
   description: "Software engineer in Auckland, New Zealand.",
   url: site.url,
   image: `${site.url}${site.hero.photo}`,
