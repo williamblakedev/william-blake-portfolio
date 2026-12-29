@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-26" },
+  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-30" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
@@ -460,6 +460,7 @@ export const site = {
             "Classifies spinal cord injury exams with a tested algorithm, so the model never does the maths. For education and software testing.",
           href: "https://github.com/williamblakedev/isncsci-mcp",
           post: "/writing/isncsci-mcp-server",
+          listing: "https://serverdex.io/server/io-github-williamblakedev-isncsci-mcp",
         },
       ],
     },
