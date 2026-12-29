@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-30" },
+  updated: { home: "2026-12-29", about: "2026-12-29", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-26", clinx: "2026-12-30" },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",

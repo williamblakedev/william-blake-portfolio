@@ -29,8 +29,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    { url: `${site.url}/isncsci` },
-    { url: `${site.url}/clinx` },
+    { url: `${site.url}/isncsci`, lastModified: site.updated.isncsci },
+    { url: `${site.url}/clinx`, lastModified: site.updated.clinx },
     { url: `${site.url}/writing`, lastModified: posts[0].published },
     ...posts.map((post) => ({
       url: `${site.url}/writing/${post.slug}`,
