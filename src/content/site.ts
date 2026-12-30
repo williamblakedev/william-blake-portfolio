@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
+  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-31", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-31" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
@@ -395,7 +395,7 @@ export const site = {
         description:
           "Turn PDFs, scans and forms into data you can use. Every value links back to its place on the page, and anything doubtful goes to a person instead of slipping through. I measure how often it's wrong on your own documents before you rely on it.",
         examples: ["Claude", "OCR", "Human review", "Evals", "Python"],
-        link: { label: "Try Clinx on your own report", href: "/clinx" },
+        link: { label: "Try Clinx on a sample or anonymised report", href: "/clinx" },
       },
       {
         name: "Automate: workflows & integrations",
