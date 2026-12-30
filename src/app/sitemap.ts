@@ -10,12 +10,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: [site.updated.home, posts[0].published].sort()[1],
       changeFrequency: "monthly",
       priority: 1,
+      images: [`${site.url}/images/william-grad.jpg`, `${site.url}/images/health-nz.jpg`],
     },
     {
       url: `${site.url}/about`,
       lastModified: site.updated.about,
       changeFrequency: "monthly",
       priority: 0.8,
+      images: [`${site.url}${site.headshot.src}`, `${site.url}${site.hero.photo}`],
     },
     {
       url: `${site.url}/services`,

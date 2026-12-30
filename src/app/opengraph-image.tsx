@@ -1,10 +1,16 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { site } from "@/content/site";
 
 export const alt = "William Blake — Software Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const photo = await readFile(join(process.cwd(), "public", site.headshot.src));
+  const photoSrc = `data:image/jpeg;base64,${photo.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -19,6 +25,13 @@ export default function OpenGraphImage() {
           padding: 72,
         }}
       >
+        <img
+          src={photoSrc}
+          alt=""
+          width={300}
+          height={300}
+          style={{ position: "absolute", top: 140, right: 72, borderRadius: 12 }}
+        />
         <div
           style={{
             display: "flex",
@@ -38,7 +51,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               marginTop: 18,
-              maxWidth: 820,
+              maxWidth: 720,
               fontSize: 28,
               lineHeight: 1.4,
               color: "#a8a195",
