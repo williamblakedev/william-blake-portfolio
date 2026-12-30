@@ -9,7 +9,7 @@ A scanned lab report says urea is 4.5. The OCR read 45 and gave it a score of 88
 
 Nothing about that looks broken. It's a number, in the right column, with the right unit. If the next step is a language model, it will copy 45 into your database and quote the page to prove it, because 45 is what the page now says.
 
-I've been building [Clinx](https://github.com/williamblakedev/Clinx), which turns lab reports into structured data. This is the problem I ended up building it around. You can [try to spot the mistake yourself](https://williamblake.dev/clinx).
+I've been building [Clinx](https://github.com/williamblakedev/Clinx), which turns lab reports into structured data. This is the problem I ended up building it around. You can [try to spot the mistake yourself](https://williamblake.dev/clinx#/challenge).
 
 ## Accuracy was the wrong number
 

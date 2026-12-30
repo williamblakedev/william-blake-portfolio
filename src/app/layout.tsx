@@ -30,7 +30,7 @@ const jetbrains = JetBrains_Mono({
 
 const title = `${site.name} — ${site.title} · Auckland, New Zealand`;
 const description =
-  "Software engineer in Auckland, New Zealand, working on applied AI. I build AI for work where mistakes matter, then try to break it: document extraction, fault detection and agents.";
+  "Software engineer in Auckland, New Zealand, building LLM agents, apps and data pipelines with Python, TypeScript, SQL and Next.js. See the projects and live demos.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

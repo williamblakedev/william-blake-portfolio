@@ -21,27 +21,10 @@ export const site = {
   hero: {
     eyebrow: "Software Engineer · Applied AI · Auckland",
     headline: "William Blake",
-    lede: "Software engineer in Auckland, working on applied AI. I build AI for work where mistakes matter. Then I try to break it.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake, software engineer from Auckland, at a snowy mountain lookout",
     primaryCta: { label: "View work", href: "#projects" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
-  },
-  about: {
-    eyebrow: "About",
-    title: "Build it, ship it, stay with it.",
-    body: [
-      "I'm a software engineer. I work on applied AI: making models reliable enough to use when a mistake matters. At Dimension Software that means letting an AI agent read from, and carefully change, a live system.",
-      "The interesting part isn't getting a model to call an API. It's making that safe to use on real systems: read-only by default, every change previewed and approved first, logged, and reversible. I test assistant behaviour with evaluations instead of trusting prompts, and I review everything AI writes before it ships.",
-      "Before Dimension I shipped production software in healthcare and energy: a clinical tool I led as a five-person capstone team for Health New Zealand, and a fault-detection model on Azure at Top Energy. Both taught me to get useful in a messy, high-stakes domain quickly. Based in Auckland.",
-    ],
-    interests: [
-      "Applied AI",
-      "Evals",
-      "Document extraction",
-      "Safe-by-default agents",
-      "Production reliability",
-    ],
   },
   experience: [
     {
@@ -150,17 +133,17 @@ export const site = {
   conduction: {
     hero: {
       kicker: "Software engineer · Applied AI · Auckland",
-      line: "I build AI for work where mistakes matter. Then I try to break it.",
-      now: "My work so far: a spinal injury assessment tool for Health New Zealand, fault detection on power pole photos, a lab report reader that flags doubtful values, and agents that ask before they act.",
+      line: "I build AI, then try to break it.",
+      now: "LLM agents, apps and data pipelines. So far: agents that work on live systems, a spinal injury assessment tool used at Health New Zealand, fault detection on power pole photos, and Clinx, which turns lab reports into data.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
       lines: [
         "A clinician's exam, turned into a classification.",
         "A photo of a power pole, turned into a fault report.",
-        "A question from an AI model, turned into a call to a system it's allowed to touch, and nothing it isn't.",
+        "A plain-English request, turned into work an AI agent does on a live system.",
       ],
-      coda: "Three domains, one job: get the signal through, correctly, every time.",
+      coda: "Three domains, one job: turn something messy into software people can use.",
     },
     nerve: {
       index: "01",
@@ -190,7 +173,7 @@ export const site = {
       title: "Reading faults off a photo of a pole.",
       body: [
         "Top Energy runs the lines across Northland, and its poles get photographed. Checking those photos for faults was days of manual work. I built a fault-detection model on Azure that does it at 95% accuracy and recall.",
-        "Around it, I built cloud data workflows and integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy. I also led the team's practical Copilot adoption: use it to move faster, and review everything before it ships.",
+        "Around it, I built cloud data workflows and integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy. I also supported the company's Copilot rollout with guides on using it well.",
       ],
       caption: "Illustration. Each pole is checked as the signal reaches it.",
       stack: ["Azure", "Python", "Machine learning", "FME", "SharePoint", "Entra"],
@@ -203,9 +186,9 @@ export const site = {
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I build the layer that lets an AI agent work with a live platform: reading its data, and changing it only with permission. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back. Skills and an evaluation harness catch regressions, instead of trusting prompts.",
+        "At Dimension I built an MCP plugin that lets Claude read and change a live platform. It's now in use beyond the engineering team. Production is read-only by default, and every change is previewed, needs a yes, is logged and can be rolled back, so people can move quickly. Skills teach it the work, and evals catch regressions.",
         "That work is internal, so the figure here is the same idea on my own gear. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
-        "The real work is in what the agent can't do. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
+        "It can check on services, read logs, restart what's on its list and answer questions about my spending. What it can't do is just as deliberate. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
       ],
       hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
       hub: "Claude",
@@ -319,11 +302,11 @@ export const site = {
     eyebrow: "About",
     title: "William Blake, software engineer in Auckland.",
     intro:
-      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build AI for work where mistakes matter. Then I try to break it. In practice that means tracing answers back to their source, testing how models fail, keeping the maths in tested code, and asking a person when it counts.",
+      "I'm a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I'm williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
     sections: [
       {
         title: "What I work on",
-        body: "At Dimension Software I build the layer that lets an AI agent work with a live platform, and the evaluations that check how it behaves. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
+        body: "At Dimension Software I built an MCP plugin that lets Claude read and change a live platform, now in use beyond the engineering team. Every change is previewed, approved, logged and reversible. I also build the data pipelines, dashboards and full-stack features around it.",
       },
       {
         title: "Before that",
