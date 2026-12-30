@@ -47,8 +47,8 @@ export default function AboutPage() {
         <Image
           src={site.headshot.src}
           alt={site.headshot.alt}
-          width={460}
-          height={460}
+          width={1200}
+          height={1200}
           sizes="14rem"
           className="aspect-square w-56 object-cover"
         />
