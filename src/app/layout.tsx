@@ -92,7 +92,7 @@ const personJsonLd = {
     "Python",
     "TypeScript",
   ],
-  sameAs: profiles.map((profile) => profile.href),
+  sameAs: [...profiles.map((profile) => profile.href), "https://gravatar.com/williamblakedev"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
