@@ -133,7 +133,7 @@ export const site = {
     hero: {
       kicker: "Software engineer · Applied AI · Auckland",
       line: "I build AI, then try to break it.",
-      now: "LLM agents, apps and data pipelines. So far: agents that work on live systems, a spinal injury assessment tool used at Health New Zealand, fault detection on power pole photos, and Clinx, which turns lab reports into data.",
+      now: "LLM agents, apps and data pipelines, in use at Dimension Software and Health New Zealand.",
       hint: "Move through the line. Click to send a pulse.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
@@ -265,7 +265,7 @@ export const site = {
     background: {
       title: "Background",
       tools:
-        "Day to day: Python, TypeScript, SQL and React, the Claude and OpenAI APIs, evals and MCP. Also Java, Next.js, Node.js, PostgreSQL and Azure. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
+        "I mostly work with Python, TypeScript, SQL, React and Next.js, plus the Claude and OpenAI APIs, MCP and evals. Also PostgreSQL, Node.js, Azure and Java. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
       freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
     answers: {
@@ -274,7 +274,7 @@ export const site = {
         {
           question: "What stack does William use?",
           answer:
-            "I'm pretty agnostic when it comes to languages, but my core would be Python, TypeScript, SQL, Bash and Java. I use Claude Code, Docker, GitHub and Vercel daily as well.",
+            "I'm pretty agnostic when it comes to languages, but my core is Python, TypeScript and SQL, with React and Next.js for apps. I use Claude Code, Docker, GitHub and Vercel daily as well.",
         },
         {
           question: "Where is William based?",
@@ -304,7 +304,7 @@ export const site = {
     },
     contact: {
       title: "If it has to work, let's talk.",
-      body: "I'm in Auckland. Email is the fastest way to reach me.",
+      body: "I work full-time at Dimension Software in Auckland, and I'm open to small freelance projects. Email is the fastest way to reach me.",
     },
   },
   aboutPage: {
