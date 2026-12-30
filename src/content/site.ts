@@ -9,6 +9,7 @@ export const site = {
   githubProfile: "https://github.com/williamblakedev",
   huggingFace: "https://huggingface.co/williamblakedev",
   devTo: "https://dev.to/williamblakedev",
+  npm: "https://www.npmjs.com/~williamblakedev",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
@@ -333,6 +334,7 @@ export const site = {
           description: "Five MCP servers that let Claude look after my homelab without giving it a shell.",
           href: "https://github.com/williamblakedev/homelab-mcp",
           more: { label: "How I built it", href: "/writing/homelab-mcp-allowlists" },
+          listings: [{ label: "Glama", href: "https://glama.ai/mcp/servers/williamblakedev/homelab-mcp" }],
         },
         {
           name: "isncsci-mcp",
@@ -340,6 +342,10 @@ export const site = {
             "An MCP server that classifies spinal cord injury exams with a tested algorithm. For education and software testing, not clinical use.",
           href: "https://github.com/williamblakedev/isncsci-mcp",
           more: { label: "How I built it", href: "/writing/isncsci-mcp-server" },
+          listings: [
+            { label: "npm", href: "https://www.npmjs.com/package/isncsci-mcp" },
+            { label: "Glama", href: "https://glama.ai/mcp/servers/williamblakedev/isncsci-mcp" },
+          ],
         },
         {
           name: "Clinx",
@@ -453,6 +459,7 @@ export const site = {
             "Five servers that let Claude look after my own machines without giving it a shell.",
           href: "https://github.com/williamblakedev/homelab-mcp",
           post: "/writing/homelab-mcp-allowlists",
+          listings: [{ label: "Glama", href: "https://glama.ai/mcp/servers/williamblakedev/homelab-mcp" }],
         },
         {
           name: "isncsci-mcp",
@@ -460,7 +467,11 @@ export const site = {
             "Classifies spinal cord injury exams with a tested algorithm, so the model never does the maths. For education and software testing.",
           href: "https://github.com/williamblakedev/isncsci-mcp",
           post: "/writing/isncsci-mcp-server",
-          listing: "https://serverdex.io/server/io-github-williamblakedev-isncsci-mcp",
+          listings: [
+            { label: "npm", href: "https://www.npmjs.com/package/isncsci-mcp" },
+            { label: "Glama", href: "https://glama.ai/mcp/servers/williamblakedev/isncsci-mcp" },
+            { label: "Serverdex", href: "https://serverdex.io/server/io-github-williamblakedev-isncsci-mcp" },
+          ],
         },
       ],
     },
@@ -546,6 +557,7 @@ export const profiles = [
   { label: "GitHub", handle: site.handle, href: site.githubProfile },
   { label: "Hugging Face", handle: site.handle, href: site.huggingFace },
   { label: "DEV", handle: site.handle, href: site.devTo },
+  { label: "npm", handle: site.handle, href: site.npm },
 ] as const;
 
 // Ties the Person in the layout and the author of each post into one entity.

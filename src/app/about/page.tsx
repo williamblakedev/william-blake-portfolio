@@ -75,7 +75,7 @@ export default function AboutPage() {
             <li key={item.name}>
               <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
               <p className={`mt-3 ${text}`}>{item.description}</p>
-              <p className="mt-4 flex gap-6 text-base">
+              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base">
                 <a href={item.href} className="link" target="_blank" rel="noreferrer">
                   Code<span className="sr-only"> for {item.name}</span>
                 </a>
@@ -83,6 +83,13 @@ export default function AboutPage() {
                   {item.more.label}
                   <span className="sr-only">: {item.name}</span>
                 </Link>
+                {"listings" in item &&
+                  item.listings.map((listing) => (
+                    <a key={listing.href} href={listing.href} className="link" target="_blank" rel="noreferrer">
+                      {listing.label}
+                      <span className="sr-only">: {item.name}</span>
+                    </a>
+                  ))}
               </p>
             </li>
           ))}
