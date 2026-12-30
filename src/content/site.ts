@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
+  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-31", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-31" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
@@ -139,7 +139,7 @@ export const site = {
       year: "2026",
       status: "Open source",
       description:
-        "One of these 16 lab results is wrong, and the software that read it was 88% sure. Can you find it? Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Tested on synthetic reports only.",
+        "Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Upload your own anonymised report, or try a sample. Tested on synthetic reports only.",
       stack: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Claude API", "MCP"],
       role: "Solo — architecture, pipeline, review screens and evaluation.",
       href: "https://github.com/williamblakedev/Clinx",
@@ -395,7 +395,7 @@ export const site = {
         description:
           "Turn PDFs, scans and forms into data you can use. Every value links back to its place on the page, and anything doubtful goes to a person instead of slipping through. I measure how often it's wrong on your own documents before you rely on it.",
         examples: ["Claude", "OCR", "Human review", "Evals", "Python"],
-        link: { label: "Find the mistake in the Clinx demo", href: "/clinx" },
+        link: { label: "Try Clinx on a sample or anonymised report", href: "/clinx" },
       },
       {
         name: "Automate: workflows & integrations",
