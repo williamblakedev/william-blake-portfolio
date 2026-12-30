@@ -57,7 +57,7 @@ export default async function OpenGraphImage() {
               color: "#a8a195",
             }}
           >
-            I build AI for work where mistakes matter. Then I try to break it.
+            Building LLM agents, apps and data pipelines.
           </div>
         </div>
       </div>
