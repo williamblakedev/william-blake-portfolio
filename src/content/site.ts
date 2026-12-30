@@ -14,12 +14,16 @@ export const site = {
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
   updated: { home: "2026-12-30", about: "2026-12-30", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
+  headshot: {
+    src: "/images/william-blake-software-engineer-auckland.jpg",
+    alt: "William Blake, software engineer in Auckland, New Zealand",
+  },
   hero: {
     eyebrow: "Software Engineer · AI tooling & data · Auckland",
     headline: "William Blake",
     lede: "Software engineer in Auckland. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
     photo: "/images/william-snow.jpg",
-    photoAlt: "William Blake in the mountains",
+    photoAlt: "William Blake, software engineer from Auckland, at a snowy mountain lookout",
     primaryCta: { label: "View work", href: "#projects" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },

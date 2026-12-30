@@ -76,7 +76,7 @@ const personJsonLd = {
   jobTitle: site.experience[0].role,
   description: "Software engineer in Auckland, New Zealand.",
   url: site.url,
-  image: `${site.url}${site.hero.photo}`,
+  image: `${site.url}${site.headshot.src}`,
   worksFor: { "@type": "Organization", name: site.experience[0].org },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Auckland University of Technology" },
   address: {

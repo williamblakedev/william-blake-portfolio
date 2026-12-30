@@ -45,12 +45,12 @@ export default function AboutPage() {
       <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,40rem)_14rem] md:gap-16">
         <p className="prose-body">{about.intro}</p>
         <Image
-          src={site.hero.photo}
-          alt={site.hero.photoAlt}
-          width={480}
-          height={600}
+          src={site.headshot.src}
+          alt={site.headshot.alt}
+          width={460}
+          height={460}
           sizes="14rem"
-          className="aspect-[4/5] w-56 object-cover"
+          className="aspect-square w-56 object-cover"
         />
       </div>
 
@@ -101,27 +101,37 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section aria-labelledby="about-profiles" className="mt-20 max-w-[42rem]">
-        <h2 id="about-profiles" className={heading}>
-          {about.profiles.title}
-        </h2>
-        <p className={`mt-4 ${text}`}>{about.profiles.intro}</p>
-        <ul className="mt-8 border-t border-rule">
-          {profiles.map((profile) => (
-            <li key={profile.href} className="border-b border-rule">
-              <a
-                href={profile.href}
-                className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 text-ink hover:text-signal-hot"
-                target="_blank"
-                rel="me noreferrer"
-              >
-                <span>{profile.label}</span>
-                <span className="text-ink-2">{profile.handle}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mt-20 grid gap-10 md:grid-cols-[minmax(0,42rem)_14rem] md:gap-16">
+        <section aria-labelledby="about-profiles">
+          <h2 id="about-profiles" className={heading}>
+            {about.profiles.title}
+          </h2>
+          <p className={`mt-4 ${text}`}>{about.profiles.intro}</p>
+          <ul className="mt-8 border-t border-rule">
+            {profiles.map((profile) => (
+              <li key={profile.href} className="border-b border-rule">
+                <a
+                  href={profile.href}
+                  className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 text-ink hover:text-signal-hot"
+                  target="_blank"
+                  rel="me noreferrer"
+                >
+                  <span>{profile.label}</span>
+                  <span className="text-ink-2">{profile.handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Image
+          src={site.hero.photo}
+          alt={site.hero.photoAlt}
+          width={480}
+          height={600}
+          sizes="14rem"
+          className="aspect-[4/5] w-56 object-cover"
+        />
+      </div>
     </main>
   );
 }
