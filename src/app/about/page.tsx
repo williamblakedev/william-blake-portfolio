@@ -4,9 +4,9 @@ import Link from "next/link";
 import { personId, profiles, site } from "@/content/site";
 
 const path = "/about";
-const title = `About ${site.name} (${site.handle}) — ${site.title}, Auckland`;
+const title = `About ${site.name} (${site.handle}) — ${site.title} · Auckland`;
 const description =
-  "William Blake (williamblakedev) is a software engineer in Auckland, New Zealand, who builds MCP servers, APIs and data tooling. Projects, writing and official profiles.";
+  "William Blake (williamblakedev) is a software engineer in Auckland, New Zealand, working on applied AI that knows when it might be wrong. Projects, writing and official profiles.";
 
 export const metadata: Metadata = {
   title,

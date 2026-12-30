@@ -1,6 +1,6 @@
 # William Blake — Portfolio
 
-Personal site for [William Blake](https://www.linkedin.com/in/williamblake-dev), a software engineer based in Auckland. Built with Next.js, TypeScript, and Tailwind CSS to showcase AI engineering and data tooling work, plus earlier healthcare and energy delivery.
+Personal site for [William Blake](https://www.linkedin.com/in/williamblake-dev), a software engineer based in Auckland. Built with Next.js, TypeScript, and Tailwind CSS to showcase applied AI work, including healthcare and energy projects.
 
 - Live: [williamblake.dev](https://williamblake.dev)
 - Source: [github.com/williamblakedev/william-blake-portfolio](https://github.com/williamblakedev/william-blake-portfolio)
@@ -13,7 +13,7 @@ The portfolio content is centralized in a single file: [`src/content/site.ts`](s
 This project is a lightweight personal portfolio and engineering profile built to highlight:
 
 - product and software engineering work
-- AI engineering and tooling over data (MCP servers, SQL, PI System)
+- applied AI: document extraction, agents, evaluation and fault detection
 - earlier healthcare and energy delivery
 - end-to-end delivery from product thinking through deployment
 

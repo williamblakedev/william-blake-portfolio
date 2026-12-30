@@ -6,7 +6,7 @@ import { formatDate, posts } from "@/content/writing";
 
 const title = `Writing — ${site.name}, software engineer in Auckland`;
 const description =
-  "Notes on building MCP servers, AI tooling and data systems, by William Blake, a software engineer in Auckland, New Zealand.";
+  "Notes on applied AI, how models fail and how to test them, by William Blake, a software engineer in Auckland, New Zealand.";
 
 export const metadata: Metadata = {
   title,
@@ -21,7 +21,7 @@ export default function WritingPage() {
     <main id="main" className="col-wide pt-[18vh] pb-[14vh]">
       <h1 className="display text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">Writing</h1>
       <p className="prose-body mt-8 max-w-[40rem]">
-        Notes on MCP servers, AI tooling and the systems behind them.{" "}
+        Notes on applied AI: how models fail, how to test them, and what I build around them.{" "}
         <a href="/rss.xml" className="link">
           RSS
         </a>
