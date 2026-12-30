@@ -78,11 +78,11 @@ export default function McpServersPage() {
                 <Link href={item.post} className="link">
                   How I built it<span className="sr-only">: {item.name}</span>
                 </Link>
-                {"listing" in item && (
-                  <a href={item.listing} className="link" target="_blank" rel="noreferrer">
-                    Listed on Serverdex<span className="sr-only">: {item.name}</span>
+                {item.listings.map((listing) => (
+                  <a key={listing.href} href={listing.href} className="link" target="_blank" rel="noreferrer">
+                    {listing.label}<span className="sr-only">: {item.name}</span>
                   </a>
-                )}
+                ))}
               </p>
             </li>
           ))}
