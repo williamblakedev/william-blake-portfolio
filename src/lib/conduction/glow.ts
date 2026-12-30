@@ -120,6 +120,27 @@ export class Glow {
     this.scene.add(this.tri);
   }
 
+  /** The buffer the lines are drawn into. */
+  get target() {
+    return this.base;
+  }
+
+  /** Start compiling every pass now, for the target it will draw to. */
+  compile() {
+    const passes: [ShaderMaterial, WebGLRenderTarget | null][] = [
+      [this.downMat, this.mips[0]],
+      [this.upMat, this.mips[0]],
+      [this.outMat, null],
+    ];
+    const done = passes.map(([mat, to]) => {
+      this.tri.material = mat;
+      this.renderer.setRenderTarget(to);
+      return this.renderer.compileAsync(this.scene, this.camera);
+    });
+    this.renderer.setRenderTarget(null);
+    return Promise.all(done);
+  }
+
   resize(w: number, h: number) {
     this.base.setSize(w, h);
     for (const m of this.mips) {

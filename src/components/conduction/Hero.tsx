@@ -3,6 +3,15 @@
 import { site } from "@/content/site";
 import { useStage } from "./Root";
 
+function HeroLink() {
+  const { demo } = site.conduction.hero;
+  return (
+    <a href={demo.href} className="link mt-3 inline-flex min-h-11 items-center text-base">
+      {demo.label}
+    </a>
+  );
+}
+
 export function Hero() {
   const { elRef } = useStage("hero");
   const { hero } = site.conduction;
@@ -38,6 +47,7 @@ export function Hero() {
             {hero.line}
           </p>
           <p className="mt-5 text-base leading-relaxed text-ink-2">{hero.now}</p>
+          <HeroLink />
         </div>
 
         <div
@@ -46,6 +56,7 @@ export function Hero() {
         >
           <p className="font-serif text-lg leading-snug text-ink">{hero.line}</p>
           <p className="mt-3 text-base leading-relaxed text-ink-2 [@media(max-height:699px)]:hidden">{hero.now}</p>
+          <HeroLink />
         </div>
 
         <div

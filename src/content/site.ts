@@ -89,8 +89,7 @@ export const site = {
         "Software engineering across Python, Java, SQL and TypeScript — building working systems, not just completing labs.",
       points: [
         "Advanced courses in AI and ML, data science and project management.",
-        "Full stack applications including Taxi App, Pub Quiz using OpenAI, Shortest Path Maze Finder and a Digital ISNCSCI web app.",
-        "Member of AUT CSEA, AUT Basketball and AUT Gym.",
+        "Member of the AUT Computer Science & Engineering Association.",
       ],
     },
   ],
@@ -136,17 +135,18 @@ export const site = {
       line: "I build AI, then try to break it.",
       now: "LLM agents, apps and data pipelines. So far: agents that work on live systems, a spinal injury assessment tool used at Health New Zealand, fault detection on power pole photos, and Clinx, which turns lab reports into data.",
       hint: "Move through the line. Click to send a pulse.",
+      demo: { label: "Try Clinx live", href: "/clinx" },
     },
     thesis: {
       lines: [
+        "A plain-English request, turned into work an AI agent does on a live system.",
         "A clinician's exam, turned into a classification.",
         "A photo of a power pole, turned into a fault report.",
-        "A plain-English request, turned into work an AI agent does on a live system.",
       ],
       coda: "Three domains, one job: turn something messy into software people can use.",
     },
     nerve: {
-      index: "01",
+      index: "02",
       name: "The nerve",
       org: "Health New Zealand · Te Whatu Ora",
       role: "R&D Lead Engineer, AUT capstone",
@@ -165,7 +165,7 @@ export const site = {
       photoCaption: "With the Health NZ spinal cord injury assessment team.",
     },
     grid: {
-      index: "02",
+      index: "03",
       name: "The grid",
       org: "Top Energy",
       role: "Digital Systems Engineer, summer internship",
@@ -179,7 +179,7 @@ export const site = {
       stack: ["Azure", "Python", "Machine learning", "FME", "SharePoint", "Entra"],
     },
     systems: {
-      index: "03",
+      index: "01",
       name: "The interface",
       org: "Dimension Software",
       role: "Graduate Software Engineer",
@@ -249,6 +249,15 @@ export const site = {
           detail: "Bank data stays private. Rule changes are proposed, never applied by the agent.",
         },
       ],
+    },
+    clinx: {
+      label: "Clinx · Open source · Live demo",
+      title: "Lab report in, data out.",
+      cta: "Try Clinx",
+      image: "/images/clinx-review.png",
+      imageAlt:
+        "Clinx beside a scanned lab report. The page says urea is 4.5, the scan was read as 45, and Clinx has put that value first in the list to check.",
+      caption: "The page says urea is 4.5. The scan was read as 45, so Clinx puts it first to check. Fictional patient.",
     },
     more: {
       title: "The rest of the work",
