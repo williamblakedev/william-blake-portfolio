@@ -277,7 +277,7 @@ export const site = {
         {
           question: "What stack does William use?",
           answer:
-            "I'm pretty agnostic when it comes to languages, but my core would be Python, TypeScript, C++, Bash and Java. I use Claude Code, Docker, GitHub and Vercel daily as well.",
+            "I'm pretty agnostic when it comes to languages, but my core would be Python, TypeScript, SQL, Bash and Java. I use Claude Code, Docker, GitHub and Vercel daily as well.",
         },
         {
           question: "Where is William based?",
@@ -292,10 +292,10 @@ export const site = {
         {
           question: "How can I work with William?",
           answer:
-            "Drop me a message on my LinkedIn, or for anything urgent give me an email at william.blake021@gmail.com and we can talk about how I can help you :)",
+            "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you're working on and we can talk about how I can help.",
           links: [
-            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev" },
             { label: "Email", href: "mailto:william.blake021@gmail.com" },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev" },
           ],
         },
         {
