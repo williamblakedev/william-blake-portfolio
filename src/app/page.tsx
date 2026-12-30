@@ -1,5 +1,6 @@
 import { Answers } from "@/components/conduction/Answers";
 import { Background } from "@/components/conduction/Background";
+import { Clinx } from "@/components/conduction/Clinx";
 import { Contact } from "@/components/conduction/Contact";
 import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
@@ -43,9 +44,10 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Thesis />
+        <Systems />
+        <Clinx />
         <Nerve />
         <Grid />
-        <Systems />
         <MoreWork />
         <LatestWriting />
         <Background />

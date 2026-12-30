@@ -131,7 +131,8 @@ function heroGeometry(fibres: number, seg: number) {
     const base = v;
     for (let i = 0; i <= seg; i++) {
       for (const side of [-1, 1]) {
-        pos.set([i / seg, side, 0], v * 3);
+        pos[v * 3] = i / seg;
+        pos[v * 3 + 1] = side;
         seed.set(s, v * 4);
         v++;
       }
@@ -155,6 +156,7 @@ export class Engine {
   private camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private live = new Map<StageHandle, Live>();
   private raf = 0;
+  private disposed = false;
   private t0 = performance.now();
   private size = { w: 0, h: 0, dpr: 0 };
   private mouse = { x: -9999, y: -9999, on: 0, target: 0 };
@@ -175,6 +177,8 @@ export class Engine {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
     this.renderer.setClearColor(0x0b0a08, 1);
+    // Show the page colour, not black, until the shaders are ready.
+    this.renderer.clear();
     if (Glow.supported(this.renderer)) this.glow = new Glow(this.renderer);
     this.fibres = this.phone.matches ? 90 : 200;
     window.addEventListener("pointermove", this.onMove, { passive: true });
@@ -183,7 +187,17 @@ export class Engine {
     window.addEventListener("blur", this.onLeave);
   }
 
-  start() {
+  /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
+  async start() {
+    for (const h of this.handles) if (h.el) this.create(h).mesh.visible = false;
+    this.renderer.setRenderTarget(this.glow?.target ?? null);
+    const lines = this.renderer.compileAsync(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    await Promise.all([lines, this.glow?.compile()]);
+    if (this.disposed) return;
+    // The clock starts at the first frame, so drop any click made on the old one.
+    this.t0 = performance.now();
+    this.click.t = -100;
     const loop = () => {
       this.frame();
       this.raf = requestAnimationFrame(loop);
@@ -192,6 +206,7 @@ export class Engine {
   }
 
   dispose() {
+    this.disposed = true;
     cancelAnimationFrame(this.raf);
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerdown", this.onDown);
@@ -248,7 +263,7 @@ export class Engine {
     let mat: ShaderMaterial;
     let geo: BufferGeometry;
     if (h.kind === "hero") {
-      const seg = 320;
+      const seg = this.phone.matches ? 160 : 320;
       mat = new ShaderMaterial({
         vertexShader: heroVertex,
         fragmentShader: heroFragment,

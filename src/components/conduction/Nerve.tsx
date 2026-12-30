@@ -156,7 +156,7 @@ export function Nerve() {
 
   return (
     <Chapter
-      id="work"
+      id="nerve"
       index={c.index}
       name={c.name}
       org={c.org}

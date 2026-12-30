@@ -6,18 +6,6 @@ import type { FrameInfo, StageHandle, StageKind } from "@/lib/conduction/engine"
 
 const StageContext = createContext<Set<StageHandle> | null>(null);
 
-function webglAvailable() {
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2");
-    // Release the probe context straight away; browsers cap live contexts.
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Owns the single fixed canvas the line is drawn on. Stages anywhere below
  * register themselves; the engine reads their DOM rects every frame.
@@ -44,7 +32,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     );
     document.querySelectorAll(".rise").forEach((el) => io.observe(el));
 
-    let engine: { start(): void; dispose(): void } | null = null;
+    let engine: { start(): Promise<void>; dispose(): void } | null = null;
     let cancelled = false;
     const canvas = canvasRef.current;
     const line = lineRef.current;
@@ -55,14 +43,18 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       delete root.dataset.gl;
     };
 
-    if (canvas && line && webglAvailable()) {
+    // No test context here: making one blocks the page. If WebGL fails, the engine throws and the CSS rail stays.
+    if (canvas && line && "WebGL2RenderingContext" in window) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       canvas.addEventListener("webglcontextlost", onLost);
       import("@/lib/conduction/engine")
-        .then(({ Engine }) => {
+        .then(async ({ Engine }) => {
           if (cancelled) return;
-          engine = new Engine(canvas, handles, line, reduced);
-          engine.start();
+          const started = new Engine(canvas, handles, line, reduced);
+          engine = started;
+          await started.start();
+          // Unmounted, or the context was lost, while the shaders compiled.
+          if (engine !== started || cancelled) return;
           root.dataset.gl = "on";
         })
         .catch(() => {

@@ -176,7 +176,7 @@ export function terminal(w: number, h: number, lx: number): Figure {
 }
 
 // ---------------------------------------------------------------------------
-// 01 The nerve: a spinal cord with the 28 ISNCSCI sensory levels.
+// 02 The nerve: a spinal cord with the 28 ISNCSCI sensory levels.
 
 export const LEVELS = [
   "C2", "C3", "C4", "C5", "C6", "C7", "C8",
@@ -290,7 +290,7 @@ export function spine(w: number, h: number, lx: number): Figure {
 }
 
 // ---------------------------------------------------------------------------
-// 02 The grid: three conductors strung across five poles; one pole is faulty.
+// 03 The grid: three conductors strung across five poles; one pole is faulty.
 
 export const FAULT_POLE = 3;
 
@@ -420,7 +420,7 @@ export function grid(w: number, h: number, lx: number): Figure {
 }
 
 // ---------------------------------------------------------------------------
-// 03 The interface: a model at the hub, MCP servers around it. Ticks near
+// 01 The interface: a model at the hub, MCP servers around it. Ticks near
 // both ends of each link are the allowlist checks.
 
 export function systems(
