@@ -51,13 +51,13 @@ export default async function OpenGraphImage() {
           <div
             style={{
               marginTop: 18,
-              maxWidth: 720,
+              maxWidth: 570,
               fontSize: 28,
               lineHeight: 1.4,
               color: "#a8a195",
             }}
           >
-            I build AI that knows when it might be wrong.
+            I build AI for work where mistakes matter. Then I try to break it.
           </div>
         </div>
       </div>

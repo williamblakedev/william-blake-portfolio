@@ -21,7 +21,7 @@ export const site = {
   hero: {
     eyebrow: "Software Engineer · Applied AI · Auckland",
     headline: "William Blake",
-    lede: "Software engineer in Auckland, working on applied AI. I build AI that knows when it might be wrong.",
+    lede: "Software engineer in Auckland, working on applied AI. I build AI for work where mistakes matter. Then I try to break it.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake, software engineer from Auckland, at a snowy mountain lookout",
     primaryCta: { label: "View work", href: "#projects" },
@@ -150,8 +150,8 @@ export const site = {
   conduction: {
     hero: {
       kicker: "Software engineer · Applied AI · Auckland",
-      line: "I build AI that knows when it might be wrong.",
-      now: "I work on making models reliable enough to use: reading lab reports, spotting faults on power poles, and running agents that ask before they act.",
+      line: "I build AI for work where mistakes matter. Then I try to break it.",
+      now: "My work so far: a spinal injury assessment tool for Health New Zealand, fault detection on power pole photos, a lab report reader that flags doubtful values, and agents that ask before they act.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
@@ -319,7 +319,7 @@ export const site = {
     eyebrow: "About",
     title: "William Blake, software engineer in Auckland.",
     intro:
-      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build AI that knows when it might be wrong. In practice that means tracing answers back to their source, testing how models fail, keeping the maths in tested code, and asking a person when it matters.",
+      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build AI for work where mistakes matter. Then I try to break it. In practice that means tracing answers back to their source, testing how models fail, keeping the maths in tested code, and asking a person when it counts.",
     sections: [
       {
         title: "What I work on",
