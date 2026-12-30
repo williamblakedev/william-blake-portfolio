@@ -28,9 +28,9 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const title = `${site.name} — ${site.title} in Auckland, New Zealand`;
+const title = `${site.name} — ${site.title} · Auckland, New Zealand`;
 const description =
-  "Software engineer in Auckland, New Zealand. AI engineering and tooling over data: MCP servers and APIs on SQL and PI System data, with approvals and rollback built in. Earlier production work in healthcare and energy.";
+  "Software engineer in Auckland, New Zealand, working on applied AI. I build AI for work where mistakes matter, then try to break it: document extraction, fault detection and agents.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -42,9 +42,10 @@ export const metadata: Metadata = {
     "William Blake",
     "Software Engineer",
     "Auckland",
+    "Applied AI",
     "AI engineering",
-    "Model Context Protocol",
-    "Data tooling",
+    "LLM evaluation",
+    "Document extraction",
     "Dimension Software",
     "SQL",
     "Python",
@@ -74,7 +75,7 @@ const personJsonLd = {
   name: site.name,
   alternateName: site.handle,
   jobTitle: site.experience[0].role,
-  description: "Software engineer in Auckland, New Zealand.",
+  description: "Software engineer in Auckland, New Zealand, working on applied AI.",
   url: site.url,
   image: `${site.url}${site.headshot.src}`,
   worksFor: { "@type": "Organization", name: site.experience[0].org },
@@ -85,10 +86,12 @@ const personJsonLd = {
     addressCountry: "NZ",
   },
   knowsAbout: [
+    "Applied AI",
     "AI engineering",
+    "LLM evaluation",
+    "Document extraction",
     "Model Context Protocol",
     "SQL",
-    "PI System",
     "Python",
     "TypeScript",
   ],

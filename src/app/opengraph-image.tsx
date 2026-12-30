@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/content/site";
 
-export const alt = "William Blake — Software Engineer";
+export const alt = "William Blake — Software Engineer, Applied AI";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default async function OpenGraphImage() {
             fontWeight: 600,
           }}
         >
-          Software Engineer · AI tooling & data · Auckland
+          Software Engineer · Applied AI · Auckland
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2 }}>
@@ -51,14 +51,13 @@ export default async function OpenGraphImage() {
           <div
             style={{
               marginTop: 18,
-              maxWidth: 720,
+              maxWidth: 570,
               fontSize: 28,
               lineHeight: 1.4,
               color: "#a8a195",
             }}
           >
-            AI engineering and tooling over data: MCP servers that let AI
-            assistants work safely with live systems.
+            I build AI for work where mistakes matter. Then I try to break it.
           </div>
         </div>
       </div>

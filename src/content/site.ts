@@ -1,7 +1,7 @@
 export const site = {
   name: "William Blake",
   handle: "williamblakedev",
-  title: "Software Engineer",
+  title: "Software Engineer, Applied AI",
   location: "Auckland, New Zealand",
   url: "https://williamblake.dev",
   email: "william.blake021@gmail.com",
@@ -13,15 +13,15 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-30", about: "2026-12-30", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
+  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-29", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-30" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
   },
   hero: {
-    eyebrow: "Software Engineer · AI tooling & data · Auckland",
+    eyebrow: "Software Engineer · Applied AI · Auckland",
     headline: "William Blake",
-    lede: "Software engineer in Auckland. I build the tooling that lets AI assistants work with live industrial data: MCP servers and APIs over SQL and PI System data, with approvals, audit trails and rollback built in.",
+    lede: "Software engineer in Auckland, working on applied AI. I build AI for work where mistakes matter. Then I try to break it.",
     photo: "/images/william-snow.jpg",
     photoAlt: "William Blake, software engineer from Auckland, at a snowy mountain lookout",
     primaryCta: { label: "View work", href: "#projects" },
@@ -31,15 +31,15 @@ export const site = {
     eyebrow: "About",
     title: "Build it, ship it, stay with it.",
     body: [
-      "I'm a software engineer. At Dimension Software, most of my work is AI engineering and tooling over data: MCP (Model Context Protocol) servers that let Claude read from, and carefully change, an industrial asset-management platform and the SQL and PI System data behind it.",
+      "I'm a software engineer. I work on applied AI: making models reliable enough to use when a mistake matters. At Dimension Software that means letting an AI agent read from, and carefully change, a live system.",
       "The interesting part isn't getting a model to call an API. It's making that safe to use on real systems: read-only by default, every change previewed and approved first, logged, and reversible. I test assistant behaviour with evaluations instead of trusting prompts, and I review everything AI writes before it ships.",
       "Before Dimension I shipped production software in healthcare and energy: a clinical tool I led as a five-person capstone team for Health New Zealand, and a fault-detection model on Azure at Top Energy. Both taught me to get useful in a messy, high-stakes domain quickly. Based in Auckland.",
     ],
     interests: [
-      "AI tooling & MCP",
-      "Data & SQL",
-      "Safe-by-default agents",
+      "Applied AI",
       "Evals",
+      "Document extraction",
+      "Safe-by-default agents",
       "Production reliability",
     ],
   },
@@ -50,7 +50,7 @@ export const site = {
       org: "Dimension Software",
       dates: "Sep 2026 — Present",
       summary:
-        "AI engineering and tooling over industrial data: the MCP servers and APIs that let AI assistants read from and act on real systems, plus full-stack feature work.",
+        "Applied AI on a live platform: the tools, limits and evaluations that let an AI agent read from and act on real systems, plus full-stack feature work.",
       points: [
         "Build and maintain a Python MCP server and plugin that gives Claude read access, and guarded write access, to an industrial asset-management platform: its pages, SQL data sources and the AVEVA PI System behind it.",
         "Designed the safety model: production is read-only by default, every change is previewed and needs an explicit yes, and each one is logged and can be rolled back.",
@@ -149,9 +149,9 @@ export const site = {
   // The home page: one line of light that becomes each piece of work.
   conduction: {
     hero: {
-      kicker: "Software engineer · Auckland",
-      line: "I build the tools that let AI assistants work safely with real systems.",
-      now: "Now working with live industrial data. Before that, a spinal injury assessment tool for Health New Zealand and fault detection for Top Energy.",
+      kicker: "Software engineer · Applied AI · Auckland",
+      line: "I build AI for work where mistakes matter. Then I try to break it.",
+      now: "My work so far: a spinal injury assessment tool for Health New Zealand, fault detection on power pole photos, a lab report reader that flags doubtful values, and agents that ask before they act.",
       hint: "Move through the line. Click to send a pulse.",
     },
     thesis: {
@@ -203,7 +203,7 @@ export const site = {
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back. Skills and an evaluation harness catch regressions, instead of trusting prompts.",
+        "At Dimension I build the layer that lets an AI agent work with a live platform: reading its data, and changing it only with permission. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back. Skills and an evaluation harness catch regressions, instead of trusting prompts.",
         "That work is internal, so the figure here is the same idea on my own gear. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
         "The real work is in what the agent can't do. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
       ],
@@ -273,7 +273,7 @@ export const site = {
     background: {
       title: "Background",
       tools:
-        "Day to day: SQL, Python, TypeScript and React, REST APIs and MCP. Also Java, Next.js, Node.js, PostgreSQL, Azure, Claude and the OpenAI API. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
+        "Day to day: Python, TypeScript, SQL and React, the Claude and OpenAI APIs, evals and MCP. Also Java, Next.js, Node.js, PostgreSQL and Azure. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
       freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
     answers: {
@@ -319,11 +319,11 @@ export const site = {
     eyebrow: "About",
     title: "William Blake, software engineer in Auckland.",
     intro:
-      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build MCP servers, which connect AI assistants like Claude to real systems, and the APIs and data tooling behind them.",
+      "I'm a software engineer in Auckland, New Zealand. Online I'm williamblakedev. I build AI for work where mistakes matter. Then I try to break it. In practice that means tracing answers back to their source, testing how models fail, keeping the maths in tested code, and asking a person when it counts.",
     sections: [
       {
         title: "What I work on",
-        body: "At Dimension Software I build the MCP server that gives Claude read access, and guarded write access, to an industrial asset-management platform and the SQL and PI System data behind it. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
+        body: "At Dimension Software I build the layer that lets an AI agent work with a live platform, and the evaluations that check how it behaves. Production is read-only by default. Every change is previewed, needs an explicit yes, is logged and can be rolled back.",
       },
       {
         title: "Before that",
@@ -333,6 +333,13 @@ export const site = {
     projects: {
       title: "Open source and writing",
       items: [
+        {
+          name: "Clinx",
+          description:
+            "Turns lab reports into structured data, shows where every value came from, and says when it might be wrong. A demonstration on synthetic reports, not for clinical use.",
+          href: "https://github.com/williamblakedev/Clinx",
+          more: { label: "Try the demo", href: "/clinx" },
+        },
         {
           name: "homelab-mcp",
           description: "Five MCP servers that let Claude look after my homelab without giving it a shell.",
@@ -350,13 +357,6 @@ export const site = {
             { label: "npm", href: "https://www.npmjs.com/package/isncsci-mcp" },
             { label: "Glama", href: "https://glama.ai/mcp/servers/williamblakedev/isncsci-mcp" },
           ],
-        },
-        {
-          name: "Clinx",
-          description:
-            "Turns lab reports into structured data, shows where every value came from, and says when it might be wrong. A demonstration on synthetic reports, not for clinical use.",
-          href: "https://github.com/williamblakedev/Clinx",
-          more: { label: "Try the demo", href: "/clinx" },
         },
       ],
     },

@@ -28,7 +28,7 @@ export function GET() {
   <channel>
     <title>${site.name}: writing</title>
     <link>${site.url}/writing</link>
-    <description>Notes on MCP servers, AI tooling and data systems.</description>
+    <description>Notes on applied AI: how models fail, how to test them, and what I build around them.</description>
     <language>en-nz</language>
     <atom:link href="${site.url}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items.join("\n")}
