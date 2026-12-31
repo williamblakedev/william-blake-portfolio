@@ -306,11 +306,11 @@ export const site = {
         title: "A quick round, about this page",
         questions: [
           { ask: "How many levels does the ISNCSCI exam test?", answers: ["12", "28", "33"], right: 1, why: "C2 down to S4-5." },
-          { ask: "What can Claude run in my homelab?", answers: ["Only what's on the list", "Any command"], right: 0, why: "There's no shell to call." },
+          { ask: "What can Claude run in my homelab?", answers: ["Only what's on its list", "Any command"], right: 0, why: "There's no shell to call." },
           { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He's slow to reply on LinkedIn." },
         ],
         yes: "Right.",
-        no: "Not quite.",
+        no: "Not quite:",
         next: "Next question",
         again: "Play again",
         ends: ["None right. Scroll back up?", "One out of three.", "Two out of three.", "Full marks. You read it."],

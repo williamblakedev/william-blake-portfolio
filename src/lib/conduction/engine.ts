@@ -483,7 +483,7 @@ export class Engine {
       const { at } = measured(pts);
       const r = l.uniforms.uR;
       this.wire = { pts, r, rate: at[STRAND * 100] / STRAND, len: l.len };
-      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68, !mobile);
+      this.name.place(h.el!, pts, r * (mobile ? 1.9 : 2.5), mobile ? 0.8 : 0.94, !mobile);
       return;
     }
     if (h.kind === "ending") {
@@ -709,8 +709,8 @@ export class Engine {
         l.signal = clamp01(l.head / l.len);
         if (l.sheet) {
           const s = l.sheet.getBoundingClientRect();
-          // The light opens into the sheet once the signal gets there.
-          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * 0.42)));
+          // The light opens into the sheet once the signal gets there, and all the way before its first words come up.
+          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * (h.kind === "paper" ? 0.17 : 0.25))));
           if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * (h.kind === "paper" ? 0.36 : 0.55), W * 0.62), open };
         }
       } else if (track && track.height > r.height + 1) {

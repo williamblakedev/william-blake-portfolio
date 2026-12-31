@@ -3,6 +3,9 @@ import { ViewTransition } from "react";
 import { formatDate, posts } from "@/content/writing";
 import { Paper } from "./Paper";
 
+/** About how many ordinary characters wide a figure is. Posts publish themselves, so any word has to fit. */
+const widthOf = (figure: string) => Math.max(4, [...figure].reduce((n, c) => n + (/[A-Zmw%]/.test(c) ? 1.45 : 1), 0));
+
 /** The latest posts, printed: each one's number on the near side of the line, and what it's about on the far side. */
 export function LatestWriting() {
   return (
@@ -16,7 +19,7 @@ export function LatestWriting() {
             <li key={post.slug} className="rise">
               <article data-branch="rule" className="print-row group">
                 {/* The title says it too, so screen readers skip it. */}
-                <p className="print-figure display" aria-hidden="true" style={{ "--n": Math.max(4, post.figure.length) } as React.CSSProperties}>
+                <p className="print-figure display" aria-hidden="true" style={{ "--n": widthOf(post.figure) } as React.CSSProperties}>
                   {post.figure}
                 </p>
                 <div className="past-line">
