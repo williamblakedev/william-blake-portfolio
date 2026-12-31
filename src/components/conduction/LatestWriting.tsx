@@ -20,7 +20,7 @@ export function LatestWriting() {
                 </p>
                 <div>
                   <h3 className="font-display text-[1.4rem] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
-                    <Link href={`/writing/${post.slug}`} className="transition-colors hover:text-signal-hot">
+                    <Link href={`/writing/${post.slug}`} className="title-link">
                       <ViewTransition name={`post-${post.slug}`} share="title" default="none">
 <span className="inline-block">{post.title}</span>
 </ViewTransition>

@@ -18,28 +18,33 @@ export const metadata: Metadata = {
 
 export default function WritingPage() {
   return (
-    <main id="main" className="col-wide pt-[18vh] pb-[14vh]">
+    <main id="main" className="col-wide page-top">
       <h1 className="display text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">Writing</h1>
-      <p className="prose-body mt-8 max-w-[40rem]">
+      <p className="prose-body mt-8 max-w-[min(40rem,var(--line-x)-var(--cx0)-4rem)]">
         Notes on applied AI: how models fail, how to test them, and what I build around them.{" "}
         <a href="/rss.xml" className="link">
           RSS
         </a>
       </p>
-      <ul className="mt-16 border-t border-rule">
+      <ul className="mt-16">
         {posts.map((post) => (
-          <li key={post.slug} className="border-b border-rule py-10">
-            <p className="readout text-ink-3">
-              <time dateTime={post.published}>{formatDate(post.published)}</time>
-            </p>
-            <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
-              <Link href={`/writing/${post.slug}`} className="transition-colors hover:text-signal-hot">
-                <ViewTransition name={`post-${post.slug}`} share="title" default="none">
-<span className="inline-block">{post.title}</span>
-</ViewTransition>
-              </Link>
-            </h2>
-            <p className="mt-4 max-w-[40rem] text-[1.05rem] leading-relaxed text-ink-2">{post.description}</p>
+          <li key={post.slug}>
+            <article data-line="rule" className="ledger">
+              <p className="readout pt-1 text-ink-3">
+                <time dateTime={post.published}>{formatDate(post.published)}</time>
+              </p>
+              <div>
+                <h2 className="font-display text-2xl leading-tight font-bold tracking-tight [font-variation-settings:'wdth'_112]">
+                  <Link href={`/writing/${post.slug}`} className="title-link">
+                    <ViewTransition name={`post-${post.slug}`} share="title" default="none">
+                      <span className="inline-block">{post.title}</span>
+                    </ViewTransition>
+                  </Link>
+                </h2>
+                <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-2">{post.description}</p>
+              </div>
+              <p className="ledger-meta readout pt-1 leading-relaxed text-ink-3">{post.tags.join(" / ")}</p>
+            </article>
           </li>
         ))}
       </ul>

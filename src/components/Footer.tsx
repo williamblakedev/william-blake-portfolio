@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HereLink } from "@/components/HereLink";
 import { profiles, site } from "@/content/site";
 
 export function Footer() {
@@ -10,29 +10,23 @@ export function Footer() {
         </p>
         <ul className="readout flex flex-wrap gap-x-6 text-ink-2">
           <li>
-            <Link href="/about" className="inline-flex min-h-11 items-center hover:text-ink">
-              About
-            </Link>
+            <HereLink href="/about" className="nav-link inline-flex min-h-11 items-center">About</HereLink>
           </li>
           <li>
-            <Link href="/writing" className="inline-flex min-h-11 items-center hover:text-ink">
-              Writing
-            </Link>
+            <HereLink href="/writing" className="nav-link inline-flex min-h-11 items-center">Writing</HereLink>
           </li>
           <li>
-            <Link href="/services" className="inline-flex min-h-11 items-center hover:text-ink">
-              Freelance
-            </Link>
+            <HereLink href="/services" className="nav-link inline-flex min-h-11 items-center">Freelance</HereLink>
           </li>
           {profiles.map((profile) => (
             <li key={profile.href}>
-              <a href={profile.href} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="me noreferrer">
+              <a href={profile.href} className="nav-link inline-flex min-h-11 items-center" target="_blank" rel="me noreferrer">
                 {profile.label}
               </a>
             </li>
           ))}
           <li>
-            <a href={site.github} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={site.github} className="nav-link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
               Source
             </a>
           </li>

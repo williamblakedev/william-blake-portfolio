@@ -111,7 +111,7 @@ export function Nav() {
                   <Link
                     href={item.href}
                     aria-current={current(item.href)}
-                    className="inline-flex h-11 items-center transition-colors hover:text-ink aria-[current=page]:text-ink"
+                    className="nav-link inline-flex h-11 items-center"
                   >
                     {item.label}
                   </Link>

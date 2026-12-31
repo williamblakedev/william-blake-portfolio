@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: PageProps<"/writing/[slug]">)
       description,
       type: "article",
       url,
-      locale: "en_NZ", images: ["/opengraph-image"],
+      locale: "en_NZ",
       publishedTime: published,
       authors: [site.url],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -50,12 +50,12 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
     keywords: post.tags.join(", "),
     url,
     mainEntityOfPage: url,
-    image: `${site.url}/opengraph-image`,
+    image: `${url}/opengraph-image`,
     author: { "@type": "Person", "@id": personId, name: site.name, url: site.url },
   };
 
   return (
-    <main id="main" className="col-wide pt-[18vh] pb-[14vh]">
+    <main id="main" className="page-col page-top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -83,7 +83,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
         />
       </article>
       {more.length > 0 ? (
-        <aside aria-labelledby="more-writing" className="mt-20 max-w-[42rem] border-t border-rule pt-10">
+        <aside aria-labelledby="more-writing" data-line="rule" className="mt-20 max-w-[42rem] border-t border-rule pt-10">
           <h2 id="more-writing" className="label text-ink-2">
             More writing
           </h2>
@@ -92,7 +92,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
               <li key={other.slug}>
                 <Link
                   href={`/writing/${other.slug}`}
-                  className="font-display text-xl font-bold tracking-tight text-ink transition-colors [font-variation-settings:'wdth'_112] hover:text-signal-hot"
+                  className="font-display text-xl font-bold tracking-tight [font-variation-settings:'wdth'_112] title-link"
                 >
                   <ViewTransition name={`post-${other.slug}`} share="title" default="none">
 <span className="inline-block">{other.title}</span>

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <main id="main" className="pt-16">
+    <main id="main" className="page-col page-top">
       <Services />
     </main>
   );

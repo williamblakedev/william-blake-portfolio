@@ -35,7 +35,7 @@ export default function McpServersPage() {
   const { mcpServers } = site;
 
   return (
-    <main id="main" className="col-wide pt-[calc(18vh+4rem)] pb-[14vh]">
+    <main id="main" className="page-col page-top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -44,11 +44,11 @@ export default function McpServersPage() {
       <h1 className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">{mcpServers.title}</h1>
       <p className="prose-body mt-8 max-w-[40rem]">{mcpServers.intro}</p>
 
-      <div className="mt-20 grid border-t border-rule md:grid-cols-2">
+      <div data-line="rule" className="mt-20 grid border-t border-rule min-[1200px]:grid-cols-2">
         {mcpServers.sections.map((section, i) => (
           <section
             key={section.title}
-            className={`border-b border-rule py-10 md:pr-12 ${i % 2 === 1 ? "md:border-l md:pl-12" : ""}`}
+            className={`border-b border-rule py-10 min-[1200px]:pr-12 ${i % 2 === 1 ? "min-[1200px]:border-l min-[1200px]:pl-12" : ""}`}
           >
             <h2 className={heading}>{section.title}</h2>
             <p className={`mt-4 ${text}`}>{section.body}</p>
@@ -66,7 +66,7 @@ export default function McpServersPage() {
           {mcpServers.work.title}
         </h2>
         <p className={`mt-4 max-w-[40rem] ${text}`}>{mcpServers.work.intro}</p>
-        <ul className="mt-8 grid gap-10 md:grid-cols-2">
+        <ul className="mt-8 grid gap-10 min-[1200px]:grid-cols-2">
           {mcpServers.work.items.map((item) => (
             <li key={item.name}>
               <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
@@ -89,13 +89,13 @@ export default function McpServersPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="mcp-questions" className="mt-20 max-w-[42rem]">
+      <section aria-labelledby="mcp-questions" className="mt-20">
         <h2 id="mcp-questions" className={heading}>
           {mcpServers.questions.title}
         </h2>
         <div className="mt-8">
           {mcpServers.questions.items.map((item) => (
-            <div key={item.question} className="border-t border-rule py-7">
+            <div key={item.question} data-line="rule" className="border-t border-rule py-7">
               <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.question}</h3>
               <p className={`mt-3 ${text}`}>{item.answer}</p>
             </div>
@@ -103,14 +103,14 @@ export default function McpServersPage() {
         </div>
       </section>
 
-      <StartProject />
-
       <p className="mt-16 text-base text-ink-2">
         I also build skills, AI-ready data and automation.{" "}
         <Link href="/services" className="link">
           See everything I offer
         </Link>
       </p>
+
+      <StartProject />
     </main>
   );
 }
