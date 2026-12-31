@@ -6,7 +6,7 @@ export function Clinx() {
   const project = site.projects.find((p) => p.name === "Clinx")!;
   return (
     <section id="clinx" aria-labelledby="clinx-title" className="relative py-[12vh] max-[899px]:scroll-mt-16 min-[900px]:py-[18vh]">
-      <Rail />
+      <Rail kind="clinx" />
       <div className="relative">
         <div className="col-text">
           <p className="label rise text-signal">{clinx.label}</p>

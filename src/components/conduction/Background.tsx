@@ -7,7 +7,7 @@ export function Background() {
   const edu = site.experience.find((e) => e.kind === "education");
   const { background } = site.conduction;
   return (
-    <section id="background" aria-labelledby="background-title" className="relative py-[12vh]">
+    <section id="background" aria-labelledby="background-title" className="relative py-[8vh]">
       <Rail />
       <div className="col-text">
         <h2 id="background-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
@@ -28,7 +28,7 @@ export function Background() {
               </ul>
             </div>
             {"image" in edu && edu.image ? (
-              <div data-light="photo" className="w-44">
+              <div data-light="photo" data-branch="edge" className="w-44">
               <Image
                 src={edu.image}
                 alt={edu.imageAlt}

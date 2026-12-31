@@ -88,13 +88,14 @@ export function Grid() {
             data-done="0"
             data-fault={p.fault ? "1" : "0"}
             className="readout absolute -translate-x-1/2 text-ink-2 opacity-0 transition-opacity duration-500 data-[done=1]:opacity-100 data-[fault=1]:text-signal"
-            style={{ left: p.x, top: p.base + 10 }}
+            // The line comes down just right of the last pole.
+            style={{ left: i === poles.length - 1 ? p.x - 11 : p.x, top: p.base + 10 }}
           >
             {p.fault ? "Fault" : "OK"}
           </span>
         ))}
       </div>
-      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4" style={{ top: poles[0].base + 44 }}>
+      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4 min-[900px]:max-w-[calc(100%-6rem)]" style={{ top: poles[0].base + 44 }}>
         {c.caption}
       </p>
     </div>
@@ -113,6 +114,7 @@ export function Grid() {
       sectionRef={sectionRef}
       elRef={elRef}
       overlay={overlay}
+      short
     >
       <p className="rise mt-12 flex items-baseline gap-4">
         <span className="display text-[clamp(3rem,2rem+3vw,5rem)] text-signal">95%</span>

@@ -8,6 +8,8 @@
 // 3 fault  structure that flickers once the signal reaches it
 // 4 branch conducts like main, never shows the cut gap
 // 5 far    scenery in the distance, always faint
+// 6 strand conducts like a branch, but crosses into the next figure: never fades or draws in
+// 7 twig   conducts like a branch, thinning out to nothing along its length
 
 export const lineVertex = /* glsl */ `
 attribute vec3 position;
@@ -91,7 +93,7 @@ uniform float uDraw;
 uniform float uSignal;
 uniform float uHead; // px along the main line: below 0 not here yet, past the end already gone by
 uniform float uBase; // px of line before this figure, so the shimmer runs on unbroken
-uniform float uLead; // 1 on the strand that grows out of the hero cable
+uniform vec2 uLead; // where the line fades in out of a cable, or away into one
 uniform float uCut;
 uniform float uTime;
 uniform float uOpacity;
@@ -117,7 +119,8 @@ bool isKind(float k) { return abs(vKind - k) < 0.5; }
 
 void main() {
   bool isMain = isKind(0.0);
-  bool conducts = isMain || isKind(2.0) || isKind(4.0);
+  bool conducts = isMain || isKind(2.0) || isKind(4.0) || isKind(6.0) || isKind(7.0);
+  bool always = isMain || isKind(6.0);
   float px = abs(vPx);
   float core = 1.0 - smoothstep(vCore - 0.7, vCore + 0.7, px);
   float glow = exp(-px * px / 16.0);
@@ -125,7 +128,7 @@ void main() {
   // Draw-in: the pen travels along each line in order. The main line is
   // always there, so the signal is the only bright tip on it.
   float drawn = (uDraw - vTrig) * vSpeed;
-  if (!isMain && vU > drawn) discard;
+  if (!always && vU > drawn) discard;
 
   // The cut (a simulated injury) severs the main line with a small gap.
   bool cut = uCut < 0.999;
@@ -147,7 +150,7 @@ void main() {
   float heat = exp(-max(behind, 0.0) / 70.0);
   // Branches cool once they are fully lit, or once the signal has left the figure.
   if (!isMain) heat *= (1.0 - smoothstep(1.0, 1.1, ls)) * (1.0 - smoothstep(0.98, 1.0, uSignal));
-  float pen = isMain ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
+  float pen = always ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
 
   vec3 col = uInk * (0.24 * core + 0.05 * glow) * (1.0 - 0.6 * dead) * (1.0 - lit);
 
@@ -190,14 +193,17 @@ void main() {
   }
 
   // Structure dissolves as a chapter ends; the line itself carries on.
-  float fade = isMain ? 1.0 : uFade;
-  if (uLead > 0.5) fade = smoothstep(0.0, 0.8, vU);
+  float fade = always ? 1.0 : uFade;
+  float lead = clamp((vU - uLead.x) / (uLead.y - uLead.x), 0.0, 1.0);
+  if (isKind(7.0)) fade *= pow(1.0 - vU, 1.4);
+  if (isMain) fade *= lead * lead * (3.0 - 2.0 * lead);
   gl_FragColor = vec4(col * vDepth * fade * uOpacity, 1.0);
 }
 `;
 
 // The hero: a braided cable of fibres that sweeps in from the left and
-// narrows into the single line that runs down the page.
+// narrows into the single line that runs down the page. At the end of the
+// page the same cable is turned around, and the line opens back into it.
 export const heroVertex = /* glsl */ `
 attribute vec2 position; // along the fibre, side
 attribute vec4 aSeed;
@@ -298,6 +304,8 @@ export const heroFragment = /* glsl */ `
 uniform float uTime;
 uniform float uOpacity;
 uniform float uConv;
+uniform float uFront; // the signal has passed everything above this t. Below 0 it's all live
+uniform float uFlow; // 1 towards the line, -1 away from it
 uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
@@ -320,15 +328,23 @@ void main() {
   // Pulses ride every fibre towards the page, faster on some than others.
   float sp = 0.05 + 0.07 * vSeed.z;
   float pp = fract(uTime * sp + vSeed.w * 7.0);
-  float d = pp - vT;
+  float d = pp - (uFlow > 0.0 ? vT : 1.0 - vT);
   float pulse = d >= 0.0 ? exp(-d * 22.0) : exp(d * 380.0);
   float carries = step(0.45, fract(vSeed.x * 13.7 + vSeed.y * 5.1));
 
   float fadeIn = smoothstep(0.0, 0.06, vT);
   vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
-  col += uAmber * pulse * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
+  // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
+  float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
+  float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));
+  float lit = smoothstep(-0.012, 0.012, past);
+  col *= mix(0.45 - 0.3 * smoothstep(0.55, 0.85, vT), 1.0, lit);
+  col += uAmber * pulse * lit * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
+  // The signal runs out along every fibre at once.
+  col += (uAmber * 0.3 * exp(-max(past, 0.0) * 9.0) + uHot * 0.4 * exp(-max(past, 0.0) * 60.0)) * lit * smoothstep(0.0, 0.18, uFront) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
   col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
-  col += uHot * vRing * (core + glow) * 1.4;
+  // The ending curls round the pointer, so a pulse there meets the whole bend at once: keep it softer.
+  col += uHot * vRing * (core + glow) * (uFlow > 0.0 ? 1.4 : 0.3);
   // Where the fibres converge they stack additively; scale them back, then let
   // them go. By the end only the strand drawn with the line's own shader is left.
   float tail = smoothstep(0.62, 0.97, vT);

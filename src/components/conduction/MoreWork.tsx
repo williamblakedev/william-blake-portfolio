@@ -7,7 +7,7 @@ const ORDER = ["isncsci-mcp", "Trivia on Tap"];
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
   return (
-    <section id="more" aria-labelledby="more-title" className="relative py-[12vh]">
+    <section id="more" aria-labelledby="more-title" className="relative py-[8vh]">
       <Rail />
       <div className="col-wide">
         <h2 id="more-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
@@ -16,7 +16,7 @@ export function MoreWork() {
         <ol className="mt-12">
           {projects.map((p) => (
             <li key={p.name} className="rise">
-              <article data-light="rule" className="ledger">
+              <article data-light="rule" data-branch="rule" className="ledger">
                 <div>
                   <p className="readout text-ink-3">{p.year}</p>
                   <h3 className="mt-2 font-display text-[1.6rem] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
