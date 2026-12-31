@@ -32,15 +32,19 @@ export function Hero() {
           {hero.kicker}
         </p>
 
-        <h1
-          id="hero-name"
+        <div
           className="display-name enter absolute top-[19%] text-[length:var(--name-size)] text-ink"
           style={{ "--d": "320ms" } as React.CSSProperties}
         >
-          William
-          <br />
-          Blake<span className="hero-dot text-signal">.</span>
-        </h1>
+          <h1 id="hero-name">
+            William
+            <br />
+            Blake<span className="hero-dot text-signal">.</span>
+          </h1>
+          {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the name once.
+              Beside the name, not in it: added to the heading later, it made Chrome repaint and re-time the whole name (LCP). */}
+          <span className="name-light" data-t={"William\nBlake"} aria-hidden="true" />
+        </div>
 
         {/* Desktop: the statement sits above the line column, where the cable is clear. */}
         <div
