@@ -82,6 +82,8 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
         })
         .catch(() => {
           light?.dispose();
+          engine?.dispose();
+          engine = null;
           if (!cancelled) root.dataset.gl = window.scrollY < window.innerHeight ? "off" : "lost";
         });
     } else {

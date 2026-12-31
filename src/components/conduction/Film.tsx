@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** A silent recording of the real tool. It plays while it's on screen, and can be paused. */
-export function Film({ name, label, w = 1440, h = 900 }: { name: string; label: string; w?: number; h?: number }) {
+export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; label: string; /** What it shows, for the button. */ title: string; w?: number; h?: number }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const stopped = useRef(false);
@@ -13,7 +13,8 @@ export function Film({ name, label, w = 1440, h = 900 }: { name: string; label: 
     if (!v) return;
     stopped.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        const e = entries[entries.length - 1];
         if (!e.isIntersecting) v.pause();
         // Low-power mode can refuse. The button is there for that.
         else if (!stopped.current) v.play().catch(() => {});
@@ -51,7 +52,7 @@ export function Film({ name, label, w = 1440, h = 900 }: { name: string; label: 
         <source src={`/work/${name}.mp4`} type="video/mp4" />
       </video>
       </div>
-      <button type="button" onClick={toggle} className="film-btn label text-ink-2" aria-label={`${playing ? "Pause" : "Play"} the recording`}>
+      <button type="button" onClick={toggle} className="film-btn label text-ink-2" aria-label={`${playing ? "Pause" : "Play"} the recording of ${title}`}>
         {playing ? <span key="pause">Pause</span> : <span key="play">Play</span>}
       </button>
     </div>

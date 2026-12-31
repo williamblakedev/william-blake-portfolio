@@ -2,7 +2,7 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, branch: 4, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
 const JOIN = 15;
@@ -57,8 +57,6 @@ export type Figure = {
   uEntry: number;
   uExit: number;
   anchors: Anchors;
-  // Extra per-figure values the engine needs, e.g. where the fault pole is.
-  faultU?: number;
   /** x of the vertical axis that `turn` lines rotate around. */
   axis?: number;
   /** Px of line that stays hot behind the signal, for a figure whose lines sit close together. */
@@ -618,7 +616,6 @@ export function grid(w: number, h: number, lx: number, phone: boolean, broken?: 
     bars,
     horizon: hy,
     sun: [w * (wide ? 0.3 : 0.34), hy * 0.985],
-    faultU: poles[faulty]?.u,
   };
 }
 

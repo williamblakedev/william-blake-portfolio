@@ -572,6 +572,25 @@ html:not([data-gl="on"]) .stage-sticky::after {
   }
 }
 
+/* The power line's stage is as wide as the page. Clinx's line starts above its paper, in the dark. */
+html:not([data-gl="on"]) .dusk-stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--line-x);
+  width: 1px;
+  background: var(--rule-strong);
+}
+
+html:not([data-gl="on"]) .paper .rail-col::after {
+  background: rgba(236, 230, 218, 0.24);
+}
+
+html[data-gl="off"] .gl-room {
+  display: none;
+}
+
 html:not([data-gl="on"]) .gl-only {
   display: none !important;
 }
@@ -1075,6 +1094,36 @@ html:not([data-paper="gl"]) .paper-sheet {
   .report-pick:hover {
     border-color: var(--signal);
     background: rgba(255, 122, 46, 0.16);
+  }
+}
+
+/* Phones: every second number, each with room for a finger. */
+@media (max-width: 899px) {
+  .report-pick:nth-of-type(even) {
+    display: none;
+  }
+
+  .report-pick::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .paper-sheet {
+    clip-path: none;
+  }
+
+  .report-page {
+    forced-color-adjust: none;
+    background: #f1ebdf;
+  }
+}
+
+@media print {
+  html .paper .paper-sheet {
+    background: var(--paper);
   }
 }
 

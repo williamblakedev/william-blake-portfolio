@@ -5,9 +5,7 @@
 // 0 main   the conducting line itself (lights with the signal, can be cut)
 // 1 frame  structure: poles, ticks, rings (ink only)
 // 2 link   conducts, then carries packets both ways
-// 3 fault  structure that flickers once the signal reaches it
 // 4 branch conducts like main, never shows the cut gap
-// 5 far    scenery in the distance, always faint
 // 6 strand conducts like a branch, but crosses into the next figure: never fades or draws in
 // 7 twig   conducts like a branch, thinning out to nothing along its length
 // 8 nerve  conducts like a branch, thinning out at its end
@@ -101,7 +99,6 @@ uniform vec2 uOut; // px along the whole line with no light in it
 uniform float uLen; // px of main line in this figure
 uniform float uTime;
 uniform float uOpacity;
-uniform float uFault;
 uniform float uFade;
 uniform float uWarm; // px of line that stays hot behind the signal
 uniform vec4 uFlight; // node id, position along the link, brightness, node glow
@@ -200,13 +197,6 @@ void main() {
     } else {
       col += uHot * uFlight.w * (1.4 * core + 1.4 * glow);
     }
-  }
-
-  if (isKind(5.0)) col = uInk * (0.1 * core + 0.02 * glow);
-
-  if (isKind(3.0)) {
-    float flick = step(0.45, fract(sin(floor(uTime * 16.0) * 91.7) * 437.5));
-    col += uAmber * uFault * (0.4 + 0.6 * flick) * (1.3 * core + 1.1 * glow);
   }
 
   // Structure dissolves as a chapter ends; the line itself carries on.

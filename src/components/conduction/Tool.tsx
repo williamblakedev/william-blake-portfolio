@@ -9,7 +9,7 @@ export function Tool() {
     <section aria-label={tool.title} className="relative pt-[4vh] pb-[10vh]">
       <Rail />
       <div className="col-wide over-line rise">
-        <Film name="isncsci" label={tool.film} />
+        <Film name="isncsci" title="the exam sheet" label={tool.film} />
         <div className="film-notes">
           <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">{tool.body}</p>
           <p className="flex flex-wrap items-center gap-x-8 gap-y-2">

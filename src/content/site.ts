@@ -288,7 +288,7 @@ export const site = {
         misreadLabel: "Misread this number",
         tryIt: "Pick a marked number to misread it.",
         clear: "Nothing left to check. Misread another.",
-        caption: "A real sample from Clinx. Fictional patient.",
+        caption: "A synthetic sample from Clinx. Fictional patient.",
       },
     },
     more: {
@@ -358,10 +358,6 @@ export const site = {
     intro:
       "I'm a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I'm williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
     path: { title: "How I got here" },
-    outside: {
-      title: "Outside work",
-      body: "I'm a big gamer. I love open world adventure and strategy games. Otherwise I read, explore the outdoors, spend time with my girlfriend and friends, and keep fit.",
-    },
     projects: {
       title: "Open source and writing",
       items: [

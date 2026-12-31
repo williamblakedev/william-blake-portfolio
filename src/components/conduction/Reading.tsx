@@ -16,7 +16,6 @@ export function Reading() {
   const c = site.conduction.clinx.reading;
   const [bad, setBad] = useState<number | null>(START);
   const [touched, setTouched] = useState(false);
-  const fixRef = useRef<HTMLButtonElement>(null);
   const picks = useRef<(HTMLButtonElement | null)[]>([]);
   /** The row last picked, whether or not it's been put right since. */
   const [last, setLast] = useState(START);
@@ -85,7 +84,7 @@ export function Reading() {
           <div key="flag" className="mt-5">
             <p className="label text-signal">{c.flag}</p>
             <p className="mt-2 max-w-[18rem] text-[1.125rem] leading-snug text-ink">{c.why[row.check]}</p>
-            <button ref={fixRef} type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
+            <button type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
               {c.fix} {row.page}
             </button>
           </div>

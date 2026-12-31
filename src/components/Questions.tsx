@@ -1,12 +1,12 @@
 type Item = { question: string; answer: string; links?: readonly { label: string; href: string; me?: boolean }[] };
 
 /** Questions set large. Picking one opens its answer and closes the last, without any script. */
-export function Questions({ items, name, level, home = false }: { items: readonly Item[]; name: string; level: 2 | 3; home?: boolean }) {
+export function Questions({ items, name, level }: { items: readonly Item[]; name: string; level: 2 | 3 }) {
   const Q = `h${level}` as const;
   return (
     <div>
       {items.map((item, i) => (
-        <details key={item.question} name={name} open={i === 0} className={`question ${home ? "rise" : ""}`} data-line={home ? undefined : "rule"}>
+        <details key={item.question} name={name} open={i === 0} className="question" data-line="rule">
           <summary>
             <Q className="question-title">{item.question}</Q>
             <span className="question-mark" aria-hidden="true" />

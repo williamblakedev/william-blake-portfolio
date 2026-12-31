@@ -315,7 +315,6 @@ export class Engine {
     this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
     this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
-    this.setPaper();
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
     this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
@@ -347,7 +346,9 @@ export class Engine {
       this.frame();
       this.raf = requestAnimationFrame(loop);
     };
-    this.raf = requestAnimationFrame(loop);
+    // Only now can the canvas draw the paper, so draw it before the page's own sheet goes.
+    loop();
+    this.setPaper();
   }
 
   dispose() {
@@ -709,7 +710,7 @@ export class Engine {
         if (l.sheet) {
           const s = l.sheet.getBoundingClientRect();
           // The light opens into the sheet once the signal gets there.
-          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * 0.62)));
+          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * 0.42)));
           if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * 0.55, W * 0.62), open };
         }
       } else if (track && track.height > r.height + 1) {
@@ -751,8 +752,6 @@ export class Engine {
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];
-      // A pole someone picked shows its fault at once, wherever the signal is.
-      if (fig.faultU !== undefined) u.uFault = h.params.pole !== undefined ? 1 : clamp01((l.signal - fig.faultU) * 40);
       shown.push(l);
       updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }
@@ -768,7 +767,7 @@ export class Engine {
     if (this.glow) gl.clearColor(0, 0, 0, 1);
     else gl.clearColor(...PAGE, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (scene) this.dusk.draw(scene, [W, H], t);
+    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper);
@@ -807,7 +806,7 @@ export class Engine {
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
       this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();

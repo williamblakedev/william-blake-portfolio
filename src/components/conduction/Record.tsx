@@ -69,7 +69,7 @@ export function Record() {
               .filter((item) => item.did)
               .map((item) => (
                 <li key={item.name}>
-                  <article data-light="rule" data-branch="rule" data-scar="" className="far-row record-row">
+                  <article data-branch="rule" data-scar="" className="far-row record-row">
                     <h3 className="font-display text-[clamp(1.7rem,1.2rem+1.9vw,3rem)] leading-[1.08] font-bold tracking-tight [font-variation-settings:'wdth'_114]">
                       <span key={item.did}>{item.did}</span>
                     </h3>
