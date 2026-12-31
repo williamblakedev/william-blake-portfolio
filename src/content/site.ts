@@ -92,19 +92,18 @@ export const site = {
       year: "2024",
       status: "Shipped",
       description:
-        "A full-stack pub quiz that writes its questions live with OpenAI, with scoring, saved games and multi-user flows.",
+        "A full-stack pub quiz that writes its questions live with OpenAI. I designed the frontend, in a team of four.",
       stack: ["React", "TypeScript", "Tailwind", "Supabase", "OpenAI API"],
-      role: "Team of 4. I designed the frontend, including the dashboard and button interactions.",
       href: "https://github.com/rafaelmarcoo/trivia-on-tap",
+      play: "/about#quiz",
     },
     {
       name: "isncsci-mcp",
       year: "2026",
       status: "Open source",
       description:
-        "An MCP server that classifies spinal cord injury exams. An AI assistant passes in the scores and a tested algorithm works out the result, so the model never does the maths. Missing or invalid scores come back as errors, not guesses. For education and software testing, not clinical use.",
+        "An MCP server that classifies spinal cord injury exams with the Praxis Spinal Cord Institute’s algorithm, so the model never does the maths. Missing scores come back as errors, not guesses. For education and software testing, not clinical use.",
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
-      role: "Solo. The MCP interface and input checks, around the Praxis Spinal Cord Institute’s algorithm.",
       href: "https://github.com/williamblakedev/isncsci-mcp",
       demo: "/isncsci",
     },
@@ -115,7 +114,6 @@ export const site = {
       description:
         "Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Upload your own anonymised report, or try a sample. Tested on synthetic reports only.",
       stack: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Claude API", "MCP"],
-      role: "Solo. Architecture, pipeline, review screens and evaluation.",
       href: "https://github.com/williamblakedev/Clinx",
       demo: "/clinx",
     },
@@ -274,28 +272,6 @@ export const site = {
     },
     more: {
       title: "The rest of the work",
-      // Real replies from isncsci-mcp 0.1.2. The whole exam is the example in its README.
-      ask: {
-        title: "Call the tool",
-        calls: [
-          { label: "A whole exam", ok: true, head: "T4, grade A", reply: "neurologicalLevelOfInjury: T4, ASIAImpairmentScale: A, algorithm: isncsci 2.0.6" },
-          { label: "Leave out T5", ok: false, head: "No answer", reply: 'left.pinPrick: no score for T5. Use "NT" if a level was not tested.' },
-          { label: "Score a muscle 7", ok: false, head: "No answer", reply: "Not a motor score. Use 0-5 or NT; * or ** may follow 0-4 or NT. at left.motor.C5-T1" },
-        ],
-      },
-      quiz: {
-        title: "A quick round, about this page",
-        questions: [
-          { ask: "How many levels does the ISNCSCI exam test?", answers: ["12", "28", "33"], right: 1, why: "C2 down to S4-5." },
-          { ask: "What can Claude run in my homelab?", answers: ["What’s on its list", "Anything"], right: 0, why: "There’s no shell to call." },
-          { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He’s slow to reply on LinkedIn." },
-        ],
-        yes: "Right.",
-        no: "Not quite:",
-        next: "Next question",
-        again: "Play again",
-        ends: ["None right. Scroll back up?", "One out of three.", "Two out of three.", "Full marks. You read it."],
-      },
     },
     background: {
       title: "Background",
@@ -415,6 +391,21 @@ export const site = {
           ],
         },
       ],
+    },
+    // Trivia on Tap, in miniature.
+    quiz: {
+      title: "A quick round",
+      intro: "Trivia on Tap, the pub quiz I helped build, in miniature. Three questions, all about my work and my name.",
+      questions: [
+        { ask: "How many levels does the ISNCSCI exam test?", answers: ["12", "28", "33"], right: 1, why: "C2 down to S4-5." },
+        { ask: "What can Claude run in my homelab?", answers: ["What’s on its list", "Anything"], right: 0, why: "There’s no shell to call." },
+        { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He’s slow to reply on LinkedIn." },
+      ],
+      yes: "Right.",
+      no: "Not quite:",
+      next: "Next question",
+      again: "Play again",
+      ends: ["None right. The home page has the answers.", "One out of three.", "Two out of three.", "Full marks. You’ve been reading."],
     },
     profiles: {
       title: "Find me online",

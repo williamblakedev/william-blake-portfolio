@@ -9,7 +9,7 @@ export function Clinx() {
   const project = site.projects.find((p) => p.name === "Clinx")!;
 
   return (
-    <Paper id="clinx" labelledBy="clinx-title" kind="clinx" className="scroll-mt-[-20vh]">
+    <Paper id="clinx" labelledBy="clinx-title" kind="clinx" className="scroll-mt-[-13vh]">
         <div className="col-wide">
           <p className="label rise text-ink-2">{clinx.label}</p>
           <h2 id="clinx-title" className="display rise mt-6 text-[clamp(2.2rem,9.6vw,11.5rem)] text-ink">
@@ -21,7 +21,7 @@ export function Clinx() {
           </h2>
         </div>
         <Reading />
-        <div className="col-wide over-line rise mt-[11vh]">
+        <div className="col-wide over-line rise mt-[7vh]">
           <div className="max-[899px]:hidden">
             <Film name="clinx" title="Clinx" label={clinx.film} />
           </div>

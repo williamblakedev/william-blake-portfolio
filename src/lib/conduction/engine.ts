@@ -783,8 +783,8 @@ export class Engine {
         if (l.sheet) {
           const s = l.sheet.getBoundingClientRect();
           // The light opens into the sheet once the signal gets there, and all the way before its first words come up.
-          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * (h.kind === "paper" ? 0.17 : 0.25))));
-          if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * (h.kind === "paper" ? 0.36 : 0.55), W * 0.62), open };
+          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * (h.kind === "paper" ? 0.12 : 0.14))));
+          if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * (h.kind === "paper" ? 0.3 : 0.42), W * 0.62), open };
         }
       } else if (track && track.height > r.height + 1) {
         // Pinned while its track scrolls past: the whole section on desktop, a taller box around the figure on phones.

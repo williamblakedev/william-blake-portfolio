@@ -40,7 +40,7 @@ export function Chapter({
       ref={sectionRef}
       aria-labelledby={headingId}
       data-chapter={org}
-      className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[140vh]"
+      className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[115vh]"
     >
       <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""}`}>
         <div ref={elRef} className="stage-sticky">
@@ -52,7 +52,7 @@ export function Chapter({
       <div className="max-[899px]:relative">
         {/* On phones the figure sits above the text, so a rail carries the line past the words. */}
         <Rail className="min-[900px]:hidden" />
-      <div className="col-text pt-10 pb-[7vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
+      <div className="col-text pt-9 pb-[5vh] min-[900px]:pt-[15vh] min-[900px]:pb-[9vh]">
         <header className="rise">
           <p className="org">{org}</p>
           <p className="mt-1 text-[1.0625rem] text-ink-2">

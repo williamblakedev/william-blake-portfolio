@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
+/** How long the page has to be still before a film starts. */
+const STILL_MS = 140;
+
 /** A silent recording of the real tool. It plays while it's on screen, and can be paused. */
 export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; label: string; /** What it shows, for the button. */ title: string; w?: number; h?: number }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -13,17 +16,34 @@ export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; 
     const v = video.current;
     if (!v) return;
     stopped.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Starting a film holds up the next frame, so it waits for a pause in the scrolling. Its picture is there until then.
+    let timer = 0;
+    const wait = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        window.removeEventListener("scroll", wait);
+        // Low-power mode can refuse. The button is there for that.
+        if (!stopped.current) v.play().catch(() => {});
+      }, STILL_MS);
+    };
+    const leave = () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", wait);
+    };
     const io = new IntersectionObserver(
       (entries) => {
-        const e = entries[entries.length - 1];
-        if (!e.isIntersecting) v.pause();
-        // Low-power mode can refuse. The button is there for that.
-        else if (!stopped.current) v.play().catch(() => {});
+        leave();
+        if (!entries[entries.length - 1].isIntersecting) return v.pause();
+        window.addEventListener("scroll", wait, { passive: true });
+        wait();
       },
       { threshold: 0.25 },
     );
     io.observe(v);
-    return () => io.disconnect();
+    return () => {
+      leave();
+      io.disconnect();
+    };
   }, []);
 
   const toggle = () => {
