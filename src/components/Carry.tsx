@@ -25,13 +25,13 @@ function route(link: DOMRect, lx: number, rest: number) {
   return `M${start} ${y}H${lx + side * turn}C${lx + side * turn * 0.35} ${y} ${lx} ${y + way * drop * 0.35} ${lx} ${y + way * drop}V${rest}`;
 }
 
-/** The page a click is about to open here, if it opens one here. */
+/** The page a click is about to open here, if it opens one here. `path` is this page's for a link within it. */
 function target(e: MouseEvent): { link: Element; path: string; rest: number } | null {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
   const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
   if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return null;
   const url = new URL(link.href);
-  if (url.origin !== location.origin || url.pathname === location.pathname || /\.\w+$/.test(url.pathname)) return null;
+  if (url.origin !== location.origin || /\.\w+$/.test(url.pathname)) return null;
   return { link, path: url.pathname, rest: window.innerHeight * (url.pathname === "/" && !url.hash ? HOME_AT : HEAD_AT) };
 }
 
@@ -57,10 +57,12 @@ export function Carry() {
     };
     const onClick = (e: MouseEvent) => {
       const to = target(e);
-      if (!to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!to) return;
+      // This also calls off any page that was still on its way.
+      clear();
+      if (to.path === location.pathname || window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
       const line = document.querySelector(".page-line") ?? document.getElementById("line-ref");
       if (!line) return;
-      clear();
       const paths = [...svg.querySelectorAll("path")];
       const d = route(to.link.getBoundingClientRect(), line.getBoundingClientRect().left, to.rest);
       for (const p of paths) p.setAttribute("d", d);
@@ -78,11 +80,12 @@ export function Carry() {
     // Before the link's own handler, which cancels the click to change the page itself.
     window.addEventListener("click", onClick, true);
     // Back from a page outside the app, such as Clinx: the browser may bring this one back as it was left.
-    window.addEventListener("pageshow", clear);
+    const onShow = (e: PageTransitionEvent) => e.persisted && clear();
+    window.addEventListener("pageshow", onShow);
     window.addEventListener("popstate", clear);
     return () => {
       window.removeEventListener("click", onClick, true);
-      window.removeEventListener("pageshow", clear);
+      window.removeEventListener("pageshow", onShow);
       window.removeEventListener("popstate", clear);
       clear();
     };
@@ -96,7 +99,8 @@ export function Carry() {
     if (!going || going.path !== pathname) return;
     const root = document.documentElement;
     root.dataset.arrive = pathname === "/" ? "home" : "page";
-    const done = window.setTimeout(() => delete root.dataset.arrive, 1600);
+    // Not before the home page's opening would have ended at its usual pace, or its last lines would start again.
+    const done = window.setTimeout(() => delete root.dataset.arrive, 2400);
     let gone = false;
     going.run.then(async () => {
       // The home page draws its own line once its engine is up. Until then this light holds the place.
