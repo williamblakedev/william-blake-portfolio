@@ -99,6 +99,8 @@ body {
   font-weight: 760;
   letter-spacing: -0.035em;
   line-height: 0.92;
+  /* No word left on a line by itself. */
+  text-wrap: balance;
 }
 
 .display-name {
@@ -2842,4 +2844,8 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
   .paper-core {
     inset: 53vh 0 38vh;
   }
+}
+
+main :is(h1, h2, h3) {
+  text-wrap: balance;
 }
