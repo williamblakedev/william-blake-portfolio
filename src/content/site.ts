@@ -133,6 +133,34 @@ export const site = {
     },
     thesis: {
       line: "I turn something messy into software people can use.",
+      label: "The work on this page",
+      // `raw` is what the hero's strands are made of, with `text` hidden in it. Everything here is made up.
+      results: [
+        {
+          href: "#work",
+          from: "An AI agent’s request",
+          text: "Restart, approved",
+          raw: "03:12:44 WARN plex no answer after 30000 ms   retry 3 of 3 failed   agent asks restart_service(plex)   allowlist ok   waiting for a person",
+        },
+        {
+          href: "#clinx",
+          from: "A scanned lab report",
+          text: "Platelets 148",
+          raw: "HAEM0GLOBIN l44 g/L 130-175   PLATELETS I48 x10^9/L 150-400 L   UREA 4.5 mmo1/L   WCC 7,2   page 2 of 3   fax copy   CREATlNINE 189 H",
+        },
+        {
+          href: "#nerve",
+          from: "A spinal cord exam",
+          text: "Injury level T5",
+          raw: "C5 2 2 2 2   T4 2 2 2 2   T5 2 2 2 1   T6 1 0 1 0   T7 0 0 NT 0   L2 0/5   S4-5 absent   light touch R 46 L 45   pin prick R 44",
+        },
+        {
+          href: "#grid",
+          from: "A photo of a pole",
+          text: "Split crossarm",
+          raw: "IMG_2041.JPG   pole 4 of 212   glare   crossarm 0.91 split   insulator 0.34 unsure   lean 2 deg   lat -35.2 lon 173.9   blurred   retake",
+        },
+      ],
     },
     nerve: {
       org: "Health New Zealand / Te Whatu Ora",

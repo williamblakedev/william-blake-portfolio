@@ -5,6 +5,7 @@ import { link, Mesh, Program } from "./gl";
 import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
+import { Script } from "./script";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
 export type StageKind = "hero" | "rail" | "clinx" | "paper" | "spine" | "grid" | "systems" | "ending";
@@ -52,7 +53,7 @@ type Live = {
   /** The grid only: the picked pole this was built for. */
   pole?: number;
   scars?: string;
-  /** The hero only: its words, which the loose fibres dim behind. */
+  /** The hero only: its words, and its name, which the tangle keeps clear of. */
   words?: number[][];
   name?: number[];
 };
@@ -68,11 +69,6 @@ const HERO_LEAD = 64;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
-
-/** The hero's loose fibres: what share of them, how many times each crosses the screen, the size of their curls, and how long they hold out against the pull. */
-const TANGLE = { desk: { share: 0.35, turns: 1.4, curl: 60, hold: 1.5 }, phone: { share: 0.4, turns: 1.1, curl: 30, hold: 2.3 } };
-/** They're all in the line by the time this much of the hero has scrolled away. */
-const PULLED = 0.95;
 
 type Measured = { pts: number[]; at: Float32Array };
 
@@ -313,6 +309,8 @@ export class Engine {
   private last = 0;
   private glow: Glow | null = null;
   private dusk: Dusk;
+  /** The words in the tangle. Not made for reduced motion, where the results are just there. */
+  private script: Script | null = null;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
   private pace = { last: 0, slow: 0, n: 0 };
@@ -345,6 +343,8 @@ export class Engine {
     this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
     this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
+    const results = document.querySelector<HTMLElement>("[data-results]");
+    if (results && !reduced) this.script = new Script(gl, results);
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
     this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
@@ -369,7 +369,7 @@ export class Engine {
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
   async start() {
-    await link(this.gl, [this.lines, this.cable, ...this.dusk.programs, ...(this.glow?.programs ?? [])], () => this.disposed);
+    await link(this.gl, [this.lines, this.cable, ...this.dusk.programs, ...(this.script ? [this.script.program] : []), ...(this.glow?.programs ?? [])], () => this.disposed);
     if (this.disposed) return;
     // The clock starts at the first frame, so drop any click made on the old one.
     this.t0 = performance.now();
@@ -414,6 +414,8 @@ export class Engine {
     this.glow = null;
     this.setPaper();
     this.dusk.dispose();
+    this.script?.dispose();
+    this.script = null;
     this.lines.dispose();
     this.cable.dispose();
   }
@@ -757,22 +759,6 @@ export class Engine {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
         u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
-        if (!this.reduced) {
-          // They spring out of the cable as the page opens, then scrolling reels them in.
-          const k = mobile ? TANGLE.phone : TANGLE.desk;
-          const gone = clamp01(-r.top / (r.height * PULLED));
-          u.uTangle = [k.share, Math.max(gone ** k.hold, bloom), k.turns, k.curl];
-          // The tangle lags behind the page, so it's still on screen while it comes undone.
-          // It hangs low and to the right, clear of the name, and settles round the line.
-          u.uField = [W * 0.6, r.height * 0.64 + r.top * 0.35, W * 0.46, r.height * 0.34];
-          const [nx, ny, nr, nb] = l.name ?? [0, 0, 0, 0];
-          u.uName = [r.left + nx, r.top + ny, r.left + nr, r.top + nb];
-          u.uReel = [smooth(clamp01((-r.top / r.height - 0.2) / 0.4)), lineX, Math.max(H * HEAD_AT, r.bottom + HERO_LEAD), 0];
-          "ABC".split("").forEach((id, i) => {
-            const [x0, y0, x1, y1] = l.words?.[i] ?? [0, 0, 0, 0];
-            u[`uWords${id}`] = [r.left + x0, r.top + y0, r.left + x1, r.top + y1];
-          });
-        }
         if (h.params.trip) {
           h.params.trip = false;
           this.grip = null;
@@ -869,6 +855,7 @@ export class Engine {
       shown.push(l);
       updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }
+    this.tangle(W, H, dpr, t, dt, lineX, mobile);
     this.light?.measure(H);
     this.follow(shown);
     if (this.broke.px !== null && this.grip) this.broke.px = (this.grip.l.base ?? 0) + this.grip.along;
@@ -889,6 +876,29 @@ export class Engine {
     else draw();
   }
 
+  /** Tell the words in the hero's tangle where everything is this frame. */
+  private tangle(W: number, H: number, dpr: number, t: number, dt: number, line: number, phone: boolean) {
+    if (!this.script) return;
+    const hero = this.order.find((h) => h.kind === "hero");
+    const l = hero && this.live.get(hero);
+    if (!hero?.el || !l?.path) return;
+    const r = hero.el.getBoundingClientRect();
+    const move = ([x0, y0, x1, y1]: number[]) => [r.left + x0, r.top + y0, r.left + x1, r.top + y1] as const;
+    const said = document.querySelector("[data-quiet]")?.getBoundingClientRect();
+    this.script.update({
+      W, H, dpr, t, dt, phone, line,
+      top: r.top,
+      height: r.height,
+      curve: [0, 1, 2, 3].map((i) => l.uniforms[`uP${i}`] as number[]),
+      radius: l.uniforms.uR as number,
+      tip: Math.max(H * HEAD_AT, r.bottom + HERO_LEAD),
+      slack: this.broke.out,
+      mouse: this.mouse,
+      clear: (l.words ?? []).map(move),
+      quiet: [...(l.name ? [move(l.name)] : []), ...(said ? [[said.left, said.top, said.right, said.bottom] as const] : [])],
+    });
+  }
+
   private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
     const shared = { uRes: [W, H], uTime: t };
     const { at, px, relit, dark, cut, splay } = this.broke;
@@ -903,7 +913,6 @@ export class Engine {
         ...COLOURS,
         ...shared,
         uBreak: [0, 0, 0, 0],
-        uTangle: [0, 0, 0, 0],
         ...l.uniforms,
         // The ending goes out whole, once the dark has run down to it.
         ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
@@ -917,6 +926,7 @@ export class Engine {
       });
       this.fibreMesh.draw();
     }
+    this.script?.draw(W, H, COLOURS);
     // Every line stage shares one program, so set all of its values each time.
     const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0], uSnap: px === null ? [0, 0, 0] : [px, cut * 13, splay] };
     for (const l of shown) {
