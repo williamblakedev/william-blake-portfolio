@@ -180,6 +180,9 @@ export const site = {
         "Around it, I built cloud data workflows and integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy. I also supported the company's Copilot rollout with guides on using it well.",
       ],
       caption: "Illustration. Each pole is checked as the signal reaches it.",
+      tryIt: "Pick any pole to break it. The check goes to look.",
+      breakPole: "Break pole",
+      mendPole: "Mend pole",
       stack: ["Azure", "Python", "Machine learning", "FME", "SharePoint", "Entra"],
     },
     systems: {
@@ -266,12 +269,22 @@ export const site = {
       reading: {
         columns: ["Test", "Page", "Scan"],
         rows: [
-          { test: "Platelets", page: "148", read: "148" },
-          { test: "Haemoglobin", page: "144", read: "144" },
-          { test: "Urea", page: "4.5", read: "45", flag: "Check first", why: "Two readings of this scan disagree about this row." },
-          { test: "White cell count", page: "7.2", read: "7.2" },
-          { test: "Creatinine", page: "189", read: "189" },
+          // `misread` is each number with its decimal point lost or gained, and `check` is the one in Clinx that catches it.
+          { test: "Platelets", page: "148", misread: "14.8", check: "range" },
+          { test: "Haemoglobin", page: "144", misread: "14.4", check: "range" },
+          { test: "Urea", page: "4.5", misread: "45", check: "twice" },
+          { test: "White cell count", page: "7.2", misread: "72", check: "range" },
+          { test: "Creatinine", page: "189", misread: "18.9", check: "range" },
         ],
+        flag: "Check first",
+        why: {
+          twice: "Two readings of this scan disagree about this row.",
+          range: "The decimal places don't match the printed range.",
+        },
+        fix: "Use the page's",
+        misreadLabel: "Misread this number",
+        tryIt: "Pick a number to misread it.",
+        clear: "Nothing left to check. Misread another.",
         caption: "Part of a sample report. Fictional patient.",
         link: "Check it yourself",
       },

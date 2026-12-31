@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import { Rail } from "./Rail";
+import { Reading } from "./Reading";
 
 export function Clinx() {
   const { clinx } = site.conduction;
@@ -27,50 +28,5 @@ export function Clinx() {
         <Reading />
       </div>
     </section>
-  );
-}
-
-/** The report passing through the line: what the page says on one side, what the scan was read as on the other. */
-function Reading() {
-  const { columns, rows, caption, link } = site.conduction.clinx.reading;
-  return (
-    <figure className="reading rise">
-      <table>
-        <thead>
-          <tr className="label text-ink-3">
-            {columns.map((c) => (
-              <th key={c} scope="col">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.test} className={"flag" in r ? "is-flagged" : undefined} data-reach={"flag" in r ? "" : undefined}>
-              <th scope="row" data-light="rule" data-branch={"flag" in r ? "rule" : undefined}>
-                {r.test}
-              </th>
-              <td>{r.page}</td>
-              <td>
-                {r.read}
-                {"flag" in r ? (
-                  <span className="reading-note">
-                    <span className="label text-signal">{r.flag}</span>
-                    <span>{r.why}</span>
-                  </span>
-                ) : null}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <figcaption className="readout">
-        <span>{caption}</span>
-        <a href="/clinx#/reports/scan" className="link">
-          {link}
-        </a>
-      </figcaption>
-    </figure>
   );
 }

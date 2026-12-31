@@ -802,6 +802,66 @@ html:not([data-gl="on"]) .gl-room {
   }
 }
 
+/* A number you can misread: a dotted rule under it says it can be pressed. */
+.reading-pick {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  text-decoration: underline dotted var(--rule-strong);
+  text-underline-offset: 0.35em;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .reading-pick:hover {
+    color: var(--signal-hot);
+    text-decoration-color: var(--signal);
+  }
+}
+
+.reading-wrong {
+  display: block;
+}
+
+/* The answer comes from the page, by hand. */
+.reading-note > .reading-fix {
+  display: block;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading tr:not([data-reach]).is-flagged .reading-wrong {
+    animation: misread 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+}
+
+@keyframes misread {
+  from {
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    opacity: 0.2;
+  }
+}
+
+/* A pole you can break. */
+.pole-pick {
+  position: absolute;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .pole-pick:hover {
+    box-shadow: 0 1px 0 var(--signal);
+  }
+}
+
 .reading-note {
   display: block;
   margin-top: 0.9rem;
