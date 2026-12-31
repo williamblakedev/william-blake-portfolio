@@ -10,6 +10,7 @@
 // 5 far    scenery in the distance, always faint
 // 6 strand conducts like a branch, but crosses into the next figure: never fades or draws in
 // 7 twig   conducts like a branch, thinning out to nothing along its length
+// 8 nerve  conducts like a branch, thinning out at its end
 
 export const lineVertex = /* glsl */ `
 attribute vec3 position;
@@ -121,7 +122,7 @@ bool isKind(float k) { return abs(vKind - k) < 0.5; }
 
 void main() {
   bool isMain = isKind(0.0);
-  bool conducts = isMain || isKind(2.0) || isKind(4.0) || isKind(6.0) || isKind(7.0);
+  bool conducts = isMain || isKind(2.0) || isKind(4.0) || isKind(6.0) || isKind(7.0) || isKind(8.0);
   bool always = isMain || isKind(6.0);
   float px = abs(vPx);
   float core = 1.0 - smoothstep(vCore - 0.7, vCore + 0.7, px);
@@ -138,7 +139,8 @@ void main() {
   float dead = conducts && (vTrig > uCut + 0.0001 || (isMain && vU > uCut)) ? 1.0 : 0.0;
 
   // How far behind the signal this pixel is, in px. Negative is ahead of it.
-  float ls = (min(uSignal, uCut) - vTrig) * vSpeed;
+  // A branch above the cut still fills to its end.
+  float ls = (uSignal - vTrig) * vSpeed;
   float behind = isMain ? (cut ? min(uHead, uCut * vLen - 8.0) : uHead) - vU * vLen : (ls - vU) * vLen;
   float live = conducts && (isMain || ls > 0.0) ? 1.0 - dead : 0.0;
   float lit = live * smoothstep(-1.0, 1.0, behind);
@@ -209,6 +211,7 @@ void main() {
   float fade = always ? 1.0 : uFade;
   float lead = clamp((vU - uLead.x) / (uLead.y - uLead.x), 0.0, 1.0);
   if (isKind(7.0)) fade *= pow(1.0 - vU, 1.4);
+  if (isKind(8.0)) fade *= 1.0 - smoothstep(0.82, 1.0, vU);
   if (isMain) fade *= lead * lead * (3.0 - 2.0 * lead);
   gl_FragColor = vec4(col * vDepth * fade * uOpacity, 1.0);
 }

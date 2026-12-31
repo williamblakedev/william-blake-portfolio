@@ -2,7 +2,7 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7, nerve: 8 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
 const JOIN = 15;
@@ -43,6 +43,8 @@ export type Node = { id: string; x: number; y: number; u: number; side: -1 | 1 }
 
 export type Anchors = {
   levels?: Level[];
+  /** Half the width of the head above the levels. */
+  head?: number;
   poles?: Pole[];
   hub?: { x: number; y: number; u: number };
   nodes?: Node[];
@@ -291,114 +293,173 @@ export const LEVELS = [
   "S1", "S2", "S3", "S4-5",
 ];
 
+/** A point on the body: out from the middle, down from C2, and towards the viewer. In heights of the person. */
+type Spot = [number, number, number];
+
+/** The cord, C2 to S4-5, is this much of a person's height. */
+const CORD = 0.4;
+const HEAD = { y: -0.042, rx: 0.044, ry: 0.066, rz: 0.054 };
+
+/** Round the head from its crown (0) to under the chin (1). `out` is 1 at its outline, less towards the face or the back. */
+function skull(out: number, from: number, to: number, front: 1 | -1): Spot[] {
+  return Array.from({ length: 9 }, (_, k) => {
+    const a = (from + ((to - from) * k) / 8) * Math.PI;
+    return [HEAD.rx * out * Math.sin(a), HEAD.y - HEAD.ry * Math.cos(a), front * HEAD.rz * Math.sqrt(1 - out * out) * Math.sin(a)];
+  });
+}
+
+/** Round the chest from the spine towards the breastbone, sloping down as ribs do. */
+function rib(j: number, y: number): Spot[] {
+  const half = 0.07 + 0.027 * Math.sin((Math.min(1, j / 5) * Math.PI) / 2) - 0.011 * Math.max(0, (j - 5) / 5);
+  const round = (0.87 - 0.16 * Math.max(0, (j - 5) / 5)) * Math.PI;
+  return Array.from({ length: 12 }, (_, k) => {
+    const a = (round * (k + 1)) / 12;
+    const front = (1 - Math.cos(a)) / 2;
+    return [half * Math.sin(a), y + 0.036 * front, half * 1.15 * front - 0.012 * Math.sin(a)];
+  });
+}
+
+/** Where each root goes, right side and left alike. The arms and legs follow the strip of skin each one feels. */
+function nerves(i: number, y: number): Spot[][] {
+  // The five roots of the arm run together through the armpit, then part again.
+  const arm = (k: number, ...rest: Spot[]): Spot[] => [
+    [0.03, y + (0.085 - y) * 0.35, 0.004],
+    [0.07, 0.092 + 0.005 * k, 0.012],
+    [0.112 - 0.004 * k, 0.122 + 0.006 * k, 0.012],
+    ...rest,
+  ];
+  const leg = (x: number, z: number, ...rest: Spot[]): Spot[] => [[0.008, y + 0.03, 0], [x * 0.42, 0.392 + 0.1 * (y - 0.3), z * 0.4], [x * 0.88, 0.44, z * 0.9], [x, 0.487, z], ...rest];
+  if (i >= 8 && i <= 18) return [rib(i - 8, y)];
+  switch (LEVELS[i]) {
+    case "C2":
+      return [skull(1, 0.76, -0.16, -1), skull(0.72, 0.78, -0.12, -1), skull(0.36, 0.8, -0.1, -1)];
+    case "C3":
+      return [skull(1, 0.94, 0.62, 1), skull(0.62, 0.95, 0.5, 1), [[0.026, 0.03, 0.006], [0.031, 0.05, 0.016], [0.028, 0.068, 0.03]]];
+    case "C4":
+      return [
+        [[0.028, 0.045, 0], [0.066, 0.064, 0], [0.108, 0.078, 0], [0.132, 0.102, 0.004]],
+        [[0.03, 0.055, 0.016], [0.066, 0.078, 0.034], [0.102, 0.088, 0.03]],
+      ];
+    case "C5":
+      return [
+        [[0.04, 0.068, 0.004], [0.09, 0.082, 0.008], [0.13, 0.115, 0.006], [0.142, 0.165, 0], [0.15, 0.215, -0.004]],
+        arm(0, [0.146, 0.19, 0.012], [0.172, 0.27, 0.012], [0.196, 0.35, 0.02]),
+      ];
+    case "C6":
+      return [
+        arm(1, [0.138, 0.19, 0.014], [0.17, 0.275, 0.018], [0.201, 0.37, 0.028], [0.216, 0.425, 0.034], [0.235, 0.472, 0.042]),
+        arm(1, [0.14, 0.19, 0], [0.166, 0.275, 0], [0.198, 0.37, 0.012], [0.214, 0.43, 0.02], [0.228, 0.513, 0.032]),
+      ];
+    case "C7":
+      return [
+        arm(2, [0.132, 0.19, 0.008], [0.16, 0.275, 0.01], [0.191, 0.37, 0.02], [0.208, 0.43, 0.026], [0.218, 0.526, 0.034]),
+        arm(2, [0.133, 0.19, -0.01], [0.163, 0.275, -0.014], [0.192, 0.37, 0], [0.204, 0.43, 0.014]),
+      ];
+    case "C8":
+      return [
+        arm(3, [0.126, 0.19, 0.004], [0.153, 0.275, -0.004], [0.183, 0.37, 0.008], [0.201, 0.43, 0.018], [0.208, 0.52, 0.028]),
+        arm(3, [0.124, 0.19, -0.006], [0.149, 0.275, -0.012], [0.179, 0.37, 0], [0.195, 0.43, 0.012], [0.197, 0.504, 0.022]),
+      ];
+    case "T1":
+      return [arm(4, [0.12, 0.19, 0.008], [0.145, 0.27, 0.006], [0.172, 0.35, 0.012], [0.187, 0.41, 0.016])];
+    case "L1":
+      return [[[0.02, y + 0.018, 0.002], [0.05, 0.322, 0.008], [0.078, 0.358, 0.024], [0.087, 0.4, 0.044], [0.074, 0.44, 0.058]]];
+    case "L2":
+      return [leg(0.078, 0.045, [0.08, 0.53, 0.046], [0.07, 0.62, 0.04])];
+    case "L3":
+      return [leg(0.066, 0.05, [0.066, 0.54, 0.05], [0.058, 0.64, 0.044], [0.056, 0.74, 0.036]), leg(0.092, 0.03, [0.094, 0.53, 0.03], [0.084, 0.61, 0.036])];
+    case "L4":
+      return [leg(0.052, 0.036, [0.05, 0.54, 0.036], [0.05, 0.64, 0.034], [0.052, 0.86, 0.02])];
+    case "L5":
+      return [leg(0.1, 0.006, [0.102, 0.54, 0.004], [0.09, 0.64, 0.014], [0.088, 0.86, 0.012])];
+    case "S1":
+      return [leg(0.086, -0.02, [0.086, 0.54, -0.022], [0.078, 0.64, -0.016], [0.076, 0.86, -0.016])];
+    case "S2":
+      return [leg(0.06, -0.022, [0.06, 0.54, -0.024], [0.06, 0.64, -0.016], [0.062, 0.8, -0.016])];
+    default:
+      return [[[0.01, y + 0.02, -0.004], [0.026 - (i - 26) * 0.01, 0.428, -0.016], [0.024 - (i - 26) * 0.01, 0.462, -0.02]]];
+  }
+}
+
 export function spine(w: number, h: number, lx: number): Figure {
   const cx = w * 0.5;
   const gathers = joined(w, lx);
   // On phones the controls sit in the space above, on the side the line doesn't come in from.
-  const yTop = gathers ? h * 0.13 : Math.max(h * 0.23, 196);
-  const yBot = h * 0.8;
+  const yTop = gathers ? h * 0.25 : Math.max(h * 0.3, 204);
+  // The person's height. They stand past the bottom of the stage, so the legs fade out at about the knee.
+  const tall = Math.min((h * 0.47) / CORD, (w / 2 - 12) / 0.24);
   const main = new Path();
   if (gathers) enter(main, lx, cx, yTop - 18);
-  else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.8, cx, (yTop - 18) * 0.7, cx, yTop - 18);
+  else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.7, cx, (yTop - 18) * 0.3, cx, yTop - 18);
 
-  const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * (yBot - yTop));
+  const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * CORD * tall);
   const levelLen: number[] = [];
   for (const y of levelYs) {
     main.line(cx, y);
     levelLen.push(main.mark());
   }
-  main.line(cx, yBot + 14);
+  main.line(cx, yTop + CORD * tall + 14);
   const exitStart = main.mark();
   exit(main, lx, h);
   const total = main.total();
   const uAt = (l: number) => l / total;
 
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
-  const reach = Math.min(w * 0.42, 340);
   const levels: Level[] = [];
 
   if (gathers) {
-    // The last of the rows from Clinx, down to the first level.
-    for (let y = 9; y < yTop - 8; y += 14) {
+    // The last of the rows from Clinx, down to the head.
+    for (let y = 9; y < yTop + (HEAD.y - HEAD.ry) * tall - 10; y += 14) {
       for (const side of [-1, 1]) {
         polys.push({ pts: new Path().move(cx, y).line(cx + side * LEVEL_HALF, y).pts, kind: KIND.twig, width: 1, trig: y / total, speed: total / 60 });
       }
     }
   }
 
+  /** A smooth curve through spots on the body, stopping at the foot of the stage. */
+  const thread = (spots: Spot[], side: -1 | 1) => {
+    const pts: number[] = [];
+    const z: number[] = [];
+    const at = (k: number) => spots[Math.min(spots.length - 1, Math.max(0, k))];
+    for (let k = 0; k < spots.length - 1; k++) {
+      const [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+      const steps = Math.max(2, Math.ceil((Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) * tall) / STEP));
+      for (let s = k ? 1 : 0; s <= steps; s++) {
+        const t = s / steps;
+        const [x, y, depth] = [0, 1, 2].map(
+          (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t),
+        );
+        if (yTop + y * tall > h - 6) return { pts, z };
+        pts.push(cx + side * x * tall, yTop + y * tall);
+        z.push(depth * tall);
+      }
+    }
+    return { pts, z };
+  };
+
   LEVELS.forEach((label, i) => {
     const y = levelYs[i];
     const u = uAt(levelLen[i]);
     levels.push({ label, x: cx, y, u });
 
-    // Region shapes the roots: arms (C5-T1) reach wide, ribs run level,
-    // lumbar and sacral roots fall steeply into the cauda equina.
-    let angle: number;
-    let len: number;
-    if (i < 7) {
-      const k = i / 6;
-      angle = 0.12 + 0.3 * k;
-      len = reach * (0.55 + 0.45 * Math.sin(Math.min(1, (i + 1) / 5) * Math.PI * 0.5));
-    } else if (i < 19) {
-      const k = (i - 7) / 11;
-      angle = 0.38 + 0.18 * k;
-      len = reach * (0.62 - 0.12 * k);
-    } else {
-      // Lumbar and sacral roots run down beside the cord before fanning out.
-      const k = (i - 19) / 8;
-      angle = 1.22 + 0.22 * k;
-      len = (h * 0.975 - y) / Math.sin(angle);
-    }
-
-    const rootSpeed = 22;
+    const down = (y - yTop) / tall;
     for (const side of [-1, 1] as const) {
-      if (gathers && i >= 24) {
-        // The sacral roots flare, then draw in to the two strands that leave with the line.
-        const k = (i - 24) / 3;
-        const flare = reach * (0.3 - 0.17 * k);
+      nerves(i, down).forEach((spots, n) => {
+        const { pts, z } = thread([[0.0015, down, 0], ...spots], side);
+        // Slow enough to see it travel, but all the way out before the signal leaves the figure.
+        polys.push({ pts, z, turn: true, kind: KIND.nerve, width: n ? 0.9 : 1.15, trig: u, speed: Math.max(11, 1.15 / (1 - u)) });
+      });
+      if (gathers && i >= 26) {
+        // The last roots draw in to the two strands that leave with the line.
         const strand = new Path().move(cx + side * 1.5, y);
-        strand.cubic(cx + side * 6, y + (h - y) * 0.3, cx + side * flare, y + (h - y) * 0.42, cx + side * flare * 0.86, y + (h - y) * 0.62);
-        strand.cubic(cx + side * flare * 0.72, y + (h - y) * 0.82, cx + side * JOIN, h - (h - y) * 0.14, cx + side * JOIN, h);
+        strand.cubic(cx + side * 4, y + (h - y) * 0.4, cx + side * JOIN, y + (h - y) * 0.5, cx + side * JOIN, h);
         // In step with the line, so all the tips reach the join together.
-        polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
-        continue;
+        if (i === 27) polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
       }
-      const ex = cx + side * Math.cos(angle) * len;
-      const ey = y + Math.sin(angle) * len;
-      const root = new Path().move(cx + side * 1.5, y);
-      if (i < 19) root.quad(cx + side * len * 0.42, y + len * 0.04, ex, ey);
-      else root.cubic(cx + side * 4, y + len * 0.35, cx + side * 8, y + len * 0.6, ex, ey);
-      // Each root leaves the cord towards the viewer; its partner leaves away from it.
-      const depth = i < 19 ? len * 0.42 : Math.sin(i * 2.4 + side) * len * 0.12;
-      const curve = (pts: number[], end: number) => {
-        const last = pts.length / 2 - 1;
-        return Array.from({ length: last + 1 }, (_, k) => end * Math.sin(((k / last) * Math.PI) / 2));
-      };
-      polys.push({ pts: root.pts, z: curve(root.pts, depth), turn: true, kind: KIND.branch, width: i < 19 ? 1.1 : 0.95, trig: u, speed: rootSpeed });
-      if (i < 19) {
-        const back = new Path().move(cx + side * 1.5, y).quad(cx + side * len * 0.34, y + len * 0.02, cx + side * Math.cos(angle) * len * 0.8, y + Math.sin(angle) * len * 0.7);
-        polys.push({ pts: back.pts, z: curve(back.pts, -len * 0.5), turn: true, kind: KIND.branch, width: 0.8, trig: u, speed: rootSpeed });
-      }
-
-      // One twig per root, forking off two thirds of the way out.
-      const n = root.pts.length / 2;
-      const fi = Math.floor(n * 0.62);
-      const fx = root.pts[fi * 2];
-      const fy = root.pts[fi * 2 + 1];
-      const tx = root.pts[fi * 2 + 2] - fx;
-      const ty = root.pts[fi * 2 + 3] - fy;
-      const tl = Math.hypot(tx, ty) || 1;
-      const spread = side * (i < 19 ? 0.32 : -0.12);
-      const dx = (tx / tl) * Math.cos(spread) - (ty / tl) * Math.sin(spread);
-      const dy = (tx / tl) * Math.sin(spread) + (ty / tl) * Math.cos(spread);
-      const tlen = len * (i < 19 ? 0.16 : 0.12);
-      const twig = new Path().move(fx, fy).quad(fx + dx * tlen * 0.6, fy + dy * tlen * 0.4, fx + dx * tlen, fy + dy * tlen);
-      const twigZ = depth * Math.sin((0.62 * Math.PI) / 2);
-      polys.push({ pts: twig.pts, z: twig.pts.filter((_, k) => k % 2 === 0).map(() => twigZ), turn: true, kind: KIND.branch, width: 0.75, trig: u + 0.6 / rootSpeed, speed: rootSpeed * 1.4 });
     }
 
     // A vertebra: a ring around the cord, wider towards the lower back.
-    const r = i < 24 ? 8 + (i / 23) * 9 : 7;
+    const r = (i < 24 ? 0.0055 + (i / 23) * 0.005 : 0.0055) * tall;
     const ring: number[] = [];
     const ringZ: number[] = [];
     for (let k = 0; k <= 28; k++) {
@@ -414,7 +475,7 @@ export function spine(w: number, h: number, lx: number): Figure {
     uEntry: uAt(levelLen[0]) * 0.9,
     uExit: uAt(exitStart),
     axis: cx,
-    anchors: { levels },
+    anchors: { levels, head: HEAD.rx * tall },
   };
 }
 

@@ -10,7 +10,7 @@ import { Chapter, Stack } from "./Chapter";
 import { useStage } from "./Root";
 
 // Labels shown at rest; every level is reachable by hover and the stepper.
-const SHOWN = new Set(["C2", "C5", "T1", "T6", "T12", "L1", "L5", "S1", "S4-5"]);
+const SHOWN = new Set(["C2", "C5", "T1", "T6", "T12", "L3", "S1", "S4-5"]);
 
 export function Nerve() {
   const c = site.conduction.nerve;
@@ -80,11 +80,16 @@ export function Nerve() {
   const cx = levels[0]?.x ?? 0;
   const top = levels[0]?.y ?? 0;
   const bottom = levels[levels.length - 1]?.y ?? 0;
+  const head = layout?.anchors.head ?? 0;
+  // Where levels sit close together, the one being pointed at or cut takes the place of its neighbours.
+  const step = (bottom - top) / 27;
+  const picked = [hover, cut].filter((i) => i !== null);
+  const crowded = (i: number) => picked.some((p) => p !== i && Math.abs(p - i) * step < 17);
 
   const overlay = levels.length ? (
     <div className="gl-only absolute inset-0">
       <p className="readout absolute top-[var(--readout-top)] -translate-x-full text-right whitespace-nowrap text-signal max-[899px]:hidden min-[900px]:top-[max(var(--readout-top),4.5rem)]"
-        style={{ left: cx - 22, "--readout-top": `${top - 58}px` } as React.CSSProperties}
+        style={{ left: cx - head - 20, "--readout-top": `${top - 58}px` } as React.CSSProperties}
       >
         <span ref={readoutRef}>Signal · waiting</span>
       </p>
@@ -97,11 +102,11 @@ export function Nerve() {
 
       <div ref={labelsRef} aria-hidden="true">
         {levels.map((l, i) =>
-          SHOWN.has(l.label) || hover === i || cut === i ? (
+          picked.includes(i) || (SHOWN.has(l.label) && !crowded(i)) ? (
             <span
               key={l.label}
               data-i={i}
-              className="readout tick rounded-sm bg-bg/60 pl-1 absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
+              className="readout tick rounded-sm bg-bg/75 pl-1 absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
               style={{ left: cx - 16, top: l.y }}
             >
               {l.label}
@@ -148,7 +153,7 @@ export function Nerve() {
           >
             ↑
           </button>
-          <span className="readout min-w-[4.75rem] text-center min-[900px]:min-w-[7.5rem] text-ink" aria-live="polite">
+          <span className="readout min-w-[4.75rem] text-center min-[1100px]:min-w-[7.5rem] text-ink" aria-live="polite">
             {cut === null ? "None" : `Below ${levels[cut].label}`}
           </span>
           <button
