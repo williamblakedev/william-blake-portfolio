@@ -4,6 +4,9 @@
 
 export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5 } as const;
 
+/** The main line is one width everywhere, so the joins between stages don't show. */
+export const MAIN_WIDTH = 1.8;
+
 export type Poly = {
   pts: number[]; // x0, y0, x1, y1, ...
   kind: number;
@@ -18,6 +21,8 @@ export type Poly = {
   turn?: boolean;
   /** Which node a link or ring belongs to, so one request can light it. */
   id?: number;
+  /** Radius, for small rings. */
+  ring?: number;
 };
 
 export type Level = { label: string; x: number; y: number; u: number };
@@ -102,7 +107,7 @@ class Path {
   }
 
   arc(cx: number, cy: number, r: number, a0: number, a1: number) {
-    const steps = Math.max(8, Math.ceil((Math.abs(a1 - a0) * r) / STEP));
+    const steps = Math.max(28, Math.ceil((Math.abs(a1 - a0) * r) / STEP));
     for (let i = 0; i <= steps; i++) {
       const a = a0 + ((a1 - a0) * i) / steps;
       if (i === 0 && this.pts.length) this.line(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
@@ -152,7 +157,7 @@ function circle(cx: number, cy: number, r: number) {
 export function rail(_w: number, h: number, lx: number): Figure {
   const p = new Path().move(lx, 0).line(lx, h);
   return {
-    polys: [{ pts: p.pts, kind: KIND.main, width: 1.6, trig: 0, speed: 1 }],
+    polys: [{ pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }],
     uEntry: 0,
     uExit: 1,
     anchors: {},
@@ -164,10 +169,10 @@ export function terminal(w: number, h: number, lx: number): Figure {
   const p = new Path().move(lx, 0).line(lx, endY - 12);
   return {
     polys: [
-      { pts: p.pts, kind: KIND.main, width: 1.6, trig: 0, speed: 1 },
-      { pts: circle(lx, endY, 12), kind: KIND.branch, width: 1.6, trig: 0.985, speed: 40 },
-      { pts: circle(lx, endY, 4), kind: KIND.branch, width: 3, trig: 0.99, speed: 60 },
-      { pts: circle(lx, endY, 30), kind: KIND.frame, width: 0.8, trig: 0.5, speed: 2 },
+      { pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 },
+      { pts: circle(lx, endY, 12), ring: 12, kind: KIND.branch, width: 1.6, trig: 0.985, speed: 90 },
+      { pts: circle(lx, endY, 4), ring: 4, kind: KIND.branch, width: 3, trig: 0.99, speed: 140 },
+      { pts: circle(lx, endY, 30), ring: 30, kind: KIND.frame, width: 0.8, trig: 0.5, speed: 2 },
     ],
     uEntry: 0,
     uExit: 1,
@@ -204,7 +209,7 @@ export function spine(w: number, h: number, lx: number): Figure {
   const total = main.total();
   const uAt = (l: number) => l / total;
 
-  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: 2, trig: 0, speed: 1 }];
+  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
   const reach = Math.min(w * 0.42, 340);
   const levels: Level[] = [];
 
@@ -345,7 +350,7 @@ export function grid(w: number, h: number, lx: number): Figure {
   polys.push({
     pts: main.pts,
     kind: KIND.main,
-    width: 2,
+    width: MAIN_WIDTH,
     trig: 0,
     speed: 1,
     // Only the spans between poles move in the wind.
@@ -448,9 +453,9 @@ export function systems(
   const hubU = hubLen / total;
   const exitU = afterHub / total;
 
-  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: 2, trig: 0, speed: 1 }];
-  polys.push({ pts: circle(cx, hy, hubR), kind: KIND.branch, width: 1.4, trig: hubU, speed: 6 });
-  polys.push({ pts: circle(cx, hy, 6), kind: KIND.branch, width: 2.4, trig: hubU, speed: 10 });
+  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
+  polys.push({ pts: circle(cx, hy, hubR), ring: hubR, kind: KIND.branch, width: 1.4, trig: hubU, speed: 6 });
+  polys.push({ pts: circle(cx, hy, 6), ring: 6, kind: KIND.branch, width: 2.4, trig: hubU, speed: 10 });
 
   // Upper right, right, lower right, left, upper left: clear of the line's path.
   const angles = [-0.5, 0.28, 1.12, Math.PI - 0.12, Math.PI + 0.55];
@@ -495,9 +500,9 @@ export function systems(
     }
 
     const nodeTrig = hubU + 1 / linkSpeed;
-    polys.push({ pts: circle(nx, ny, 7), id: i, kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 30 });
-    polys.push({ pts: circle(nx, ny, 2.5), id: i, kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 40 });
-    polys.push({ pts: circle(nx, ny, 15), kind: KIND.frame, width: 0.7, trig: nodeTrig - 0.05, speed: 20 });
+    polys.push({ pts: circle(nx, ny, 7), ring: 7, id: i, kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 160 });
+    polys.push({ pts: circle(nx, ny, 2.5), ring: 2.5, id: i, kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 200 });
+    polys.push({ pts: circle(nx, ny, 15), ring: 15, kind: KIND.frame, width: 0.7, trig: nodeTrig - 0.05, speed: 20 });
 
     return { id: n.id, x: nx, y: ny, u: nodeTrig, side: Math.cos(a) >= 0 ? 1 : -1 };
   });

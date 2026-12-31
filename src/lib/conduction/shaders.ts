@@ -10,11 +10,12 @@
 // 5 far    scenery in the distance, always faint
 
 export const lineVertex = /* glsl */ `
+attribute vec3 position;
 attribute vec3 aPrev;
 attribute vec3 aNext;
 attribute vec4 aA; // side, u, trig, speed
 attribute vec4 aB; // len, kind, width, sway
-attribute vec3 aExtra; // seed, turns with the figure, node id
+attribute vec4 aExtra; // seed, turns with the figure, node id, radius if it is a ring
 
 uniform vec2 uRes;
 uniform vec2 uOff;
@@ -22,13 +23,12 @@ uniform float uTime;
 uniform float uAxis;
 uniform float uTurn;
 
-varying float vSide;
+varying float vPx;
 varying float vU;
 varying float vTrig;
 varying float vSpeed;
 varying float vLen;
 varying float vKind;
-varying float vHw;
 varying float vCore;
 varying float vSeed;
 varying float vId;
@@ -65,17 +65,19 @@ void main() {
 
   float core = aB.z * 0.5;
   float hw = core + 7.0;
-  vec2 s = uOff + p + n * side * hw * miter;
+  // Inside a small ring the ribbon stops at the centre, so it never folds over itself.
+  if (aExtra.w > 0.0 && side > 0.0) hw = min(hw, aExtra.w);
+  hw *= miter;
+  vec2 s = uOff + p + n * side * hw;
 
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
 
-  vSide = side;
+  vPx = side * hw;
   vU = aA.y;
   vTrig = aA.z;
   vSpeed = aA.w;
   vLen = aB.x;
   vKind = aB.y;
-  vHw = hw * miter;
   vCore = core;
   vSeed = aExtra.x;
   vId = aExtra.z;
@@ -87,6 +89,9 @@ void main() {
 export const lineFragment = /* glsl */ `
 uniform float uDraw;
 uniform float uSignal;
+uniform float uHead; // px along the main line: below 0 not here yet, past the end already gone by
+uniform float uBase; // px of line before this figure, so the shimmer runs on unbroken
+uniform float uLead; // 1 on the strand that grows out of the hero cable
 uniform float uCut;
 uniform float uTime;
 uniform float uOpacity;
@@ -97,13 +102,12 @@ uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
 
-varying float vSide;
+varying float vPx;
 varying float vU;
 varying float vTrig;
 varying float vSpeed;
 varying float vLen;
 varying float vKind;
-varying float vHw;
 varying float vCore;
 varying float vSeed;
 varying float vId;
@@ -112,35 +116,42 @@ varying float vDepth;
 bool isKind(float k) { return abs(vKind - k) < 0.5; }
 
 void main() {
-  float px = abs(vSide) * vHw;
+  bool isMain = isKind(0.0);
+  bool conducts = isMain || isKind(2.0) || isKind(4.0);
+  float px = abs(vPx);
   float core = 1.0 - smoothstep(vCore - 0.7, vCore + 0.7, px);
   float glow = exp(-px * px / 16.0);
 
-  // Draw-in: the pen travels along each line in order.
+  // Draw-in: the pen travels along each line in order. The main line is
+  // always there, so the signal is the only bright tip on it.
   float drawn = (uDraw - vTrig) * vSpeed;
-  if (vU > drawn) discard;
-
-  bool conducts = isKind(0.0) || isKind(2.0) || isKind(4.0);
+  if (!isMain && vU > drawn) discard;
 
   // The cut (a simulated injury) severs the main line with a small gap.
-  if (isKind(0.0) && uCut < 0.999 && abs(vU - uCut) * vLen < 7.0) discard;
+  bool cut = uCut < 0.999;
+  if (isMain && cut && abs(vU - uCut) * vLen < 7.0) discard;
+  float dead = conducts && (vTrig > uCut + 0.0001 || (isMain && vU > uCut)) ? 1.0 : 0.0;
 
-  float dead = 0.0;
-  if (conducts && vTrig > uCut + 0.0001) dead = 1.0;
-  if (isKind(0.0) && vU > uCut) dead = 1.0;
+  // How far behind the signal this pixel is, in px. Negative is ahead of it.
+  float ls = (min(uSignal, uCut) - vTrig) * vSpeed;
+  float behind = isMain ? (cut ? min(uHead, uCut * vLen - 8.0) : uHead) - vU * vLen : (ls - vU) * vLen;
+  float live = conducts && (isMain || ls > 0.0) ? 1.0 - dead : 0.0;
+  float lit = live * smoothstep(-1.0, 1.0, behind);
 
-  float sig = min(uSignal, uCut);
-  float ls = (sig - vTrig) * vSpeed;
-  float lit = conducts ? step(vU, ls) * (1.0 - dead) : 0.0;
+  // The signal ends in a fine rounded point: past the tip, distance is measured to the tip itself.
+  float body = smoothstep(0.0, 34.0, behind);
+  float reach = length(vec2(px, min(behind, 0.0)));
+  float r = vCore * mix(0.5, 1.0, body);
+  float litCore = 1.0 - smoothstep(r - 0.7, r + 0.7, reach);
+  float litGlow = exp(-reach * reach / mix(3.0, 16.0, body));
+  float heat = exp(-max(behind, 0.0) / 70.0);
+  // Branches cool once they are fully lit, or once the signal has left the figure.
+  if (!isMain) heat *= (1.0 - smoothstep(1.0, 1.1, ls)) * (1.0 - smoothstep(0.98, 1.0, uSignal));
+  float pen = isMain ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
 
-  float behindPx = (ls - vU) * vLen;
-  // Only the stage the signal is currently travelling through shows a head.
-  float head = lit * exp(-max(behindPx, 0.0) / 70.0) * step(ls, 1.02) * (1.0 - step(0.999, uSignal));
-  float pen = exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
+  vec3 col = uInk * (0.24 * core + 0.05 * glow) * (1.0 - 0.6 * dead) * (1.0 - lit);
 
-  vec3 col = uInk * (0.24 * core + 0.05 * glow) * (1.0 - 0.6 * dead);
-
-  if (lit > 0.5) {
+  if (live > 0.5 && behind > -12.0) {
     if (isKind(2.0)) {
       float slow = vSeed >= 10.0 ? 0.3 : 1.0;
       float ph = fract(vSeed);
@@ -148,14 +159,14 @@ void main() {
       float b = fract(vU * vLen / 210.0 + uTime * 0.55 * slow + ph * 1.7);
       float pa = smoothstep(0.9, 1.0, a) * (slow < 1.0 ? step(0.66, fract(vU * vLen / 450.0 - uTime * 0.25 + ph)) : 1.0);
       float pb = smoothstep(0.93, 1.0, b);
-      col = uAmber * (0.32 * core + 0.08 * glow)
+      col += lit * (uAmber * (0.32 * core + 0.08 * glow)
           + uHot * pa * (1.1 * core + 0.9 * glow)
-          + uInk * pb * (0.7 * core + 0.35 * glow);
+          + uInk * pb * (0.7 * core + 0.35 * glow));
     } else {
-      float shimmer = 0.86 + 0.14 * sin(vU * vLen * 0.045 - uTime * 3.2);
-      col = uAmber * (0.78 * core + 0.26 * glow) * shimmer;
+      float shimmer = 0.86 + 0.14 * sin((uBase + vU * vLen) * 0.045 - uTime * 3.2);
+      col += uAmber * (0.78 * litCore + 0.26 * litGlow) * shimmer;
     }
-    col += uHot * head * (1.2 * core + 1.0 * glow);
+    col += uHot * heat * (1.2 * litCore + 1.0 * litGlow);
   }
 
   col += uHot * pen * (core + glow) * 0.7;
@@ -179,7 +190,8 @@ void main() {
   }
 
   // Structure dissolves as a chapter ends; the line itself carries on.
-  float fade = isKind(0.0) ? 1.0 : uFade;
+  float fade = isMain ? 1.0 : uFade;
+  if (uLead > 0.5) fade = smoothstep(0.0, 0.8, vU);
   gl_FragColor = vec4(col * vDepth * fade * uOpacity, 1.0);
 }
 `;
@@ -187,6 +199,7 @@ void main() {
 // The hero: a braided cable of fibres that sweeps in from the left and
 // narrows into the single line that runs down the page.
 export const heroVertex = /* glsl */ `
+attribute vec2 position; // along the fibre, side
 attribute vec4 aSeed;
 
 uniform vec2 uRes;
@@ -316,11 +329,10 @@ void main() {
   col += uAmber * pulse * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
   col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
   col += uHot * vRing * (core + glow) * 1.4;
-  // Where the fibres converge they stack additively; scale them back so the
-  // bundle hands over to a single amber thread instead of a white blowout.
+  // Where the fibres converge they stack additively; scale them back, then let
+  // them go. By the end only the strand drawn with the line's own shader is left.
   float tail = smoothstep(0.62, 0.97, vT);
-  col *= mix(1.0, uConv, tail);
-  col += uAmber * smoothstep(0.88, 1.0, vT) * uConv * 0.16 * (core + glow);
+  col *= mix(1.0, uConv, tail) * (1.0 - smoothstep(0.86, 0.985, vT));
 
   gl_FragColor = vec4(col * fadeIn * uOpacity, 1.0);
 }

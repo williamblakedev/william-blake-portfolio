@@ -30,7 +30,7 @@ export function Hero() {
 
         <h1
           id="hero-name"
-          className="display-name enter absolute top-[19%] text-[clamp(3.6rem,13.2vw,13.5rem)] text-ink"
+          className="display-name enter absolute top-[19%] text-[length:var(--name-size)] text-ink"
           style={{ "--d": "320ms" } as React.CSSProperties}
         >
           William
@@ -51,7 +51,7 @@ export function Hero() {
         </div>
 
         <div
-          className="enter absolute top-[calc(19%+clamp(3.6rem,13.2vw,13.5rem)*1.85)] max-w-[34ch] min-[900px]:hidden"
+          className="enter absolute top-[calc(19%+var(--name-size)*1.85)] max-w-[34ch] min-[900px]:hidden"
           style={{ "--d": "700ms" } as React.CSSProperties}
         >
           <p className="font-serif text-[1.4rem] leading-snug text-ink">{hero.line}</p>

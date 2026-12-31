@@ -26,6 +26,9 @@
   --stage-l: calc(var(--cx0) + var(--text-w) + var(--stage-gap));
   --stage-w: calc(var(--cw) - var(--text-w) - var(--stage-gap));
   --line-x: calc(var(--stage-l) + var(--stage-w) / 2);
+
+  /* The hero name. It stops growing with the column, so it never reaches the tagline. */
+  --name-size: clamp(3.6rem, 13.2vw, 12.6rem);
 }
 
 @media (max-width: 899px) {

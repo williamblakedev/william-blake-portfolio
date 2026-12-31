@@ -1,17 +1,5 @@
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  Mesh,
-  OrthographicCamera,
-  Scene,
-  ShaderMaterial,
-  Vector2,
-  Vector3,
-  Vector4,
-  WebGLRenderer,
-} from "three";
 import * as F from "./figures";
+import { link, Mesh, Program } from "./gl";
 import { Glow } from "./glow";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
@@ -34,23 +22,40 @@ export type StageHandle = {
 };
 
 type Live = {
-  mesh: Mesh;
-  mat: ShaderMaterial;
+  mesh: Mesh | null;
+  /** The hero only: the strand of plain line its fibres narrow into. */
+  strand: Mesh | null;
+  uniforms: Record<string, number | number[]>;
   w: number;
   h: number;
   lx: number;
   fig?: F.Figure;
   signal: number;
+  /** Length of the main line, where the signal is along it, and how much line came before, in px. */
+  len: number;
+  head: number;
+  base: number | null;
 };
 
-const INK = new Vector3(0.925, 0.9, 0.855);
-const AMBER = new Vector3(1.0, 0.478, 0.18);
-const HOT = new Vector3(1.0, 0.82, 0.62);
+const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
+const COLOURS = { uInk: [0.925, 0.9, 0.855], uAmber: [1.0, 0.478, 0.18], uHot: [1.0, 0.82, 0.62] };
+const LINE_ATTRIBUTES = ["position", "aPrev", "aNext", "aA", "aB", "aExtra"];
+const HERO_ATTRIBUTES = ["position", "aSeed"];
+/** The signal rests at this height on screen. Every figure hands over to the next one here. */
+const HEAD_AT = 0.6;
+/** Until then it runs this far ahead of the hero, so the cable never meets a dead line. */
+const HERO_LEAD = 64;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-function lineGeometry(polys: F.Poly[]) {
+function pathLength(pts: number[]) {
+  let total = 0;
+  for (let i = 2; i < pts.length; i += 2) total += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  return total;
+}
+
+function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
   let verts = 0;
   let tris = 0;
   for (const p of polys) {
@@ -64,7 +69,7 @@ function lineGeometry(polys: F.Poly[]) {
   const next = new Float32Array(verts * 3);
   const a = new Float32Array(verts * 4);
   const b = new Float32Array(verts * 4);
-  const extra = new Float32Array(verts * 3);
+  const extra = new Float32Array(verts * 4);
   const index = new Uint32Array(tris * 3);
 
   let v = 0;
@@ -97,7 +102,7 @@ function lineGeometry(polys: F.Poly[]) {
         next.set([nx, ny, nz], v * 3);
         a.set([side, u, p.trig, p.speed], v * 4);
         b.set([total, p.kind, p.width, sway], v * 4);
-        extra.set([p.seed ?? 0, p.turn ? 1 : 0, p.id ?? -1], v * 3);
+        extra.set([p.seed ?? 0, p.turn ? 1 : 0, p.id ?? -1, p.ring ?? 0], v * 4);
         v++;
       }
     }
@@ -108,20 +113,23 @@ function lineGeometry(polys: F.Poly[]) {
     }
   }
 
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(pos, 3));
-  g.setAttribute("aPrev", new BufferAttribute(prev, 3));
-  g.setAttribute("aNext", new BufferAttribute(next, 3));
-  g.setAttribute("aA", new BufferAttribute(a, 4));
-  g.setAttribute("aB", new BufferAttribute(b, 4));
-  g.setAttribute("aExtra", new BufferAttribute(extra, 3));
-  g.setIndex(new BufferAttribute(index, 1));
-  return g;
+  return new Mesh(
+    gl,
+    [
+      { data: pos, size: 3 },
+      { data: prev, size: 3 },
+      { data: next, size: 3 },
+      { data: a, size: 4 },
+      { data: b, size: 4 },
+      { data: extra, size: 4 },
+    ],
+    index,
+  );
 }
 
-function heroGeometry(fibres: number, seg: number) {
+function heroMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
   const verts = fibres * (seg + 1) * 2;
-  const pos = new Float32Array(verts * 3);
+  const pos = new Float32Array(verts * 2);
   const seed = new Float32Array(verts * 4);
   const index = new Uint32Array(fibres * seg * 6);
   let v = 0;
@@ -131,8 +139,8 @@ function heroGeometry(fibres: number, seg: number) {
     const base = v;
     for (let i = 0; i <= seg; i++) {
       for (const side of [-1, 1]) {
-        pos[v * 3] = i / seg;
-        pos[v * 3 + 1] = side;
+        pos[v * 2] = i / seg;
+        pos[v * 2 + 1] = side;
         seed.set(s, v * 4);
         v++;
       }
@@ -143,17 +151,32 @@ function heroGeometry(fibres: number, seg: number) {
       ix += 6;
     }
   }
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(pos, 3));
-  g.setAttribute("aSeed", new BufferAttribute(seed, 4));
-  g.setIndex(new BufferAttribute(index, 1));
-  return g;
+  return new Mesh(
+    gl,
+    [
+      { data: pos, size: 2 },
+      { data: seed, size: 4 },
+    ],
+    index,
+  );
+}
+
+/** The last stretch of the hero curve, as an ordinary line. */
+function strandPoly(p: number[][]): F.Poly {
+  const pts: number[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = 0.7 + (0.3 * i) / 120;
+    const it = 1 - t;
+    const k = [it * it * it, 3 * it * it * t, 3 * it * t * t, t * t * t];
+    pts.push(k[0] * p[0][0] + k[1] * p[1][0] + k[2] * p[2][0] + k[3] * p[3][0], k[0] * p[0][1] + k[1] * p[1][1] + k[2] * p[2][1] + k[3] * p[3][1]);
+  }
+  return { pts, kind: F.KIND.main, width: F.MAIN_WIDTH, trig: 0, speed: 1 };
 }
 
 export class Engine {
-  private renderer: WebGLRenderer;
-  private scene = new Scene();
-  private camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private gl: WebGL2RenderingContext;
+  private lines: Program;
+  private cable: Program;
   private live = new Map<StageHandle, Live>();
   private raf = 0;
   private disposed = false;
@@ -162,6 +185,8 @@ export class Engine {
   private mouse = { x: -9999, y: -9999, on: 0, target: 0 };
   private click = { x: -9999, y: -9999, t: -100 };
   private fibres: number;
+  private segments: number;
+  private order: StageHandle[] = [];
   private glow: Glow | null = null;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
@@ -175,12 +200,24 @@ export class Engine {
     private lineRef: HTMLElement,
     private reduced: boolean,
   ) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
-    this.renderer.setClearColor(0x0b0a08, 1);
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: "high-performance",
+    });
+    if (!gl) throw new Error("WebGL2 is not available");
+    this.gl = gl;
     // Show the page colour, not black, until the shaders are ready.
-    this.renderer.clear();
-    if (Glow.supported(this.renderer)) this.glow = new Glow(this.renderer);
+    this.clear();
+    gl.enable(gl.CULL_FACE);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    this.lines = new Program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
+    this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
+    if (Glow.supported(gl)) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
+    this.segments = this.phone.matches ? 160 : 320;
     window.addEventListener("pointermove", this.onMove, { passive: true });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onLeave);
@@ -189,11 +226,7 @@ export class Engine {
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
   async start() {
-    for (const h of this.handles) if (h.el) this.create(h).mesh.visible = false;
-    this.renderer.setRenderTarget(this.glow?.target ?? null);
-    const lines = this.renderer.compileAsync(this.scene, this.camera);
-    this.renderer.setRenderTarget(null);
-    await Promise.all([lines, this.glow?.compile()]);
+    await link(this.gl, [this.lines, this.cable, ...(this.glow?.programs ?? [])], () => this.disposed);
     if (this.disposed) return;
     // The clock starts at the first frame, so drop any click made on the old one.
     this.t0 = performance.now();
@@ -212,13 +245,22 @@ export class Engine {
     window.removeEventListener("pointerdown", this.onDown);
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
-    for (const l of this.live.values()) {
-      l.mesh.geometry.dispose();
-      l.mat.dispose();
-    }
+    for (const l of this.live.values()) this.drop(l);
     this.live.clear();
     this.glow?.dispose();
-    this.renderer.dispose();
+    this.glow = null;
+    this.lines.dispose();
+    this.cable.dispose();
+  }
+
+  private clear() {
+    this.gl.clearColor(...PAGE, 1);
+    this.gl.clear(this.gl.COLOR_BUFFER_BIT);
+  }
+
+  private drop(l: Live) {
+    l.mesh?.dispose();
+    l.strand?.dispose();
   }
 
   private now() {
@@ -251,65 +293,8 @@ export class Engine {
   };
 
   private create(h: StageHandle): Live {
-    const common = {
-      uRes: { value: new Vector2() },
-      uOff: { value: new Vector2() },
-      uTime: { value: 0 },
-      uOpacity: { value: 1 },
-      uInk: { value: INK },
-      uAmber: { value: AMBER },
-      uHot: { value: HOT },
-    };
-    let mat: ShaderMaterial;
-    let geo: BufferGeometry;
-    if (h.kind === "hero") {
-      const seg = this.phone.matches ? 160 : 320;
-      mat = new ShaderMaterial({
-        vertexShader: heroVertex,
-        fragmentShader: heroFragment,
-        uniforms: {
-          ...common,
-          uP0: { value: new Vector2() },
-          uP1: { value: new Vector2() },
-          uP2: { value: new Vector2() },
-          uP3: { value: new Vector2() },
-          uR: { value: 60 },
-          uTight: { value: 0 },
-          uMouse: { value: new Vector2(-9999, -9999) },
-          uMouseOn: { value: 0 },
-          uClickPos: { value: new Vector2(-9999, -9999) },
-          uClickT: { value: -100 },
-          uSeg: { value: seg },
-          uConv: { value: 5 / this.fibres },
-        },
-      });
-      geo = heroGeometry(this.fibres, seg);
-    } else {
-      mat = new ShaderMaterial({
-        vertexShader: lineVertex,
-        fragmentShader: lineFragment,
-        uniforms: {
-          ...common,
-          uDraw: { value: 0 },
-          uSignal: { value: 0 },
-          uCut: { value: 1 },
-          uFault: { value: 0 },
-          uFade: { value: 1 },
-          uAxis: { value: 0 },
-          uTurn: { value: 0 },
-          uFlight: { value: new Vector4(-1, 0, 0, 0) },
-        },
-      });
-      geo = new BufferGeometry();
-    }
-    mat.transparent = true;
-    mat.depthTest = false;
-    mat.depthWrite = false;
-    mat.blending = AdditiveBlending;
-    const mesh = new Mesh(geo, mat);
-    mesh.frustumCulled = false;
-    this.scene.add(mesh);
-    const l: Live = { mesh, mat, w: -1, h: -1, lx: -1, signal: 0 };
+    const l: Live = { mesh: null, strand: null, uniforms: {}, w: -1, h: -1, lx: -1, signal: 0, len: 0, head: 0, base: null };
+    if (h.kind === "hero") l.mesh = heroMesh(this.gl, this.fibres, this.segments);
     this.live.set(h, l);
     return l;
   }
@@ -319,18 +304,15 @@ export class Engine {
     l.h = hgt;
     l.lx = lx;
     if (h.kind === "hero") {
-      const u = l.mat.uniforms;
-      if (mobile) {
-        u.uP0.value.set(-0.12 * w, 0.8 * hgt);
-        u.uP1.value.set(0.35 * w, 0.72 * hgt);
-        u.uP2.value.set(lx, 0.45 * hgt);
-      } else {
-        u.uP0.value.set(-0.08 * w, 0.73 * hgt);
-        u.uP1.value.set(0.36 * w, 0.63 * hgt);
-        u.uP2.value.set(lx, 0.26 * hgt);
-      }
-      u.uP3.value.set(lx, hgt + 1);
-      u.uR.value = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
+      const points = mobile
+        ? [[-0.12 * w, 0.8 * hgt], [0.35 * w, 0.72 * hgt], [lx, 0.45 * hgt], [lx, hgt]]
+        : [[-0.08 * w, 0.73 * hgt], [0.36 * w, 0.63 * hgt], [lx, 0.26 * hgt], [lx, hgt]];
+      points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
+      l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
+      const strand = strandPoly(points);
+      l.len = pathLength(strand.pts);
+      l.strand?.dispose();
+      l.strand = lineMesh(this.gl, [strand]);
       return;
     }
     let fig: F.Figure;
@@ -351,8 +333,9 @@ export class Engine {
         fig = F.rail(w, hgt, lx);
     }
     l.fig = fig;
-    l.mesh.geometry.dispose();
-    l.mesh.geometry = lineGeometry(fig.polys);
+    l.len = pathLength(fig.polys.find((p) => p.kind === F.KIND.main)!.pts);
+    l.mesh?.dispose();
+    l.mesh = lineMesh(this.gl, fig.polys);
     h.onLayout?.(fig.anchors, { w, h: hgt });
   }
 
@@ -370,21 +353,49 @@ export class Engine {
       this.quality--;
       this.glow?.dispose();
       this.glow = null;
-      this.renderer.setClearColor(0x0b0a08, 1);
     }
     this.pace.n = 0;
     this.pace.slow = 0;
   }
 
+  /** Stages in page order, so the line can be followed from one to the next. */
+  private ordered() {
+    if (this.order.length !== this.handles.size || !this.order.every((h) => this.handles.has(h))) {
+      this.order = [...this.handles].sort((a, b) =>
+        a.el && b.el && a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1,
+      );
+    }
+    return this.order;
+  }
+
+  /**
+   * Turn each stage's own signal into one position along the whole line, so the
+   * tip, its tail and the shimmer carry across the joins between stages.
+   */
+  private follow(stages: readonly Live[]) {
+    for (let i = stages.length - 1; i >= 0; i--) {
+      const l = stages[i];
+      const next = stages[i + 1];
+      if (l.signal >= 1 && next) l.head = l.len + Math.max(0, next.head);
+    }
+    stages.forEach((l, i) => {
+      const prev = stages[i - 1];
+      if (prev && l.signal <= 0) l.head = Math.min(0, prev.head - prev.len);
+      if (prev && prev.base !== null) l.base = prev.base + prev.len;
+      l.base ??= 0;
+    });
+  }
+
   private frame() {
     this.keepPace();
+    const { gl } = this;
     const W = document.documentElement.clientWidth;
     const H = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, this.quality === 0 ? 1.25 : 2);
     if (W !== this.size.w || H !== this.size.h || dpr !== this.size.dpr) {
       this.size = { w: W, h: H, dpr };
-      this.renderer.setPixelRatio(dpr);
-      this.renderer.setSize(W, H, false);
+      this.canvas.width = Math.floor(W * dpr);
+      this.canvas.height = Math.floor(H * dpr);
       this.glow?.resize(this.canvas.width, this.canvas.height);
     }
     const mobile = this.phone.matches;
@@ -393,88 +404,121 @@ export class Engine {
     this.mouse.on += (this.mouse.target - this.mouse.on) * 0.08;
 
     for (const [h, l] of this.live) {
-      if (!this.handles.has(h)) {
-        this.scene.remove(l.mesh);
-        l.mesh.geometry.dispose();
-        l.mat.dispose();
-        this.live.delete(h);
-      }
+      if (this.handles.has(h)) continue;
+      this.drop(l);
+      this.live.delete(h);
     }
 
-    for (const h of this.handles) {
+    const shown: Live[] = [];
+    const heroes = new Set<Live>();
+    // Read every position first, then let the callbacks write to the page.
+    const updates: [StageHandle, FrameInfo][] = [];
+    for (const h of this.ordered()) {
       if (!h.el) continue;
       const l = this.live.get(h) ?? this.create(h);
       const r = h.el.getBoundingClientRect();
-      const visible = r.bottom > -40 && r.top < H + 40 && r.width > 0 && r.height > 0;
-      l.mesh.visible = visible;
-      if (!visible) {
-        h.onFrame?.({ signal: l.signal, visible: false, mobile });
+      if (!(r.bottom > -40 && r.top < H + 40 && r.width > 0 && r.height > 0)) {
+        updates.push([h, { signal: l.signal, visible: false, mobile }]);
         continue;
       }
       const lx = lineX - r.left;
       if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5) {
         this.build(h, l, r.width, r.height, lx, mobile);
       }
-      const u = l.mat.uniforms;
-      u.uRes.value.set(W, H);
-      u.uOff.value.set(r.left, r.top);
-      u.uTime.value = t;
+      const u = l.uniforms;
+      u.uOff = [r.left, r.top];
 
       if (h.kind === "hero") {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
-        u.uTight.value = Math.max(clamp01(-r.top / r.height), bloom);
-        u.uOpacity.value = this.reduced ? 1 : smooth(clamp01(t / 1.4));
-        u.uMouse.value.set(this.mouse.x, this.mouse.y);
-        u.uMouseOn.value = this.mouse.on;
-        u.uClickPos.value.set(this.click.x, this.click.y);
-        u.uClickT.value = this.click.t;
-        h.onFrame?.({ signal: 1, visible: true, mobile });
+        u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
+        u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
+        l.signal = 1;
+        l.head = l.len + HERO_LEAD;
+        heroes.add(l);
+        shown.push(l);
+        updates.push([h, { signal: 1, visible: true, mobile }]);
         continue;
       }
 
       const fig = l.fig!;
-      let signal: number;
-      let draw: number;
+      const at = H * HEAD_AT;
+      let draw = 2;
       let fade = 1;
       if (h.kind === "rail" || h.kind === "terminal") {
-        const head = H * 0.6;
-        const span = h.kind === "terminal" && fig.anchors.end ? fig.anchors.end.y : r.height;
-        signal = clamp01((head - r.top) / span);
-        draw = 2;
+        const before = shown[shown.length - 1];
+        const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
+        l.head = Math.max(at - r.top, lead);
+        l.signal = clamp01(l.head / l.len);
       } else if (!mobile && h.section) {
         const s = h.section.getBoundingClientRect();
-        const pIn = clamp01((H * 0.6 - s.top) / (H * 0.6));
+        const pIn = clamp01((at - s.top) / at);
         const p = clamp01(-s.top / Math.max(1, s.height - H));
-        const pOut = clamp01((H - s.bottom) / (H * 0.4));
-        signal = fig.uEntry * pIn + (fig.uExit - fig.uEntry) * p + (1 - fig.uExit) * pOut;
+        const pOut = clamp01((H - s.bottom) / (H - at));
+        // Exactly 1 at the end: a rounding error here would leave a second tip behind.
+        l.signal = pOut >= 1 ? 1 : fig.uEntry * pIn + (fig.uExit - fig.uEntry) * p + (1 - fig.uExit) * pOut;
         draw = 1.35 * smooth(clamp01((H - s.top) / (H * 0.9)));
         fade = 1 - 0.85 * smooth(clamp01((H * 0.8 - s.bottom) / (H * 0.6)));
       } else {
-        // Phone: the stage is an ordinary block above the text.
-        signal = clamp01((H * 0.75 - r.top) / (r.height * 0.95));
+        // Phone: the stage is an ordinary block above the text, so the signal
+        // comes in from the line above and leaves into the line below.
+        l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
-      if (this.reduced) draw = 2;
-      l.signal = signal;
-      u.uSignal.value = signal;
-      u.uDraw.value = draw;
-      u.uCut.value = h.params.cut;
-      u.uFade.value = fade;
+      if (h.kind !== "rail" && h.kind !== "terminal") l.head = l.signal * l.len;
+      u.uSignal = l.signal;
+      u.uDraw = this.reduced ? 2 : draw;
+      u.uCut = h.params.cut;
+      u.uFade = fade;
       if (fig.axis !== undefined) {
-        u.uAxis.value = fig.axis;
+        u.uAxis = fig.axis;
         // The figure turns as you scroll through it, and leans a little towards the pointer.
         const lean = this.mouse.on * (this.mouse.x / W - 0.5) * 0.3;
-        u.uTurn.value = this.reduced ? 0.35 : (signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
+        u.uTurn = this.reduced ? 0.35 : (l.signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
       }
       const flight = h.params.flight;
-      if (flight) u.uFlight.value.set(flight.id, flight.at, flight.light, flight.glow);
-      if (fig.faultU !== undefined) {
-        u.uFault.value = clamp01((signal - fig.faultU) * 40);
-      }
-      h.onFrame?.({ signal, visible: true, mobile });
+      if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];
+      if (fig.faultU !== undefined) u.uFault = clamp01((l.signal - fig.faultU) * 40);
+      shown.push(l);
+      updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }
+    this.follow(shown);
+    for (const [h, info] of updates) h.onFrame?.(info);
 
-    if (this.glow) this.glow.render(this.scene, this.camera, this.reduced ? 0 : Math.floor(t * 14) % 64);
-    else this.renderer.render(this.scene, this.camera);
+    const draw = () => this.draw(shown, heroes, W, H, t);
+    if (this.glow) {
+      this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height);
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      this.clear();
+      gl.enable(gl.BLEND);
+      draw();
+    }
+  }
+
+  private draw(shown: readonly Live[], heroes: ReadonlySet<Live>, W: number, H: number, t: number) {
+    const shared = { uRes: [W, H], uTime: t };
+    for (const l of shown) {
+      if (!heroes.has(l)) continue;
+      this.cable.use({
+        ...COLOURS,
+        ...shared,
+        ...l.uniforms,
+        uMouse: [this.mouse.x, this.mouse.y],
+        uMouseOn: this.mouse.on,
+        uClickPos: [this.click.x, this.click.y],
+        uClickT: this.click.t,
+        uSeg: this.segments,
+        uConv: 5 / this.fibres,
+      });
+      l.mesh?.draw();
+    }
+    // Every line stage shares one program, so set all of its values each time.
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: 0, uFlight: [-1, 0, 0, 0] };
+    for (const l of shown) {
+      const hero = heroes.has(l);
+      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uLead: hero ? 1 : 0, uHead: l.head, uBase: l.base ?? 0 });
+      (hero ? l.strand : l.mesh)?.draw();
+    }
   }
 }

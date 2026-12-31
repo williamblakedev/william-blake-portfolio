@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { Rail } from "./Rail";
 
 type ChapterProps = {
   id: string;
@@ -49,6 +50,9 @@ export function Chapter({
         </div>
       </div>
 
+      <div className="max-[899px]:relative">
+        {/* On phones the figure sits above the text, so a rail carries the line past the words. */}
+        <Rail className="min-[900px]:hidden" />
       <div className="col-text pt-10 pb-[12vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
         <header className="rise">
           <p className="label flex items-baseline gap-3 text-signal">
@@ -76,6 +80,7 @@ export function Chapter({
           ))}
         </div>
         {children}
+      </div>
       </div>
     </section>
   );

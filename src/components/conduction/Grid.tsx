@@ -36,6 +36,8 @@ export function Grid() {
     scan.style.opacity = "1";
     // Keep the frame and its label inside the stage at the last pole.
     const x = Math.min(p.x - 40, widthRef.current - 84);
+    // The line comes down onto the first pole, so its label steps aside.
+    scan.dataset.first = at === 0 ? "1" : "0";
     scan.dataset.end = x > widthRef.current * 0.5 ? "1" : "0";
     scan.style.transform = `translate(${x}px, ${p.top - 34}px)`;
     scan.dataset.fault = p.fault ? "1" : "0";
@@ -75,7 +77,7 @@ export function Grid() {
         <span className="scan-beam" />
         <span
           ref={tagRef}
-          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
+          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[first=1]:left-15 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
         />
       </div>
       <div ref={marksRef}>
