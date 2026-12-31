@@ -1815,7 +1815,7 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 
 /* ---------- The line is broken (engine.ts) ---------- */
 
-/* The colour goes out of everything at once, and the blacks and whites fade to greys. Two sheets over the page do it: the first takes the colour, the second washes out what's left. Not backdrop-filter, which didn't show in Firefox or WebKit. */
+/* The colour goes out of everything at once, and the blacks and whites fade a little. Two sheets over the page do it: the first takes the colour, the second washes out what's left. Not backdrop-filter, which didn't show in Firefox or WebKit. */
 html[data-power]::before,
 html[data-power]::after {
   content: "";
@@ -1832,7 +1832,7 @@ html[data-power]::before {
 }
 
 html[data-power]::after {
-  background: rgba(160, 160, 160, 0.3);
+  background: rgba(160, 160, 160, 0.1);
 }
 
 html[data-power="back"]::before,
