@@ -72,7 +72,8 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       e.preventDefault();
       engine?.dispose();
       engine = null;
-      root.dataset.gl = "off";
+      // Not "off": that closes up the figures' space, which would move the page under the reader.
+      root.dataset.gl = "lost";
     };
 
     // No test context here: making one blocks the page. If WebGL fails, the engine throws and the CSS rail stays.
@@ -94,7 +95,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
         })
         .catch(() => {
           light?.dispose();
-          if (!cancelled) root.dataset.gl = "off";
+          if (!cancelled) root.dataset.gl = window.scrollY < window.innerHeight ? "off" : "lost";
         });
     } else {
       root.dataset.gl = "off";

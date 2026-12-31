@@ -433,31 +433,31 @@ html:not([data-gl="on"]) .gl-only {
   }
 }
 
-/* On phones a pinned figure fills the screen and stays there while the signal runs through it. */
-@media (max-width: 899px) and (min-height: 560px) {
-  .stage-col.is-pinned:not(.has-dock) {
-    height: 165svh;
+/*
+  On phones a pinned figure fills the screen and stays there while the signal
+  runs through it. No height queries: an iPhone's toolbar would switch them
+  mid-scroll. A screen shorter than the figure holds on to its lower end.
+*/
+@media (max-width: 899px) {
+  .stage-col.is-pinned {
+    --figure: max(500px, 100svh);
+    --hold: 65svh;
+    height: calc(var(--figure) + var(--hold));
   }
 
   .stage-col.is-pinned.is-short {
-    height: 145svh;
+    --hold: 45svh;
   }
 
-  .is-pinned:not(.has-dock) > .stage-sticky {
-    position: sticky;
-    height: 100svh;
-  }
-}
-
-/* The panel needs more room, so short screens scroll past it as before. */
-@media (max-width: 899px) and (min-height: 700px) {
   .stage-col.is-pinned.has-dock {
-    height: 125svh;
+    --figure: max(660px, 100svh);
+    --hold: 25svh;
   }
 
-  .is-pinned.has-dock > .stage-sticky {
+  .is-pinned > .stage-sticky {
     position: sticky;
-    height: 100svh;
+    top: min(0px, 100svh - var(--figure));
+    height: var(--figure);
   }
 }
 
@@ -474,6 +474,7 @@ html:not([data-gl="on"]) .gl-only {
 
   .stage-col.is-pinned > .stage-sticky.stage-sticky {
     position: relative;
+    top: 0;
     height: 100%;
   }
 }
@@ -490,6 +491,7 @@ html:not([data-gl="on"]) .gl-only {
 
   html[data-gl="off"] .stage-col.is-pinned > .stage-sticky {
     position: relative;
+    top: 0;
     height: 100%;
   }
 }

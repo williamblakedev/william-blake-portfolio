@@ -15,6 +15,7 @@ export function Nerve() {
   const c = site.conduction.nerve;
   const readoutRef = useRef<HTMLSpanElement>(null);
   const bigRef = useRef<HTMLSpanElement>(null);
+  const captionRef = useRef<HTMLSpanElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const levelsRef = useRef<Level[]>([]);
   const [cut, setCut] = useState<number | null>(null);
@@ -36,6 +37,8 @@ export function Nerve() {
       if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
       const big = at < 0 ? "" : levels[at].label;
       if (bigRef.current && bigRef.current.textContent !== big) bigRef.current.textContent = big;
+      const caption = at < 0 ? "" : at === cut ? "No signal past here" : "Signal";
+      if (captionRef.current && captionRef.current.textContent !== caption) captionRef.current.textContent = caption;
       const nodes = labelsRef.current?.children;
       if (nodes) {
         for (let i = 0; i < nodes.length; i++) {
@@ -85,7 +88,7 @@ export function Nerve() {
       {/* Phones: the level the signal has reached, large, in the clear corner below the ribs. */}
       <p className="absolute bottom-[7%] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
         <span ref={bigRef} className="display block min-h-[1em] text-[2.25rem] whitespace-nowrap text-signal" />
-        <span className="readout mt-2 block leading-snug text-ink-2">{cut === null ? "Signal" : "No signal past here"}</span>
+        <span ref={captionRef} className="readout mt-2 block min-h-[1.4em] leading-snug text-ink-2" />
       </p>
 
       <div ref={labelsRef} aria-hidden="true">
