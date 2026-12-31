@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2026-12-30", clinx: "2026-12-31" },
+  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",

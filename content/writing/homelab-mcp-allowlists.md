@@ -4,6 +4,7 @@ description: How homelab-mcp limits what an agent can do on my homelab, using al
 published: 2026-12-26
 tags: MCP, Python, AI safety, Homelab
 figure: No shell
+search: How to let an AI agent manage servers without a shell
 ---
 
 The easiest way to let an AI agent look after a server is to give it a shell. It's also the way to find out what it does with one.

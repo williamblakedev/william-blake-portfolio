@@ -18,6 +18,9 @@ export function Footer() {
           <li>
             <HereLink href="/services" className="nav-link inline-flex min-h-11 items-center">Freelance</HereLink>
           </li>
+          <li>
+            <HereLink href="/services/mcp-servers" className="nav-link inline-flex min-h-11 items-center">MCP servers</HereLink>
+          </li>
           {profiles.map((profile) => (
             <li key={profile.href}>
               <a href={profile.href} className="nav-link inline-flex min-h-11 items-center" target="_blank" rel="me noreferrer">

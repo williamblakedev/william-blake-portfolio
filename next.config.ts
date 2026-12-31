@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // People searching should land on the site, not on Google's old copy of the CV.
+      { source: "/William-Blake-CV.pdf", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },
   // Self-contained pages, each built from demo/ in its own repo: isncsci-mcp and Clinx.

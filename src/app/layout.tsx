@@ -30,7 +30,7 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const title = `${site.name} — ${site.title} · Auckland, New Zealand`;
+const title = `${site.name} — ${site.title}, Auckland`;
 const description =
   "Software engineer in Auckland, New Zealand, building LLM agents, apps and data pipelines with Python, TypeScript, SQL and Next.js. See the projects and live demos.";
 

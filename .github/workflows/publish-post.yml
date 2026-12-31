@@ -59,3 +59,12 @@ jobs:
           exit 1
         env:
           SLUG: ${{ steps.post.outputs.slug }}
+      # Bing and the other IndexNow search engines. Google has no equivalent, it reads the sitemap.
+      # The key isn't a secret: it proves the domain by matching public/9c3ab4adab8b60f5035e1e501a84a2f3.txt.
+      - name: Tell search engines
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 30 -H "Content-Type: application/json" https://api.indexnow.org/indexnow \
+            -d "{\"host\":\"williamblake.dev\",\"key\":\"9c3ab4adab8b60f5035e1e501a84a2f3\",\"urlList\":[\"https://williamblake.dev/writing/$SLUG\",\"https://williamblake.dev/writing\",\"https://williamblake.dev/\"]}"
+        env:
+          SLUG: ${{ steps.post.outputs.slug }}
