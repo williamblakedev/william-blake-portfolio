@@ -2,7 +2,7 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
 const JOIN = 15;
@@ -35,6 +35,8 @@ export type Poly = {
   id?: number;
   /** Radius, for small rings. */
   ring?: number;
+  /** The point the ring starts at, if a line leads into it. */
+  ringFrom?: number;
 };
 
 export type Level = { label: string; x: number; y: number; u: number };
@@ -43,6 +45,8 @@ export type Node = { id: string; x: number; y: number; u: number; side: -1 | 1 }
 
 export type Anchors = {
   levels?: Level[];
+  /** Half the width of the head above the levels. */
+  head?: number;
   poles?: Pole[];
   hub?: { x: number; y: number; u: number };
   nodes?: Node[];
@@ -57,6 +61,8 @@ export type Figure = {
   faultU?: number;
   /** x of the vertical axis that `turn` lines rotate around. */
   axis?: number;
+  /** Px of line that stays hot behind the signal, for a figure whose lines sit close together. */
+  warm?: number;
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -291,39 +297,198 @@ export const LEVELS = [
   "S1", "S2", "S3", "S4-5",
 ];
 
-export function spine(w: number, h: number, lx: number): Figure {
+/**
+ * A point on the body, in hundredths of the person's height: out from the
+ * middle, down from the crown, and towards the viewer.
+ */
+type Spot = [number, number, number];
+
+/** On phones the controls end this far down the stage (see Nerve.tsx). */
+const CONTROLS = 158;
+
+/** How far down the spine each level leaves it. Neck bones are short, lower back ones tall. */
+const SPINE = LEVELS.map((_, i) => {
+  if (i < 7) return 9.8 + i * 0.85;
+  if (i < 19) return 15.8 + (i - 7) * 1.43;
+  if (i < 24) return 33.3 + (i - 19) * 1.9;
+  return 42.8 + (i - 24) * 1.35;
+});
+
+/** The feet stand a little apart, so the line can leave between them. */
+const stand = ([x, y, z]: Spot): Spot => [x + Math.max(0, (y - 57) / 43) * 3, y, z];
+
+/** The body's outline: the head, then from the neck round the arm and leg to the crotch. Measured, not styled. */
+const FACE: Spot[] = [[0, 0], [2.7, 0.6], [4.4, 2.7], [4.8, 5.5], [4.7, 8], [3.9, 10.4], [2.3, 12.3], [0, 12.9]].map(([x, y]) => [x, y, 2]);
+const EAR: Spot[] = [[4.8, 6.8], [5.5, 6.7], [5.5, 8.3], [4.9, 9.4], [4.5, 9.2]].map(([x, y]) => [x, y, 1]);
+const SIDE: Spot[] = (
+  [
+    [2.9, 11.9], [3, 13.8], [4.2, 15.2], [7, 16.2], [10, 17], [12.6, 18.9], [13.7, 22], [14.5, 24.5], [15.7, 28], [16.4, 31.4], [18, 34.2], [19.6, 38], [20.7, 41.6], [21.9, 44],
+    // The hand, thumb outward.
+    [23.9, 46], [25.6, 47.9], [25.2, 48.7], [23.7, 48], [23.5, 48.6], [24.7, 50.4], [25.2, 51.8], [24.6, 52.1], [23, 50.2], [23.4, 51.6], [23.5, 53], [22.8, 53.1], [21.9, 50.7], [21.9, 52.2], [21.6, 53], [21, 52.9], [20.7, 50.7], [20.4, 51.9], [19.9, 52.4], [19.4, 52], [19.2, 49.6], [18.3, 46.8], [17.9, 44.6],
+    [16.9, 43.4], [15.2, 41.2], [13.8, 38.6], [12.9, 35.6], [12.2, 33.4], [11.4, 31.2], [10.5, 28.8], [9.5, 26.4],
+    [8.7, 29], [8.1, 32], [7.5, 34.8], [7.4, 37], [7.8, 40], [8.4, 43.8], [8.7, 48], [8.6, 53.5], [8, 58.4], [7.1, 63.3], [6.1, 67.8], [5.8, 70.6], [6.2, 74.2], [6.7, 78], [6.6, 81], [5.6, 85], [4.4, 89.6], [4, 94.4],
+    [5, 96.6], [6.9, 98.4], [7.4, 99.6], [6, 100.2], [4, 99.6], [2.2, 98.4], [0.7, 97.4],
+    [0.6, 94.6], [0.8, 90], [0.7, 84], [0.4, 78], [0.6, 74], [0.3, 70.4], [0.3, 66], [0.4, 61], [0, 56.9],
+  ] as [number, number][]
+).map(([x, y]) => stand([x, y, 1.5]));
+
+// Where the exam tests each level comes from ASIA's Key Sensory Points guide.
+const NIPPLES = 26.2;
+const BREASTBONE = 30.2;
+const NAVEL = 39.1;
+const GROIN = 45.2;
+/** T3 to T12, down the front of the chest and belly. T7 to T9 split the way from the foot of the breastbone to the navel in quarters. */
+const CHEST = [23.9, NIPPLES, (NIPPLES + BREASTBONE) / 2, BREASTBONE, ...[1, 2, 3].map((q) => BREASTBONE + ((NAVEL - BREASTBONE) * q) / 4), NAVEL, (NAVEL + GROIN) / 2, GROIN];
+/** Half the width of the trunk at a height, just inside its outline. */
+const trunk = (y: number) => 7 + 1.6 * Math.exp(-(((y - 27) / 5.5) ** 2)) + 0.9 * Math.exp(-(((y - 47) / 6) ** 2));
+
+/** How far out the chest is tested: below the middle of the collarbone. */
+const MID_CLAVICLE = 4.8;
+
+/** Round from the spine, under a rib, to the front. */
+function rib(from: number, to: number): Spot[] {
+  const end = Math.PI - Math.asin(MID_CLAVICLE / trunk(to));
+  return Array.from({ length: 11 }, (_, k) => {
+    const a = (end * (k + 1)) / 11;
+    const front = (1 - Math.cos(a)) / (1 - Math.cos(end));
+    const y = from + (to - from) * front;
+    return [trunk(y) * Math.sin(a), y, 9.5 * front - 2.2 * Math.sin(a)];
+  });
+}
+
+/**
+ * Each level's nerves, right side and left alike. The first of them ends at
+ * the point on the skin where the ISNCSCI exam tests that level. The others
+ * are side branches. The routes are the main nerves' own, simplified.
+ */
+function nerves(i: number): Spot[][] {
+  const y = SPINE[i];
+  // The roots of the arm meet above the collarbone and pass under it into the armpit.
+  const arm = (k: number, ...rest: Spot[]): Spot[] => [[1.6, y + (16 - y) * 0.3, 0.3], [5, 16.5 + 0.35 * k, 1.2], [8.6, 18.6 + 0.6 * k, 1.6], ...rest];
+  // In front of the hip, down the thigh.
+  const femoral = (...rest: Spot[]): Spot[] => [[1.2, y + 1.6, 0.4], [3.2, 45.5, 1.4], [4.5, 51, 3.4], ...rest];
+  // Out through the buttock, down the back of the thigh.
+  const sciatic = (x: number, ...rest: Spot[]): Spot[] => [[1, y + 1.4, -0.6], [x * 0.7, 50, -2.8], [x, 53.6, -4], ...rest];
+  if (i >= 9 && i <= 18) return [rib(y, CHEST[i - 9])];
+  switch (LEVELS[i]) {
+    case "C2":
+      // Behind the ear, and over the back of the scalp. The face is felt through a nerve of the head, not the cord.
+      return [[[1.6, 10, -1.6], [3, 9.7, -2.6], [3.7, 8.8, -3]], [[1.2, 9.2, -2.4], [2.4, 6.6, -4], [2.5, 3.8, -4], [1.5, 1.6, -3]]];
+    case "C3":
+      return [[[1.5, 11.6, 0.2], [2.8, 13.8, 1.4], [MID_CLAVICLE, 16.2, 2.4]], [[1.7, 11.2, 0.4], [3, 11.4, 0.8], [3.7, 10.7, 1]]];
+    case "C4":
+      return [[[1.8, 12.8, 0], [4.4, 15.4, 0.6], [7, 16.9, 1], [9, 17.8, 1.4]], [[1.8, 13.2, 0.4], [3.8, 16.4, 2], [5.4, 18.8, 3]]];
+    case "C5":
+      return [arm(0, [11.6, 22, 1.4], [13.7, 26.4, 1.6], [15, 30.4, 2]), [[1.6, 14, 0.3], [5, 16.2, 0.8], [9.6, 18, 0], [12, 20, 0.4], [12.8, 22.6, 1]]];
+    case "C6":
+      return [arm(1, [11.3, 23, 1.4], [13.4, 28, 1.5], [15.6, 33, 1.8], [18.3, 38, 2], [20.6, 42.4, 2.2], [22.6, 45.4, 2.6], [24.3, 47.1, 3])];
+    case "C7":
+      return [
+        arm(2, [11, 23.8, 1], [13, 29, 0.8], [14.7, 33.4, 1.4], [17.2, 38.4, 1.6], [19.7, 43.2, 2], [21.5, 47.6, 2.4], [22.7, 51.2, 2.8]),
+        arm(2, [11.1, 23.6, 1.4], [13.2, 29, 1.4], [15.1, 33.4, 1.8], [17.7, 38.4, 2], [20.2, 43.2, 2.4], [22.6, 47.8, 2.8], [24.5, 51, 3]),
+      ];
+    case "C8":
+      return [
+        arm(3, [10.6, 24.6, 0.8], [12.1, 29.4, 0], [13.2, 33.2, 0], [15.4, 38.4, 0.8], [18, 43.6, 1.6], [19.2, 47.6, 2], [19.8, 50.8, 2.4]),
+        arm(3, [10.8, 24.4, 1], [12.4, 29.4, 0.6], [13.7, 33.4, 0.8], [16.1, 38.4, 1.2], [18.7, 43.4, 1.8], [20.5, 47.8, 2.2], [21.4, 51.8, 2.6]),
+      ];
+    case "T1":
+      return [arm(4, [10.3, 25.2, 1], [11.5, 29, 1.4], [12.6, 32.4, 2])];
+    case "T2":
+      return [[[1.8, y + 0.2, -0.6], [5, 19.2, -0.8], [8, 22, 0.2], [10, 24.7, 1.4]]];
+    case "L1":
+      // Halfway between the points for T12 and L2.
+      return [[[1.8, y + 0.8, -0.2], [5.4, 37.4, 0], [8, 42, 1.4], [7.2, 47, 3.6], [4.1, 51.4, 4.6]]];
+    case "L2":
+      // Halfway from the groin to the inner knee.
+      return [femoral([4.3, 54.6, 4], [3.4, 57.5, 4]).map(stand)];
+    case "L3":
+      return [femoral([4.4, 57, 4], [3.4, 64, 3.6], [1.2, 69.8, 2.8]).map(stand)];
+    case "L4":
+      return [femoral([4.8, 57, 3.8], [4.2, 64, 3.2], [2, 70.6, 1.8], [1.9, 78, 1.8], [1.8, 86, 1.6], [1.2, 94, 1.8]).map(stand)];
+    case "L5":
+      return [sciatic(4.3, [4.5, 60, -3.8], [4.4, 67, -2.8], [5.1, 72.6, -0.6], [5.1, 79, 1], [3.8, 88, 1.8], [3, 94.6, 2.2], [4.6, 98.2, 3]).map(stand)];
+    case "S1":
+      return [sciatic(3.8, [3.9, 60, -4], [3.6, 68, -3.4], [3.6, 77, -3.4], [3.1, 87, -2.8], [3.2, 94, -2.2], [4.3, 97, -1.6]).map(stand)];
+    case "S2":
+      return [sciatic(3.3, [3.2, 61, -4.2], [3.1, 71.2, -3.6]).map(stand)];
+    case "S3":
+      return [sciatic(2.7, [2.7, 57.4, -4.4]).map(stand)];
+    default:
+      return [[[0.6, 49.4, -1.6], [0.9, 53, -3], [0.7, 55.4, -3.4]]];
+  }
+}
+
+/** `text` is how much larger than usual the reader has set their text. */
+export function spine(w: number, h: number, lx: number, text = 1): Figure {
   const cx = w * 0.5;
   const gathers = joined(w, lx);
-  // On phones the controls sit in the space above, on the side the line doesn't come in from.
-  const yTop = gathers ? h * 0.13 : Math.max(h * 0.23, 196);
-  const yBot = h * 0.8;
+  // Head to foot. On phones the controls sit above the head, and the line needs room to swing back below the feet.
+  const crown = gathers ? Math.max(80, h * 0.1) : CONTROLS * text + 6;
+  const tall = Math.min((gathers ? h * 0.975 : h - 44) - crown, (w / 2 - 10) / 0.262);
+  const size = tall / 100;
   const main = new Path();
-  if (gathers) enter(main, lx, cx, yTop - 18);
-  else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.8, cx, (yTop - 18) * 0.7, cx, yTop - 18);
+  const neck = crown + SPINE[0] * size - 6;
+  if (gathers) enter(main, lx, cx, neck);
+  else main.move(lx, 0).cubic(lx, crown * 0.9, cx, crown * 0.45, cx, neck);
 
-  const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * (yBot - yTop));
+  const levelYs = SPINE.map((y) => crown + y * size);
   const levelLen: number[] = [];
   for (const y of levelYs) {
     main.line(cx, y);
     levelLen.push(main.mark());
   }
-  main.line(cx, yBot + 14);
+  main.line(cx, crown + (gathers ? 52 : 86) * size);
   const exitStart = main.mark();
   exit(main, lx, h);
   const total = main.total();
   const uAt = (l: number) => l / total;
 
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
-  const reach = Math.min(w * 0.42, 340);
   const levels: Level[] = [];
 
   if (gathers) {
-    // The last of the rows from Clinx, down to the first level.
-    for (let y = 9; y < yTop - 8; y += 14) {
+    // The last of the rows from Clinx, down to the head.
+    for (let y = 9; y < crown - 10; y += 14) {
       for (const side of [-1, 1]) {
         polys.push({ pts: new Path().move(cx, y).line(cx + side * LEVEL_HALF, y).pts, kind: KIND.twig, width: 1, trig: y / total, speed: total / 60 });
       }
     }
+  }
+
+  /** A smooth curve through spots on the body, ending in a small ring if it's where a level is tested. */
+  const thread = (spots: Spot[], side: -1 | 1, ring = 0) => {
+    const pts: number[] = [];
+    const z: number[] = [];
+    const at = (k: number) => spots[Math.min(spots.length - 1, Math.max(0, k))];
+    for (let k = 0; k < spots.length - 1; k++) {
+      const [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+      const steps = Math.max(3, Math.ceil((Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) * size) / STEP));
+      for (let s = k ? 1 : 0; s <= steps; s++) {
+        const t = s / steps;
+        const [x, y, depth] = [0, 1, 2].map(
+          (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t),
+        );
+        pts.push(cx + side * x * size, crown + y * size);
+        z.push(depth * size);
+      }
+    }
+    const ringFrom = pts.length / 2;
+    if (ring) {
+      const n = pts.length;
+      const [x, y, depth] = [pts[n - 2], pts[n - 1], z[z.length - 1]];
+      const from = Math.atan2(pts[n - 3] - y, pts[n - 4] - x);
+      for (let k = 0; k <= 14; k++) {
+        const a = from + (k / 14) * Math.PI * 2;
+        pts.push(x + (Math.cos(a) - Math.cos(from)) * ring, y + (Math.sin(a) - Math.sin(from)) * ring);
+        z.push(depth);
+      }
+    }
+    return ring ? { pts, z, ring, ringFrom } : { pts, z };
+  };
+
+  for (const side of [-1, 1] as const) {
+    for (const part of [FACE, EAR, SIDE]) polys.push({ ...thread(part, side), turn: true, kind: KIND.skin, width: 1, trig: 0, speed: 1 });
   }
 
   LEVELS.forEach((label, i) => {
@@ -331,74 +496,23 @@ export function spine(w: number, h: number, lx: number): Figure {
     const u = uAt(levelLen[i]);
     levels.push({ label, x: cx, y, u });
 
-    // Region shapes the roots: arms (C5-T1) reach wide, ribs run level,
-    // lumbar and sacral roots fall steeply into the cauda equina.
-    let angle: number;
-    let len: number;
-    if (i < 7) {
-      const k = i / 6;
-      angle = 0.12 + 0.3 * k;
-      len = reach * (0.55 + 0.45 * Math.sin(Math.min(1, (i + 1) / 5) * Math.PI * 0.5));
-    } else if (i < 19) {
-      const k = (i - 7) / 11;
-      angle = 0.38 + 0.18 * k;
-      len = reach * (0.62 - 0.12 * k);
-    } else {
-      // Lumbar and sacral roots run down beside the cord before fanning out.
-      const k = (i - 19) / 8;
-      angle = 1.22 + 0.22 * k;
-      len = (h * 0.975 - y) / Math.sin(angle);
-    }
-
-    const rootSpeed = 22;
     for (const side of [-1, 1] as const) {
-      if (gathers && i >= 24) {
-        // The sacral roots flare, then draw in to the two strands that leave with the line.
-        const k = (i - 24) / 3;
-        const flare = reach * (0.3 - 0.17 * k);
+      nerves(i).forEach((spots, n) => {
+        const line = thread([[0.15, SPINE[i], 0], ...spots], side, n ? 0 : Math.max(2.2, size * 0.42));
+        // Slow enough to see it travel, but all the way out before the signal leaves the figure.
+        polys.push({ ...line, turn: true, kind: n ? KIND.nerve : KIND.branch, width: n ? 0.85 : 1.15, trig: u, speed: Math.max(11, 1.15 / (1 - u)) });
+      });
+      if (gathers && i === 27) {
+        // Either side of the line, between the feet and into the next figure.
         const strand = new Path().move(cx + side * 1.5, y);
-        strand.cubic(cx + side * 6, y + (h - y) * 0.3, cx + side * flare, y + (h - y) * 0.42, cx + side * flare * 0.86, y + (h - y) * 0.62);
-        strand.cubic(cx + side * flare * 0.72, y + (h - y) * 0.82, cx + side * JOIN, h - (h - y) * 0.14, cx + side * JOIN, h);
+        strand.cubic(cx + side * 2, y + (h - y) * 0.6, cx + side * JOIN, y + (h - y) * 0.7, cx + side * JOIN, h);
         // In step with the line, so all the tips reach the join together.
         polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
-        continue;
       }
-      const ex = cx + side * Math.cos(angle) * len;
-      const ey = y + Math.sin(angle) * len;
-      const root = new Path().move(cx + side * 1.5, y);
-      if (i < 19) root.quad(cx + side * len * 0.42, y + len * 0.04, ex, ey);
-      else root.cubic(cx + side * 4, y + len * 0.35, cx + side * 8, y + len * 0.6, ex, ey);
-      // Each root leaves the cord towards the viewer; its partner leaves away from it.
-      const depth = i < 19 ? len * 0.42 : Math.sin(i * 2.4 + side) * len * 0.12;
-      const curve = (pts: number[], end: number) => {
-        const last = pts.length / 2 - 1;
-        return Array.from({ length: last + 1 }, (_, k) => end * Math.sin(((k / last) * Math.PI) / 2));
-      };
-      polys.push({ pts: root.pts, z: curve(root.pts, depth), turn: true, kind: KIND.branch, width: i < 19 ? 1.1 : 0.95, trig: u, speed: rootSpeed });
-      if (i < 19) {
-        const back = new Path().move(cx + side * 1.5, y).quad(cx + side * len * 0.34, y + len * 0.02, cx + side * Math.cos(angle) * len * 0.8, y + Math.sin(angle) * len * 0.7);
-        polys.push({ pts: back.pts, z: curve(back.pts, -len * 0.5), turn: true, kind: KIND.branch, width: 0.8, trig: u, speed: rootSpeed });
-      }
-
-      // One twig per root, forking off two thirds of the way out.
-      const n = root.pts.length / 2;
-      const fi = Math.floor(n * 0.62);
-      const fx = root.pts[fi * 2];
-      const fy = root.pts[fi * 2 + 1];
-      const tx = root.pts[fi * 2 + 2] - fx;
-      const ty = root.pts[fi * 2 + 3] - fy;
-      const tl = Math.hypot(tx, ty) || 1;
-      const spread = side * (i < 19 ? 0.32 : -0.12);
-      const dx = (tx / tl) * Math.cos(spread) - (ty / tl) * Math.sin(spread);
-      const dy = (tx / tl) * Math.sin(spread) + (ty / tl) * Math.cos(spread);
-      const tlen = len * (i < 19 ? 0.16 : 0.12);
-      const twig = new Path().move(fx, fy).quad(fx + dx * tlen * 0.6, fy + dy * tlen * 0.4, fx + dx * tlen, fy + dy * tlen);
-      const twigZ = depth * Math.sin((0.62 * Math.PI) / 2);
-      polys.push({ pts: twig.pts, z: twig.pts.filter((_, k) => k % 2 === 0).map(() => twigZ), turn: true, kind: KIND.branch, width: 0.75, trig: u + 0.6 / rootSpeed, speed: rootSpeed * 1.4 });
     }
 
     // A vertebra: a ring around the cord, wider towards the lower back.
-    const r = i < 24 ? 8 + (i / 23) * 9 : 7;
+    const r = (i < 24 ? 0.55 + (i / 23) * 0.6 : 0.6) * size;
     const ring: number[] = [];
     const ringZ: number[] = [];
     for (let k = 0; k <= 28; k++) {
@@ -414,7 +528,9 @@ export function spine(w: number, h: number, lx: number): Figure {
     uEntry: uAt(levelLen[0]) * 0.9,
     uExit: uAt(exitStart),
     axis: cx,
-    anchors: { levels },
+    // A small body has its nerves so close together that it would go white all over.
+    warm: Math.min(70, size * 7),
+    anchors: { levels, head: 5.5 * size },
   };
 }
 

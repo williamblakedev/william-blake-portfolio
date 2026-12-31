@@ -181,7 +181,7 @@ function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
         next.set([nx, ny, nz], v * 3);
         a.set([side, u, p.trig, p.speed], v * 4);
         b.set([total, p.kind, p.width, sway], v * 4);
-        extra.set([p.seed ?? 0, p.turn ? 1 : 0, p.id ?? -1, p.ring ?? 0], v * 4);
+        extra.set([p.seed ?? 0, p.turn ? 1 : 0, p.id ?? -1, i >= (p.ringFrom ?? 0) ? (p.ring ?? 0) : 0], v * 4);
         v++;
       }
     }
@@ -492,7 +492,7 @@ export class Engine {
     let fig: F.Figure;
     switch (h.kind) {
       case "spine":
-        fig = F.spine(w, hgt, lx);
+        fig = F.spine(w, hgt, lx, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
         break;
       case "grid":
         fig = F.grid(w, hgt, lx, h.params.pole);
@@ -703,6 +703,7 @@ export class Engine {
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;
       u.uFade = fade;
+      if (fig.warm !== undefined) u.uWarm = fig.warm;
       if (fig.axis !== undefined) {
         u.uAxis = fig.axis;
         // The figure turns as you scroll through it, and leans a little towards the pointer.
@@ -766,7 +767,7 @@ export class Engine {
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
       this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();
