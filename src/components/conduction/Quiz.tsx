@@ -46,7 +46,7 @@ export function Quiz() {
           </div>
         )}
       </div>
-      <div className="mt-4 flex min-h-11 flex-wrap max-[899px]:min-h-[6.25rem] items-center gap-x-6">
+      <div className="mt-4 flex min-h-11 flex-wrap max-[899px]:min-h-0 items-center gap-x-6">
         <p role="status" className="text-[1.0625rem] text-ink-2">
           {picked === null ? null : <span key={at}>{`${picked === q.right ? quiz.yes : `${quiz.no} ${q.answers[q.right]}.`} ${q.why}`}</span>}
         </p>

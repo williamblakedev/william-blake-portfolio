@@ -1,4 +1,4 @@
-// Breaking the hero cable: press and hold, and it strains, snaps and goes
+// Breaking the line, in the hero's cable or on the line below it, down to the last section: press and hold, and it strains, snaps and goes
 // dark all the way down. Then the fibres find a way round the gap.
 
 export type BreakState = "whole" | "broken" | "mended";
@@ -8,8 +8,8 @@ const smooth = (v: number) => v * v * (3 - 2 * v);
 
 /** Seconds of holding before it snaps, how long it stays broken, and how long it takes to mend. */
 const SNAP = 0.85;
-const REST = 1.4;
-const HELD = 3;
+const REST = 3.4;
+const HELD = 4.4;
 const MEND = 4.4;
 /** A click is not a hold. */
 const CLICK = 0.18;
@@ -20,6 +20,8 @@ const run = (s: number) => (s <= 0 ? 0 : 1400 * s + 1800 * s * s);
 export class Break {
   /** Where on the cable's curve it broke. */
   at = 0.4;
+  /** Broken further down instead: how far along the page's line, in px. */
+  px: number | null = null;
   /** How far apart the ends are, and how far the fibres spread round the gap: 0 to 1. */
   cut = 0;
   splay = 0;
@@ -39,9 +41,19 @@ export class Break {
     private tell: (state: BreakState) => void,
   ) {}
 
-  press(at: number) {
+  get idle() {
+    return this.phase === "idle";
+  }
+
+  /** The light is out: from the snap until it starts to come back. */
+  get out() {
+    return this.dark > 0 && this.relit <= 0;
+  }
+
+  press(at: number, px: number | null = null) {
     if (this.still || this.phase !== "idle") return;
     this.at = at;
+    this.px = px;
     this.held = true;
     this.phase = "strain";
     this.strain = 0;
@@ -54,6 +66,7 @@ export class Break {
 
   /** The button: no holding needed. */
   trip(at: number) {
+    if (this.still || this.phase === "idle" || this.phase === "strain") this.px = null;
     if (this.still) {
       const broken = this.cut > 0;
       this.at = at;

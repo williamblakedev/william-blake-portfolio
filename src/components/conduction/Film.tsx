@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /** A silent recording of the real tool. It plays while it's on screen, and can be paused. */
@@ -35,7 +36,9 @@ export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; 
 
   return (
     <div>
-      <div className="film">
+      <div className={`film ${h > w ? "is-tall" : ""}`}>
+        {/* Not a poster: a film hidden at this size would still download that. A lazy picture waits until it's near the screen. */}
+        <Image src={`/work/${name}.webp`} alt="" fill unoptimized className="film-still" />
       <video
         ref={video}
         width={w}
@@ -44,7 +47,6 @@ export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; 
         loop
         playsInline
         preload="none"
-        poster={`/work/${name}.webp`}
         aria-label={label}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}

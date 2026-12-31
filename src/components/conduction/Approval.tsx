@@ -62,8 +62,10 @@ export function Approval({ onChange }: { onChange: (node: string, outcome: Outco
       <div aria-live="polite">
         {request ? (
           <>
-            <p className="readout mt-3 break-words text-ink">{request.call}</p>
-            <p className="mt-2 text-base leading-snug text-ink-2">{outcome === "waiting" ? request.why : request[outcome]}</p>
+            <p key={`${step}${outcome}`} className="approval-ask toy-in">
+              {outcome === "waiting" ? request.why : request[outcome]}
+            </p>
+            <p className="readout mt-3 break-words text-ink-2">{request.call}</p>
           </>
         ) : (
           <ol className="readout mt-3 space-y-1.5 text-ink-2">
@@ -77,7 +79,7 @@ export function Approval({ onChange }: { onChange: (node: string, outcome: Outco
         )}
       </div>
 
-      <div className="mt-4 flex gap-3">
+      <div className="mt-5 flex gap-3">
         {!request ? (
           <button type="button" className="approval-btn" onClick={restart}>
             Start again

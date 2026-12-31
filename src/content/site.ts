@@ -193,20 +193,17 @@ export const site = {
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I built an MCP plugin that lets Claude read and change a live platform. Production is read-only by default. Every change is previewed, needs a yes, is logged and can be rolled back. It's now in use beyond the engineering team.",
-        "That work is internal, so this is the same idea on my own gear: five MCP servers that let Claude look after my homelab. It has no shell, and it can't restart anything that isn't on its list.",
+        "At Dimension I built an MCP plugin that lets Claude change a live platform. Every change is previewed, needs a yes and can be rolled back. It's now in use beyond the engineering team.",
       ],
-      hint: {
-        pointer: "Hover or focus a server to see its limits.",
-        touch: "Tap a server to see its limits.",
-        rest: "The ticks on each line are the allowlist checks, one at each end.",
-      },
+      homelab: "That work is internal, so this is the same idea on my homelab, with made-up requests.",
+      hint: { pointer: "Hover a server to see its limits.", touch: "Tap a server to see its limits." },
       hub: "Claude",
       href: "https://github.com/williamblakedev/homelab-mcp",
       demo: {
         label: "Demo: approve or reject what Claude asks to do",
         asks: "Claude is asking you",
         logTitle: "Your log",
+        // Under the demo on the services page.
         note: "A demo with made-up requests. The pattern is the one I build at work: nothing changes without a yes.",
         requests: [
           {
@@ -306,7 +303,7 @@ export const site = {
         title: "A quick round, about this page",
         questions: [
           { ask: "How many levels does the ISNCSCI exam test?", answers: ["12", "28", "33"], right: 1, why: "C2 down to S4-5." },
-          { ask: "What can Claude run in my homelab?", answers: ["Only what's on its list", "Any command"], right: 0, why: "There's no shell to call." },
+          { ask: "What can Claude run in my homelab?", answers: ["What's on its list", "Anything"], right: 0, why: "There's no shell to call." },
           { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He's slow to reply on LinkedIn." },
         ],
         yes: "Right.",
@@ -359,10 +356,7 @@ export const site = {
     },
     record: {
       // By how many things the visitor broke.
-      titles: ["You haven't broken anything yet.", "You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
-      none: "Four things on this page can be broken:",
-      // Without WebGL, only the lab report can be.
-      noneWithoutGl: "One thing on this page can be broken:",
+      titles: ["You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
       some: "Here's what happened each time.",
       line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out." },
       reading: { name: "The lab report", did: "You misread" },

@@ -96,6 +96,7 @@ uniform float uBase; // px of line before this figure, so the shimmer runs on un
 uniform vec2 uLead; // where the line fades in out of a cable, or away into one
 uniform float uCut;
 uniform vec2 uOut; // px along the whole line with no light in it
+uniform vec3 uSnap; // where it's being broken by hand, half the gap in px, and the strain on it
 uniform float uLen; // px of main line in this figure
 uniform float uTime;
 uniform float uOpacity;
@@ -173,6 +174,13 @@ void main() {
       col += uAmber * (0.78 * litCore + 0.26 * litGlow) * shimmer;
     }
     col += uHot * heat * (1.2 * litCore + 1.0 * litGlow);
+  }
+
+  if (isMain && (uSnap.y > 0.0 || uSnap.z > 0.0)) {
+    float off = abs(uBase + vU * vLen - uSnap.x);
+    if (off < uSnap.y) discard;
+    // It glows where it's about to give, and at both loose ends.
+    col += uHot * uSnap.z * exp(-max(off - uSnap.y, 0.0) / 22.0) * (1.6 * core + 1.5 * glow);
   }
 
   if (conducts && uOut.y > uOut.x) {

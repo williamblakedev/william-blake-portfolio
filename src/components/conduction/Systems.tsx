@@ -150,11 +150,13 @@ export function Systems() {
       pin
       dock={<Approval onChange={onChange} />}
     >
-      <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
-        <span className="[@media(hover:none)]:hidden">{c.hint.pointer}</span>
-        <span className="hidden [@media(hover:none)]:inline">{c.hint.touch}</span> {c.hint.rest}
+      <p className="rise prose-body mt-5 max-w-[36rem]">
+        {c.homelab}{" "}
+        <span className="gl-only">
+          <span className="[@media(hover:none)]:hidden">{c.hint.pointer}</span>
+          <span className="hidden [@media(hover:none)]:inline">{c.hint.touch}</span>
+        </span>
       </p>
-      <p className="rise mt-6 max-w-[34rem] text-base leading-relaxed text-ink-2">{c.demo.note}</p>
       <p className="mt-8">
         <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
           homelab-mcp on GitHub

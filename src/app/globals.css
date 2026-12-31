@@ -311,22 +311,6 @@ body {
   align-items: center;
 }
 
-html[data-gl="off"] [data-needs-gl],
-html:not([data-gl="off"]) [data-without-gl] {
-  display: none;
-}
-
-/* The figures stopped part way: the rows keep their place, but there's nothing to break. */
-html[data-gl="lost"] [data-needs-gl] .link {
-  visibility: hidden;
-}
-
-@media (scripting: none) {
-  #record {
-    display: none;
-  }
-}
-
 /* A post, led by a large number. */
 .post-row {
   display: grid;
@@ -777,7 +761,7 @@ html:not([data-gl="on"]) .gl-room {
   inset-inline: 0;
   bottom: clamp(16px, 4vh, 40px);
   margin-inline: auto;
-  width: min(100% - 2 * var(--gut), 28rem);
+  width: min(100% - 2 * var(--gut), 35rem);
 }
 
 .approval {
@@ -786,6 +770,19 @@ html:not([data-gl="on"]) .gl-room {
   background: var(--bg-raise);
   padding: 1.1rem 1.25rem 1.25rem;
   box-shadow: 0 0 60px -20px rgba(255, 122, 46, 0.35);
+}
+
+/* The question is the biggest thing on the panel: it's the visitor's to answer. */
+.approval-ask {
+  margin-top: 0.9rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: clamp(1.3rem, 0.95rem + 0.95vw, 1.95rem);
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ink);
 }
 
 .approval-btn {
@@ -1179,7 +1176,7 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 
   .toy-ask {
-    min-height: 11rem;
+    min-height: 0;
   }
 }
 
@@ -1501,7 +1498,13 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   box-shadow: 0 50px 90px -40px rgba(23, 19, 14, 0.55);
 }
 
+.film-still {
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+
 .film video {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -1549,6 +1552,21 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
     aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: 100% 50%;
+  }
+
+  /* Filmed at phone size: shown whole, like a phone on the page. */
+  .film.is-tall {
+    margin-inline: 0;
+    border-radius: 18px;
+  }
+
+  .film.is-tall video {
+    /* Its own shape, before it has loaded. */
+    aspect-ratio: 780 / 1328;
+  }
+
+  .film.is-tall + .film-btn {
+    margin-right: 0;
   }
 }
 
@@ -1792,6 +1810,52 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 @media print, (forced-colors: active) {
   .name-light {
     display: none;
+  }
+}
+
+/* ---------- The line is broken (engine.ts) ---------- */
+
+/* The colour goes out of everything at once, and the blacks and whites fade a little. Two sheets over the page do it: the first takes the colour, the second washes out what's left. Not backdrop-filter, which didn't show in Firefox or WebKit. */
+html[data-power]::before,
+html[data-power]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  animation: colour-out 0.4s ease-out both;
+}
+
+html[data-power]::before {
+  background: #808080;
+  mix-blend-mode: saturation;
+}
+
+html[data-power]::after {
+  background: rgba(160, 160, 160, 0.1);
+}
+
+html[data-power="back"]::before,
+html[data-power="back"]::after {
+  animation: colour-back 1.4s ease-in-out both;
+}
+
+@media print, (forced-colors: active) {
+  html[data-power]::before,
+  html[data-power]::after {
+    content: none;
+  }
+}
+
+@keyframes colour-out {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes colour-back {
+  to {
+    opacity: 0;
   }
 }
 
