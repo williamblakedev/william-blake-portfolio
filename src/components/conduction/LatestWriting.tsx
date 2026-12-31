@@ -5,7 +5,7 @@ import { Rail } from "./Rail";
 
 export function LatestWriting() {
   return (
-    <section id="writing" aria-labelledby="writing-title" className="relative py-[12vh]">
+    <section id="writing" aria-labelledby="writing-title" className="relative py-[8vh]">
       <Rail />
       <div className="col-wide">
         <h2 id="writing-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
@@ -14,7 +14,7 @@ export function LatestWriting() {
         <ol className="mt-12">
           {posts.slice(0, 3).map((post) => (
             <li key={post.slug} className="rise">
-              <article data-light="rule" className="ledger">
+              <article data-light="rule" data-branch="rule" className="ledger">
                 <p className="readout pt-1 text-ink-3">
                   <time dateTime={post.published}>{formatDate(post.published)}</time>
                 </p>

@@ -59,7 +59,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       e.preventDefault();
       engine?.dispose();
       engine = null;
-      delete root.dataset.gl;
+      root.dataset.gl = "off";
     };
 
     // No test context here: making one blocks the page. If WebGL fails, the engine throws and the CSS rail stays.
@@ -81,8 +81,10 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
         })
         .catch(() => {
           light?.dispose();
-          delete root.dataset.gl;
+          if (!cancelled) root.dataset.gl = "off";
         });
+    } else {
+      root.dataset.gl = "off";
     }
 
     return () => {

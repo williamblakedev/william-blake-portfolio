@@ -2,10 +2,16 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
 const JOIN = 15;
+
+/** Where the lines from the servers pass either side of the approval panel (28rem wide) on their way to Clinx. */
+const PASSING = [274, 260];
+const passing = (w: number, i: number) => Math.min(PASSING[i], w / 2 - 6 - i * 10);
+/** Narrower than this, they would run through the servers' names. */
+const passes = (w: number, lx: number) => joined(w, lx) && w >= 640;
 
 /** The figure is centred on the line, so strands can cross into it. On phones text sits in between. */
 const joined = (w: number, lx: number) => Math.abs(lx - w / 2) < 1;
@@ -52,6 +58,8 @@ export type Figure = {
   /** x of the vertical axis that `turn` lines rotate around. */
   axis?: number;
 };
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 const STEP = 3; // px between samples
 
@@ -159,15 +167,59 @@ function circle(cx: number, cy: number, r: number) {
 
 // ---------------------------------------------------------------------------
 
-export function rail(_w: number, h: number, lx: number): Figure {
+/** Something beside the line for it to reach out to: where it is, and how far along the branch runs. */
+export type Row = { y: number; near: number; far: number };
+
+export function rail(_w: number, h: number, lx: number, rows: readonly Row[] = []): Figure {
   const p = new Path().move(lx, 0).line(lx, h);
+  const polys: Poly[] = [{ pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
+  for (const { y, near, far } of rows) {
+    // Leaves the line a little above the row, bends onto it and runs out along it.
+    const from = Math.max(0, y - 46);
+    const bend = near < lx ? Math.max(near, lx - 46) : lx;
+    const twig = new Path().move(lx, from).cubic(lx, y - (y - from) * 0.35, lx - (lx - bend) * 0.35, y, bend, y).line(far, y);
+    polys.push({ pts: twig.pts, kind: KIND.twig, width: 1.1, trig: from / h, speed: h / 260 });
+  }
   return {
-    polys: [{ pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }],
+    polys,
     uEntry: 0,
     uExit: 1,
     anchors: {},
   };
 }
+
+/**
+ * The line through Clinx. On desktop it takes in the lines that came down from
+ * the servers, and below the table its row rules close up into the nerve's first levels.
+ * `above` and `below` are the empty space either side of the table.
+ */
+export function clinx(w: number, h: number, lx: number, above: number, below: number): Figure {
+  const fig = rail(w, h, lx);
+  if (!joined(w, lx)) return fig;
+  const meet = above * 0.82;
+  for (const side of passes(w, lx) ? [-1, 1] : []) {
+    for (const i of [0, 1]) {
+      const x = lx + side * passing(w, i);
+      const p = new Path().move(x, 0).cubic(x, meet * 0.55, lx, meet * 0.3, lx, meet);
+      fig.polys.push({ pts: p.pts, kind: KIND.strand, width: 1, trig: 0, speed: h / meet });
+    }
+  }
+  const room = Math.max(0, below - 28);
+  const count = Math.min(9, Math.floor(room / 9));
+  for (let k = 0; k < count; k++) {
+    const t = k / Math.max(1, count - 1);
+    // Rows get closer together and shorter on the way down.
+    const y = h - room * (1 - t) ** 1.5 - 5;
+    const half = LEVEL_HALF + (w * 0.4 - LEVEL_HALF) * (1 - t) ** 2.4;
+    for (const side of [-1, 1]) {
+      fig.polys.push({ pts: new Path().move(lx, y).line(lx + side * half, y).pts, kind: KIND.twig, width: 1, trig: y / h, speed: h / 90 });
+    }
+  }
+  return fig;
+}
+
+/** Half the width of the short rows that lead into the nerve. Its labels start just outside this. */
+const LEVEL_HALF = 11;
 
 /**
  * The ending: the hero cable turned around. The curve runs from the far end,
@@ -223,6 +275,15 @@ export function spine(w: number, h: number, lx: number): Figure {
   const reach = Math.min(w * 0.42, 340);
   const gathers = joined(w, lx);
   const levels: Level[] = [];
+
+  if (gathers) {
+    // The last of the rows from Clinx, down to the first level.
+    for (let y = 9; y < yTop - 8; y += 14) {
+      for (const side of [-1, 1]) {
+        polys.push({ pts: new Path().move(cx, y).line(cx + side * LEVEL_HALF, y).pts, kind: KIND.twig, width: 1, trig: y / total, speed: total / 60 });
+      }
+    }
+  }
 
   LEVELS.forEach((label, i) => {
     const y = levelYs[i];
@@ -350,6 +411,7 @@ export function grid(w: number, h: number, lx: number): Figure {
   }
   const exitStart = main.mark();
   const iLast = main.pts.length / 2 - 1;
+  const crossings = joined(w, lx);
   // Down-lead on the last pole, then underground back to the line column.
   const dx = xs[count - 1] + 9;
   main.line(dx, top + 26).line(dx, base);
@@ -398,7 +460,26 @@ export function grid(w: number, h: number, lx: number): Figure {
     polys.push({ pts: c.pts, kind: KIND.branch, width: 1, trig: uFirst, speed: sideSpeed, sway: (i) => cs(i) * 1.15 });
   }
 
-  if (joined(w, lx)) {
+  if (crossings) {
+    // At the last pole they come down beside the line, and all three leave as one.
+    const n = main.pts.length / 2;
+    for (const side of [-1, 1]) {
+      const pts: number[] = [];
+      for (let i = iLast; i < n; i++) {
+        const a = Math.max(iLast + 1, i - 1) * 2;
+        const b = Math.min(n - 1, Math.max(iLast + 2, i + 1)) * 2;
+        const tx = main.pts[b] - main.pts[a];
+        const ty = main.pts[b + 1] - main.pts[a + 1];
+        const tl = Math.hypot(tx, ty) || 1;
+        const down = clamp01((main.pts[i * 2 + 1] - base) / (h - base));
+        // Both on the far side of the line, clear of the pole's label.
+        const off = -(side < 0 ? 6 : 12) * (1 - down * down * (3 - 2 * down));
+        if (main.pts[i * 2 + 1] < top + 60) continue;
+        if (!pts.length) pts.push(xs[count - 1] + side * arm, armY);
+        pts.push(main.pts[i * 2] + (ty / tl) * off, main.pts[i * 2 + 1] - (tx / tl) * off);
+      }
+      polys.push({ pts, kind: KIND.strand, width: 0.9, trig: uAt(exitStart), speed: 1 / (1 - uAt(exitStart)) });
+    }
     // The other two conductors come down from the nerve beside the line, spreading to the crossarm.
     for (const side of [-1, 1]) {
       const pts: number[] = [];
@@ -544,6 +625,19 @@ export function systems(
     polys.push({ pts: circle(nx, ny, 7), ring: 7, id: i, kind: KIND.branch, width: 1.4, trig: nodeTrig, speed: 160 });
     polys.push({ pts: circle(nx, ny, 2.5), ring: 2.5, id: i, kind: KIND.branch, width: 2.4, trig: nodeTrig, speed: 200 });
     polys.push({ pts: circle(nx, ny, 15), ring: 15, kind: KIND.frame, width: 0.7, trig: nodeTrig - 0.05, speed: 20 });
+
+    if (passes(w, lx)) {
+      // Each server's line comes back down. The lowest one joins the main line
+      // straight away, the others go round the panel and join it in Clinx.
+      const back = new Path().move(nx, ny + 16);
+      if (i === 2) back.cubic(nx, ny + 60, cx, ny + 20, cx, Math.min(h, ny + 110));
+      else {
+        const ex = cx + Math.sign(nx - cx) * passing(w, i === 1 || i === 3 ? 0 : 1);
+        back.cubic(nx, ny + (h - ny) * 0.4, ex, ny + (h - ny) * 0.45, ex, h);
+      }
+      const until = i === 2 ? Math.min(1, exitU + ((ny + 110 - hy) / (h - hy)) * (1 - exitU)) : 1;
+      polys.push({ pts: back.pts, kind: KIND.strand, width: 1, trig: nodeTrig, speed: 1 / Math.max(0.05, until - nodeTrig) });
+    }
 
     return { id: n.id, x: nx, y: ny, u: nodeTrig, side: Math.cos(a) >= 0 ? 1 : -1 };
   });

@@ -4,7 +4,7 @@ import { Glow } from "./glow";
 import type { Light, Signal } from "./light";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
-export type StageKind = "hero" | "rail" | "spine" | "grid" | "systems" | "ending";
+export type StageKind = "hero" | "rail" | "clinx" | "spine" | "grid" | "systems" | "ending";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
 
@@ -81,6 +81,28 @@ function locate(at: Float32Array, d: number): [number, number, number] {
 function pointAt({ pts, at }: Measured, d: number): [number, number] {
   const [lo, hi, k] = locate(at, d);
   return [pts[lo * 2] + (pts[hi * 2] - pts[lo * 2]) * k, pts[lo * 2 + 1] + (pts[hi * 2 + 1] - pts[lo * 2 + 1]) * k];
+}
+
+/** Where something in a rail's section is, in the rail's own px. Layout position, not what's on screen: it may still be sliding into place. */
+function placed(rail: HTMLElement, el: HTMLElement) {
+  let x = -rail.offsetLeft;
+  let y = -rail.offsetTop;
+  for (let e: HTMLElement | null = el; e && e !== rail.parentElement; e = e.offsetParent as HTMLElement | null) {
+    x += e.offsetLeft;
+    y += e.offsetTop;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+/** Everything in this rail's section marked `data-branch`. */
+function rowsIn(rail: HTMLElement, lx: number): F.Row[] {
+  return [...rail.parentElement!.querySelectorAll<HTMLElement>("[data-branch]")].map((el) => {
+    const { x, y, w, h } = placed(rail, el);
+    const right = x + w;
+    // A photo is met at its edge. A row's rule is followed along its length.
+    if (el.dataset.branch === "edge") return { y: y + h / 2, near: right, far: right };
+    return { y: y + 0.5, near: Math.min(right, lx - 40), far: x };
+  });
 }
 
 function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
@@ -259,6 +281,7 @@ export class Engine {
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     window.addEventListener("blur", this.onLeave);
+    document.fonts.addEventListener("loadingdone", this.onFonts);
   }
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
@@ -282,6 +305,7 @@ export class Engine {
     window.removeEventListener("pointerdown", this.onDown);
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
+    document.fonts.removeEventListener("loadingdone", this.onFonts);
     for (const l of this.live.values()) l.mesh?.dispose();
     this.live.clear();
     this.fibreMesh.dispose();
@@ -307,6 +331,11 @@ export class Engine {
     this.mouse.x = e.clientX;
     this.mouse.y = e.clientY;
     this.mouse.target = 1;
+  };
+
+  /** Late fonts can move the rows the lines reach for without resizing the stage, so measure again. */
+  private onFonts = () => {
+    for (const l of this.live.values()) l.w = -1;
   };
 
   private onLeave = () => {
@@ -388,8 +417,14 @@ export class Engine {
       case "systems":
         fig = F.systems(w, hgt, lx, h.nodes ?? []);
         break;
+      case "clinx":
+        {
+          const table = placed(h.el!, h.el!.parentElement!.querySelector<HTMLElement>(".reading")!);
+          fig = F.clinx(w, hgt, lx, table.y, hgt - table.y - table.h);
+        }
+        break;
       default:
-        fig = F.rail(w, hgt, lx);
+        fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx));
     }
     l.fig = fig;
     l.path = measured(fig.polys.find((p) => p.kind === F.KIND.main)!.pts);
@@ -540,7 +575,7 @@ export class Engine {
       const fig = l.fig!;
       let draw = 2;
       let fade = 1;
-      if (h.kind === "rail") {
+      if (h.kind === "rail" || h.kind === "clinx") {
         const before = shown[shown.length - 1];
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
         l.head = Math.max(at - r.top, lead);
@@ -560,7 +595,7 @@ export class Engine {
         l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
-      if (h.kind !== "rail") l.head = l.signal * l.len;
+      if (h.kind !== "rail" && h.kind !== "clinx") l.head = l.signal * l.len;
       u.uSignal = l.signal;
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;

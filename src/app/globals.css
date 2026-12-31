@@ -335,6 +335,50 @@ html:not([data-gl="on"]) .gl-only {
   display: none !important;
 }
 
+/* ---------- The ending ---------- */
+
+/* On phones the cable runs below the links. `ending` in figures.ts uses the same height. */
+.cable-room {
+  padding-bottom: 7vh;
+}
+
+@media (max-width: 899px) {
+  .cable-room {
+    padding-bottom: clamp(320px, 60vw, 480px);
+  }
+
+  html[data-gl="off"] .cable-room {
+    padding-bottom: 12vh;
+  }
+}
+
+/* The last thing the light reaches: it runs along under the address, then stays. A plain bar, as a moving gradient stalls Chrome. */
+.email-line {
+  position: relative;
+}
+
+.email-line::after {
+  content: "";
+  position: absolute;
+  /* On top of the link's own underline. */
+  inset: auto 0 0.17em;
+  height: 2px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.email-line[data-lit]::after {
+  transform: none;
+  transition: transform 0.9s cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-line[data-lit]::after {
+    transition: none;
+  }
+}
+
 /* ---------- The approval panel ---------- */
 
 .stage-dock {

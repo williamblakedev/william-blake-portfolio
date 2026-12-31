@@ -9,6 +9,7 @@
 // 4 branch conducts like main, never shows the cut gap
 // 5 far    scenery in the distance, always faint
 // 6 strand conducts like a branch, but crosses into the next figure: never fades or draws in
+// 7 twig   conducts like a branch, thinning out to nothing along its length
 
 export const lineVertex = /* glsl */ `
 attribute vec3 position;
@@ -118,7 +119,7 @@ bool isKind(float k) { return abs(vKind - k) < 0.5; }
 
 void main() {
   bool isMain = isKind(0.0);
-  bool conducts = isMain || isKind(2.0) || isKind(4.0) || isKind(6.0);
+  bool conducts = isMain || isKind(2.0) || isKind(4.0) || isKind(6.0) || isKind(7.0);
   bool always = isMain || isKind(6.0);
   float px = abs(vPx);
   float core = 1.0 - smoothstep(vCore - 0.7, vCore + 0.7, px);
@@ -194,6 +195,7 @@ void main() {
   // Structure dissolves as a chapter ends; the line itself carries on.
   float fade = always ? 1.0 : uFade;
   float lead = clamp((vU - uLead.x) / (uLead.y - uLead.x), 0.0, 1.0);
+  if (isKind(7.0)) fade *= pow(1.0 - vU, 1.4);
   if (isMain) fade *= lead * lead * (3.0 - 2.0 * lead);
   gl_FragColor = vec4(col * vDepth * fade * uOpacity, 1.0);
 }
@@ -341,7 +343,8 @@ void main() {
   // The signal runs out along every fibre at once.
   col += (uAmber * 0.3 * exp(-max(past, 0.0) * 9.0) + uHot * 0.4 * exp(-max(past, 0.0) * 60.0)) * lit * smoothstep(0.0, 0.18, uFront) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
   col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
-  col += uHot * vRing * (core + glow) * 1.4;
+  // The ending curls round the pointer, so a pulse there meets the whole bend at once: keep it softer.
+  col += uHot * vRing * (core + glow) * (uFlow > 0.0 ? 1.4 : 0.3);
   // Where the fibres converge they stack additively; scale them back, then let
   // them go. By the end only the strand drawn with the line's own shader is left.
   float tail = smoothstep(0.62, 0.97, vT);

@@ -4,7 +4,7 @@ import { Rail } from "./Rail";
 export function Answers() {
   const { answers } = site.conduction;
   return (
-    <section id="answers" aria-labelledby="answers-title" className="relative py-[12vh]">
+    <section id="answers" aria-labelledby="answers-title" className="relative py-[8vh]">
       <Rail />
       <div className="col-text">
         <h2 id="answers-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
