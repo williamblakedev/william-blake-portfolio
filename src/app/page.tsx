@@ -8,6 +8,7 @@ import { LatestWriting } from "@/components/conduction/LatestWriting";
 import { MoreWork } from "@/components/conduction/MoreWork";
 import { Nerve } from "@/components/conduction/Nerve";
 import { ConductionRoot } from "@/components/conduction/Root";
+import { Record } from "@/components/conduction/Record";
 import { Systems } from "@/components/conduction/Systems";
 import { Thesis } from "@/components/conduction/Thesis";
 import { personId, site } from "@/content/site";
@@ -52,6 +53,7 @@ export default function Home() {
         <LatestWriting />
         <Background />
         <Answers />
+        <Record />
         <Contact />
       </main>
     </ConductionRoot>

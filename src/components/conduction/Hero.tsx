@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
+import { getBroken, noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
 
 function HeroLink() {
@@ -16,7 +17,14 @@ function HeroLink() {
 
 export function Hero() {
   const [state, setState] = useState<BreakState>("whole");
-  const { elRef, handleRef } = useStage("hero", { onBreak: setState });
+  const { elRef, handleRef } = useStage("hero", {
+    onBreak: (next) => {
+      setState(next);
+      if (next === "broken") noteBroken({ line: "out" });
+      // A lost context also reports "whole", with nothing drawn as broken any more.
+      else if (getBroken().line === "out") noteBroken({ line: "mended" });
+    },
+  });
   const { hero } = site.conduction;
 
   return (

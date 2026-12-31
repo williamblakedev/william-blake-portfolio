@@ -170,15 +170,46 @@ function circle(cx: number, cy: number, r: number) {
 /** Something beside the line for it to reach out to: where it is, and how far along the branch runs. */
 export type Row = { y: number; near: number; far: number };
 
-export function rail(_w: number, h: number, lx: number, rows: readonly Row[] = []): Figure {
-  const p = new Path().move(lx, 0).line(lx, h);
-  const polys: Poly[] = [{ pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
-  for (const { y, near, far } of rows) {
+/** Half the height of the way round a break. */
+const SCAR = 62;
+
+export function rail(w: number, h: number, lx: number, rows: readonly Row[] = [], scars: readonly number[] = []): Figure {
+  const p = new Path().move(lx, 0);
+  const polys: Poly[] = [];
+  // On phones the line runs down the screen's edge, so it can only go round on the inside.
+  const roomy = joined(w, lx);
+  const out = roomy ? 25 : -11;
+  const gaps = scars.map((y) => ({ y, from: y - SCAR, len: 0 }));
+  const twigs = rows.map((row) => ({ ...row, from: Math.max(0, row.y - 46), len: 0 }));
+  // Top to bottom, noting how far along the line each thing starts.
+  for (const stop of [...gaps, ...twigs].sort((a, b) => a.from - b.from)) {
+    if (stop.from > p.last[1]) p.line(lx, stop.from);
+    stop.len = p.mark();
+    if ("near" in stop) continue;
+    const { y } = stop;
+    p.cubic(lx, y - SCAR * 0.45, lx + out, y - SCAR * 0.6, lx + out, y).cubic(lx + out, y + SCAR * 0.6, lx, y + SCAR * 0.45, lx, y + SCAR);
+  }
+  p.line(lx, h);
+  const total = p.total();
+  polys.push({ pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 });
+  for (const { y, near, far, from, len } of twigs) {
     // Leaves the line a little above the row, bends onto it and runs out along it.
-    const from = Math.max(0, y - 46);
     const bend = near < lx ? Math.max(near, lx - 46) : lx;
     const twig = new Path().move(lx, from).cubic(lx, y - (y - from) * 0.35, lx - (lx - bend) * 0.35, y, bend, y).line(far, y);
-    polys.push({ pts: twig.pts, kind: KIND.twig, width: 1.1, trig: from / h, speed: h / 260 });
+    polys.push({ pts: twig.pts, kind: KIND.twig, width: 1.1, trig: len / total, speed: total / 260 });
+  }
+  for (const { y, from, len } of gaps) {
+    // Where it ran before: two loose ends that don't conduct any more.
+    for (const side of [-1, 1]) {
+      const end = new Path().move(lx, y + side * SCAR * 0.72).cubic(lx, y + side * SCAR * 0.5, lx, y + side * 22, lx - side * 5, y + side * 12);
+      polys.push({ pts: end.pts, kind: KIND.frame, width: 2.6, trig: 0, speed: 1 });
+    }
+    // Finer fibres take the long way. They part from the line a little below the scar's top and join it a little above the end, so the light doesn't double up there.
+    for (const reach of roomy ? [-24, -36] : [-17]) {
+      const side = Math.sign(reach) * 2;
+      const f = new Path().move(lx + side, from + 9).cubic(lx + side * 3, y - SCAR * 0.5, lx + reach, y - SCAR * 0.6, lx + reach, y).cubic(lx + reach, y + SCAR * 0.6, lx + side * 3, y + SCAR * 0.5, lx + side, y + SCAR - 9);
+      polys.push({ pts: f.pts, kind: KIND.strand, width: 1, trig: len / total, speed: total / f.total() });
+    }
   }
   return {
     polys,

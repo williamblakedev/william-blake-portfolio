@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/content/site";
 import type { Level } from "@/lib/conduction/figures";
 import type { FrameInfo } from "@/lib/conduction/engine";
+import { noteBroken } from "@/lib/broken";
 import { Chapter, Stack } from "./Chapter";
 import { useStage } from "./Root";
 
@@ -62,7 +63,10 @@ export function Nerve() {
     if (h && levels.length) h.params.cut = cut === null ? 1 : (levels[cut].u + levels[cut + 1].u) / 2;
   }, [levels, cut, handleRef]);
 
-  const applyCut = (idx: number | null) => setCut(idx);
+  const applyCut = (idx: number | null) => {
+    setCut(idx);
+    if (idx !== null) noteBroken({ cord: levels[idx].label });
+  };
 
   const nearest = (clientY: number, rectTop: number) => {
     const y = clientY - rectTop;

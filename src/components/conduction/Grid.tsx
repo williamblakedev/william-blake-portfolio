@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import type { Pole } from "@/lib/conduction/figures";
 import type { FrameInfo } from "@/lib/conduction/engine";
+import { noteBroken } from "@/lib/broken";
 import { Chapter, Stack } from "./Chapter";
 import { useStage } from "./Root";
 
@@ -87,6 +88,7 @@ export function Grid() {
     const next = poles?.[i].fault ? -1 : i;
     picked.current = { pole: i, from: -2 };
     setTouched(true);
+    if (next >= 0) noteBroken({ pole: next + 1 });
     if (handleRef.current) handleRef.current.params.pole = next;
   };
 

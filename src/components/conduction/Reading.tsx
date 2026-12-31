@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
+import { noteBroken } from "@/lib/broken";
 
 /** The row that starts out misread, as it was in the real sample. */
 const START = site.conduction.clinx.reading.rows.findIndex((r) => r.test === "Urea");
@@ -21,7 +22,10 @@ export function Reading() {
   const last = useRef(START);
 
   const choose = (i: number | null) => {
-    if (i !== null) last.current = i;
+    if (i !== null) {
+      last.current = i;
+      noteBroken({ reading: c.rows[i].test });
+    }
     // Hold the space a flagged row needs, or the page below would jump up when it's corrected.
     const figure = figureRef.current;
     if (figure) figure.style.minHeight = i === null ? `${figure.offsetHeight}px` : "";
