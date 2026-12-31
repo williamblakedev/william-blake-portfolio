@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { Carry } from "@/components/Carry";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PageLine } from "@/components/PageLine";
@@ -121,6 +122,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <Footer />
+        <Carry />
         <Analytics />
       </body>
     </html>

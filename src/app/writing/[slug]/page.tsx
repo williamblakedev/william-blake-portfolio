@@ -94,9 +94,8 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
                   href={`/writing/${other.slug}`}
                   className="font-display text-xl font-bold tracking-tight [font-variation-settings:'wdth'_112] title-link"
                 >
-                  <ViewTransition name={`post-${other.slug}`} share="title" default="none">
-<span className="inline-block">{other.title}</span>
-</ViewTransition>
+                  {/* No shared name here: coming from the list, these titles would fly across the page too. */}
+                  {other.title}
                 </Link>
                 <p className="readout mt-2 text-ink-3">
                   <time dateTime={other.published}>{formatDate(other.published)}</time>

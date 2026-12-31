@@ -1,0 +1,138 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef } from "react";
+
+/** Where the signal rests on screen, as in PageLine.tsx and engine.ts. */
+const HEAD_AT = 0.6;
+/** At the top of the home page the cable comes in from the side, and its words are where the line would be. So the light stops above them. */
+const HOME_AT = 0.15;
+/** The bend from a link onto the line. */
+const BEND = 46;
+/** Length of the light, the same as the tip it turns into. */
+const TAIL = 180;
+/** Stop waiting for a page that never comes. */
+const GIVE_UP = 8000;
+
+/** Along under the link, round the bend, then up or down the line to where the signal rests. */
+function route(link: DOMRect, lx: number, rest: number) {
+  const y = link.bottom - 8;
+  const side = link.left + link.width / 2 < lx ? -1 : 1;
+  const start = side < 0 ? link.left : link.right;
+  const turn = Math.min(BEND, Math.abs(lx - start));
+  const way = rest >= y ? 1 : -1;
+  const drop = Math.min(BEND, Math.abs(rest - y));
+  return `M${start} ${y}H${lx + side * turn}C${lx + side * turn * 0.35} ${y} ${lx} ${y + way * drop * 0.35} ${lx} ${y + way * drop}V${rest}`;
+}
+
+/** The page a click is about to open here, if it opens one here. `path` is this page's for a link within it. */
+function target(e: MouseEvent): { link: Element; path: string; rest: number } | null {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
+  if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return null;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || /\.\w+$/.test(url.pathname)) return null;
+  return { link, path: url.pathname, rest: window.innerHeight * (url.pathname === "/" && !url.hash ? HOME_AT : HEAD_AT) };
+}
+
+/**
+ * Between pages, light runs from the link you chose onto the line and carries
+ * on down it as the new page comes up. It never holds the page back: the click
+ * goes straight through, and if the page is slow the light waits on the line.
+ */
+export function Carry() {
+  const pathname = usePathname();
+  const ref = useRef<SVGSVGElement>(null);
+  const trip = useRef<{ path: string; run: Promise<unknown> } | null>(null);
+  const shown = useRef(pathname);
+
+  useEffect(() => {
+    const svg = ref.current!;
+    let giveUp = 0;
+    const clear = () => {
+      clearTimeout(giveUp);
+      trip.current = null;
+      delete svg.dataset.on;
+      for (const a of svg.getAnimations({ subtree: true })) a.cancel();
+    };
+    const onClick = (e: MouseEvent) => {
+      const to = target(e);
+      if (!to) return;
+      // This also calls off any page that was still on its way.
+      clear();
+      if (to.path === location.pathname || window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
+      const line = document.querySelector(".page-line") ?? document.getElementById("line-ref");
+      if (!line) return;
+      // Shown first: a hidden path has no length to measure.
+      svg.dataset.on = "run";
+      const paths = [...svg.querySelectorAll("path")];
+      const d = route(to.link.getBoundingClientRect(), line.getBoundingClientRect().left, to.rest);
+      for (const p of paths) p.setAttribute("d", d);
+      const length = paths[0].getTotalLength();
+      const duration = Math.min(700, Math.max(380, length * 0.62));
+      const runs = paths.map((p) => {
+        p.style.strokeDasharray = `${TAIL} ${length + TAIL}`;
+        return p.animate([{ strokeDashoffset: TAIL }, { strokeDashoffset: TAIL - length }], { duration, easing: "cubic-bezier(0.25, 0.45, 0.25, 1)", fill: "forwards" }).finished;
+      });
+      const mine = { path: to.path, run: Promise.all(runs).then(() => svg.dataset.on === "run" && (svg.dataset.on = "wait")).catch(() => {}) };
+      trip.current = mine;
+      giveUp = window.setTimeout(() => trip.current === mine && clear(), GIVE_UP);
+    };
+    // Before the link's own handler, which cancels the click to change the page itself.
+    window.addEventListener("click", onClick, true);
+    // Back from a page outside the app, such as Clinx: the browser may bring this one back as it was left.
+    const onShow = (e: PageTransitionEvent) => e.persisted && clear();
+    window.addEventListener("pageshow", onShow);
+    window.addEventListener("popstate", clear);
+    return () => {
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("pageshow", onShow);
+      window.removeEventListener("popstate", clear);
+      clear();
+    };
+  }, []);
+
+  // In the same frame as the new page, so it never shows at full brightness first.
+  useLayoutEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    const going = trip.current;
+    if (!going || going.path !== pathname) return;
+    const root = document.documentElement;
+    root.dataset.arrive = pathname === "/" ? "home" : "page";
+    // Not before the home page's opening would have ended at its usual pace, or its last lines would start again.
+    const done = window.setTimeout(() => delete root.dataset.arrive, 2400);
+    let gone = false;
+    going.run.then(async () => {
+      // The home page draws its own line once its engine is up. Until then this light holds the place.
+      for (let i = 0; i < 20 && pathname === "/" && !root.dataset.gl; i++) await new Promise((r) => setTimeout(r, 100));
+      const svg = ref.current;
+      if (gone || trip.current !== going || !svg) return;
+      // Its tail runs on into the tip, which is where the page's own light is resting.
+      svg.dataset.on = "off";
+      for (const p of svg.querySelectorAll("path")) {
+        const length = p.getTotalLength();
+        p.animate(
+          [
+            { strokeDasharray: `${TAIL} ${length + TAIL}`, strokeDashoffset: TAIL - length },
+            { strokeDasharray: `0 ${length + TAIL}`, strokeDashoffset: -length },
+          ],
+          { duration: 320, easing: "ease-out", fill: "forwards" },
+        );
+      }
+    });
+    return () => {
+      gone = true;
+      clearTimeout(done);
+      delete root.dataset.arrive;
+    };
+  }, [pathname]);
+
+  return (
+    <svg ref={ref} className="carry" aria-hidden="true">
+      <path className="is-glow" />
+      <path className="is-warm" />
+      <path className="is-core" />
+    </svg>
+  );
+}
