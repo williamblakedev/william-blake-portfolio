@@ -609,7 +609,7 @@ export class Engine {
         }
         const b = this.broke;
         u.uBreak = [b.at, b.cut, b.splay, (u.uR as number) * (mobile ? 0.72 : 1)];
-        this.name.shine((u.uOpacity as number) * (b.dark > 0 && b.relit <= 0 && b.cut > 0 ? 0 : 1));
+        this.name.shine(!(b.dark > 0 && b.relit <= 0));
         l.signal = 1;
         l.head = l.len + HERO_LEAD;
         heroes.add(l);

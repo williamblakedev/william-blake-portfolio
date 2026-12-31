@@ -974,7 +974,12 @@ html:not([data-gl="on"]) .gl-room {
   opacity: 0;
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.2s ease;
+}
+
+.name-light.is-on {
+  opacity: 1;
+  transition-duration: 1s;
 }
 
 .name-light::before {

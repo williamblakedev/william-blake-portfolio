@@ -5,10 +5,17 @@ const SCALE = 0.25;
 
 export class NameLight {
   private layer: HTMLElement | null = null;
-  private level = -1;
+  private on = false;
+  private timer = 0;
+
+  /** Drawn a moment later, outside the frame, so it never holds up the page while it loads. */
+  place(...at: Parameters<NameLight["draw"]>) {
+    clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => this.draw(...at), 250);
+  }
 
   /** `points` run along the cable in the hero's px, `reach` is how far its light carries. */
-  place(hero: HTMLElement, points: number[], reach: number, strength: number) {
+  private draw(hero: HTMLElement, points: number[], reach: number, strength: number) {
     const name = hero.querySelector<HTMLElement>("#hero-name");
     if (!name) return;
     const w = name.offsetWidth;
@@ -48,16 +55,18 @@ export class NameLight {
     const mask = `url(${canvas.toDataURL()}) 0 0 / 100% 100% no-repeat`;
     this.layer.style.setProperty("-webkit-mask", mask);
     this.layer.style.setProperty("mask", mask);
+    // A frame later, so the first fade has something to start from.
+    if (this.on) requestAnimationFrame(() => this.layer?.classList.toggle("is-on", this.on));
   }
 
-  shine(level: number) {
-    const v = Math.round(level * 50) / 50;
-    if (!this.layer || v === this.level) return;
-    this.level = v;
-    this.layer.style.opacity = String(v);
+  shine(on: boolean) {
+    if (on === this.on) return;
+    this.on = on;
+    this.layer?.classList.toggle("is-on", on);
   }
 
   dispose() {
+    clearTimeout(this.timer);
     this.layer?.remove();
     this.layer = null;
   }
