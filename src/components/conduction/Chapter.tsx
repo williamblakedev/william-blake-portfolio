@@ -17,8 +17,6 @@ type ChapterProps = {
   /** A panel at the foot of the figure. The stage grows on phones to fit it. */
   dock?: React.ReactNode;
   children?: React.ReactNode;
-  /** For a chapter with less to read, so its figure doesn't outstay the words. */
-  short?: boolean;
   /** On phones, hold the figure still while the signal runs through it. */
   pin?: boolean;
 };
@@ -37,7 +35,6 @@ export function Chapter({
   overlay,
   dock,
   children,
-  short,
   pin,
 }: ChapterProps) {
   const headingId = `${id}-title`;
@@ -47,9 +44,9 @@ export function Chapter({
       ref={sectionRef}
       aria-labelledby={headingId}
       data-chapter={`${index} ${name}`}
-      className={`relative max-[899px]:scroll-mt-16 ${short ? "min-[900px]:min-h-[155vh]" : "min-[900px]:min-h-[180vh]"}`}
+      className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[140vh]"
     >
-      <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""} ${short ? "is-short" : ""}`}>
+      <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""}`}>
         <div ref={elRef} className="stage-sticky">
           {overlay}
           {dock ? <div className="stage-dock">{dock}</div> : null}

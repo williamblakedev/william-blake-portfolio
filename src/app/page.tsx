@@ -1,4 +1,3 @@
-import { Answers } from "@/components/conduction/Answers";
 import { Background } from "@/components/conduction/Background";
 import { Clinx } from "@/components/conduction/Clinx";
 import { Contact } from "@/components/conduction/Contact";
@@ -11,6 +10,7 @@ import { ConductionRoot } from "@/components/conduction/Root";
 import { Record } from "@/components/conduction/Record";
 import { Systems } from "@/components/conduction/Systems";
 import { Thesis } from "@/components/conduction/Thesis";
+import { Tool } from "@/components/conduction/Tool";
 import { personId, site } from "@/content/site";
 
 // The site name Google shows, and this page as the profile of the Person in the layout.
@@ -48,11 +48,11 @@ export default function Home() {
         <Systems />
         <Clinx />
         <Nerve />
+        <Tool />
         <Grid />
         <MoreWork />
         <LatestWriting />
         <Background />
-        <Answers />
         <Record />
         <Contact />
       </main>

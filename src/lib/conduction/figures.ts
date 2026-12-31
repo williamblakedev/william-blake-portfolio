@@ -2,7 +2,7 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, branch: 4, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
 const JOIN = 15;
@@ -40,7 +40,7 @@ export type Poly = {
 };
 
 export type Level = { label: string; x: number; y: number; u: number };
-export type Pole = { x: number; top: number; base: number; u: number; fault: boolean };
+export type Pole = { x: number; top: number; base: number; u: number; fault: boolean; /** Half the crossarm's length, and its height. */ arm: number; armY: number };
 export type Node = { id: string; x: number; y: number; u: number; side: -1 | 1 };
 
 export type Anchors = {
@@ -57,15 +57,15 @@ export type Figure = {
   uEntry: number;
   uExit: number;
   anchors: Anchors;
-  // Extra per-figure values the engine needs, e.g. where the fault pole is.
-  faultU?: number;
   /** x of the vertical axis that `turn` lines rotate around. */
   axis?: number;
   /** Px of line that stays hot behind the signal, for a figure whose lines sit close together. */
   warm?: number;
+  /** The dusk scene: black shapes, the horizon's height and where the light is. */
+  bars?: Bar[];
+  horizon?: number;
+  sun?: [number, number];
 };
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 const STEP = 3; // px between samples
 
@@ -226,38 +226,22 @@ export function rail(w: number, h: number, lx: number, rows: readonly Row[] = []
 }
 
 /**
- * The line through Clinx. On desktop it takes in the lines that came down from
- * the servers, and below the table its row rules close up into the nerve's first levels.
- * `above` and `below` are the empty space either side of the table.
+ * The line through Clinx. In the `lead` above the paper it takes in the lines
+ * that came down from the servers, then runs on over the report as ink.
  */
-export function clinx(w: number, h: number, lx: number, above: number, below: number, rows: readonly Row[]): Figure {
-  // On phones it runs beside the table, and reaches in at the row to check.
-  const fig = rail(w, h, lx, joined(w, lx) ? [] : rows);
-  if (!joined(w, lx)) return fig;
-  const meet = above * 0.82;
+export function clinx(w: number, h: number, lx: number, lead: number, rows: readonly Row[]): Figure {
+  const fig = rail(w, h, lx, rows);
+  // They meet just inside the paper, so there's no end to see.
+  const meet = lead + 50;
   for (const side of passes(w, lx) ? [-1, 1] : []) {
     for (const i of [0, 1]) {
       const x = lx + side * passing(w, i);
-      const p = new Path().move(x, 0).cubic(x, meet * 0.55, lx, meet * 0.3, lx, meet);
+      const p = new Path().move(x, 0).cubic(x, meet * 0.6, lx, meet * 0.35, lx, meet);
       fig.polys.push({ pts: p.pts, kind: KIND.strand, width: 1, trig: 0, speed: h / meet });
-    }
-  }
-  const room = Math.max(0, below - 28);
-  const count = Math.min(9, Math.floor(room / 9));
-  for (let k = 0; k < count; k++) {
-    const t = k / Math.max(1, count - 1);
-    // Rows get closer together and shorter on the way down.
-    const y = h - room * (1 - t) ** 1.5 - 5;
-    const half = LEVEL_HALF + (w * 0.4 - LEVEL_HALF) * (1 - t) ** 2.4;
-    for (const side of [-1, 1]) {
-      fig.polys.push({ pts: new Path().move(lx, y).line(lx + side * half, y).pts, kind: KIND.twig, width: 1, trig: y / h, speed: h / 90 });
     }
   }
   return fig;
 }
-
-/** Half the width of the short rows that lead into the nerve. Its labels start just outside this. */
-const LEVEL_HALF = 11;
 
 /** The hero cable's curve, from its far end down into the line. */
 export function hero(w: number, h: number, lx: number, phone: boolean) {
@@ -447,15 +431,6 @@ export function spine(w: number, h: number, lx: number, text = 1): Figure {
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
   const levels: Level[] = [];
 
-  if (gathers) {
-    // The last of the rows from Clinx, down to the head.
-    for (let y = 9; y < crown - 10; y += 14) {
-      for (const side of [-1, 1]) {
-        polys.push({ pts: new Path().move(cx, y).line(cx + side * LEVEL_HALF, y).pts, kind: KIND.twig, width: 1, trig: y / total, speed: total / 60 });
-      }
-    }
-  }
-
   /** A smooth curve through spots on the body, ending in a small ring if it's where a level is tested. */
   const thread = (spots: Spot[], side: -1 | 1, ring = 0) => {
     const pts: number[] = [];
@@ -503,9 +478,9 @@ export function spine(w: number, h: number, lx: number, text = 1): Figure {
         polys.push({ ...line, turn: true, kind: n ? KIND.nerve : KIND.branch, width: n ? 0.85 : 1.15, trig: u, speed: Math.max(11, 1.15 / (1 - u)) });
       });
       if (gathers && i === 27) {
-        // Either side of the line, between the feet and into the next figure.
+        // Either side of the line, between the feet, and back into it.
         const strand = new Path().move(cx + side * 1.5, y);
-        strand.cubic(cx + side * 2, y + (h - y) * 0.6, cx + side * JOIN, y + (h - y) * 0.7, cx + side * JOIN, h);
+        strand.cubic(cx + side * 2, y + (h - y) * 0.6, cx + side * JOIN, y + (h - y) * 0.7, cx, h);
         // In step with the line, so all the tips reach the join together.
         polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
       }
@@ -535,174 +510,112 @@ export function spine(w: number, h: number, lx: number, text = 1): Figure {
 }
 
 // ---------------------------------------------------------------------------
-// 03 The grid: three conductors strung across a row of poles; one pole is faulty.
+// 03 The grid: a line of poles running away to the horizon at dusk. The page's
+// own line comes down the nearest one, and the signal goes off along the wires.
 
-/** `broken` is the pole with the split crossarm, or -1 for none. Left out, it's the usual one. */
-export function grid(w: number, h: number, lx: number, broken?: number): Figure {
-  const crossings = joined(w, lx);
-  // Phones get three poles, big enough to see what's wrong with the middle one.
-  const count = crossings ? 5 : 3;
-  // A pole broken on a wide screen may not exist on a phone: the last one stands in for it.
-  const faulty = broken === undefined ? (crossings ? 3 : 1) : Math.min(broken, count - 1);
-  const x0 = w * (crossings ? 0.09 : 0.13);
-  const x1 = w * (crossings ? 0.91 : 0.85);
-  const top = h * (crossings ? 0.38 : 0.34);
-  // On phones the caption and the pole's number go underneath, even on a short screen.
-  const base = crossings ? h * 0.7 : Math.min(h * 0.65, h - 212);
-  const xs = Array.from({ length: count }, (_, k) => x0 + ((x1 - x0) * k) / (count - 1));
-  const span = xs[1] - xs[0];
-  const arm = Math.min(34, span * 0.26);
-  const armY = top + 16;
-  const sag = Math.min(span * 0.11, 20);
+/** A straight black shape against the sky: from x, y, width to x, y, width. */
+export type Bar = [number, number, number, number, number, number];
 
-  const main = new Path();
-  main.move(lx, 0);
-  main.cubic(lx, top * 0.55, xs[0], top * 0.2, xs[0], top);
-  const iFirst = main.pts.length / 2 - 1;
-  const poleLen: number[] = [main.mark()];
-  for (let k = 0; k < count - 1; k++) {
-    const xa = xs[k];
-    const xb = xs[k + 1];
-    const steps = Math.ceil((xb - xa) / STEP);
-    for (let i = 1; i <= steps; i++) {
-      const s = i / steps;
-      main.line(xa + (xb - xa) * s, top + sag * 4 * s * (1 - s));
-    }
-    poleLen.push(main.mark());
-  }
-  const exitStart = main.mark();
-  const iLast = main.pts.length / 2 - 1;
-  // Down-lead on the last pole, then underground back to the line column.
-  const dx = xs[count - 1] + 9;
-  main.line(dx, top + 26).line(dx, base);
-  main.cubic(dx, base + (h - base) * 0.65, lx, h - (h - base) * 0.6, lx, h);
-  const total = main.total();
-  const uAt = (l: number) => l / total;
+/** `broken` is the pole with the split crossarm, or -1 for none. Left out, it's the second. */
+export function grid(w: number, h: number, lx: number, phone: boolean, broken?: number): Figure {
+  const wide = !phone;
+  const count = wide ? 6 : 4;
+  const faulty = broken === undefined ? 1 : Math.min(broken, count - 1);
+  const hy = h * (wide ? 0.7 : 0.55);
+  // On phones the line runs down the screen's edge, so the first pole stands in from it.
+  const px = wide ? lx : w * 0.8;
+  const vx = wide ? -w * 0.02 : -w * 0.06;
+  const ty = h * (wide ? 0.17 : 0.265) - hy;
+  const by = h * (wide ? 0.2 : 0.1);
+  const gap = wide ? 0.62 : 0.6;
+  const arm = wide ? Math.min(118, w * 0.066) : w * 0.13;
+  const drop = -ty * 0.05;
+  const sag = -ty * 0.15;
+  const thick = wide ? 17 : 11;
 
-  // Sway only on the spans, scaled by how far each sample is from a pole.
-  const spanSway = (pts: number[]) => (i: number) => {
-    const x = pts[i * 2];
-    if (x < xs[0] || x > xs[count - 1]) return 0;
-    let k = 0;
-    while (k < count - 2 && x > xs[k + 1]) k++;
-    const s = (x - xs[k]) / (xs[k + 1] - xs[k]);
-    return 2.6 * 4 * s * (1 - s);
+  /** Something `side` across from the poles and `y` from eye level, `k` poles away. */
+  const seen = (side: number, y: number, k: number): [number, number, number] => {
+    const s = 1 / (1 + k * gap);
+    return [vx + (px - vx + side) * s, hy + y * s, s];
   };
 
-  const polys: Poly[] = [];
-  const mainSway = spanSway(main.pts);
-  polys.push({
-    pts: main.pts,
-    kind: KIND.main,
-    width: MAIN_WIDTH,
-    trig: 0,
-    speed: 1,
-    // Only the spans between poles move in the wind.
-    sway: (i) => (i > iFirst && i < iLast ? mainSway(i) : 0),
-  });
+  const main = new Path().move(lx, 0);
+  const [, topY] = seen(0, ty, 0);
+  const [, baseY] = seen(0, by, 0);
+  if (wide) main.line(lx, topY);
+  else main.cubic(lx, topY * 0.55, px, topY * 0.45, px, topY);
+  const atTop = main.mark();
+  main.line(px, baseY);
+  const atBase = main.mark();
+  exit(main, lx, h);
+  const total = main.total();
+  const uTop = atTop / total;
+  const uBase = atBase / total;
+  const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
+  const bars: Bar[] = [];
 
-  const uFirst = uAt(poleLen[0]);
-  const uLast = uAt(poleLen[count - 1]);
-  const sideSpeed = 1 / Math.max(0.01, uLast - uFirst);
-
-  for (const side of [-1, 1]) {
-    const c = new Path().move(xs[0] + side * arm, armY);
-    for (let k = 0; k < count - 1; k++) {
-      const xa = xs[k] + side * arm;
-      const xb = xs[k + 1] + side * arm;
-      const steps = Math.ceil((xb - xa) / STEP);
-      for (let i = 1; i <= steps; i++) {
-        const s = i / steps;
-        c.line(xa + (xb - xa) * s, armY + sag * 4 * s * (1 - s));
+  // The wires: from the first pole away to the last, and off past the reader's shoulder.
+  const reach = uTop + (uBase - uTop) * 0.92;
+  const arrive: number[] = [uTop];
+  for (const side of [-1, 0, 1]) {
+    const y = side ? ty + drop : ty;
+    const span = (from: number, to: number) => {
+      const pts: number[] = [];
+      const steps = Math.max(10, Math.round(70 / (1 + Math.max(0, from))));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const [x, wy, s] = seen(side * arm * 0.9, y + sag * 4 * t * (1 - t), from + (to - from) * t);
+        pts.push(x, wy);
+        if (i) bars.push([pts[i * 2 - 2], pts[i * 2 - 1], 2.3 * s, x, wy, 2.3 * s]);
       }
+      return pts;
+    };
+    const away: number[] = [];
+    const ends: number[] = [];
+    for (let k = 0; k < count + 3; k++) {
+      const pts = span(k, k + 1);
+      away.push(...(away.length ? pts.slice(2) : pts));
+      ends.push(away.length / 2 - 1);
     }
-    const cs = spanSway(c.pts);
-    polys.push({ pts: c.pts, kind: KIND.branch, width: 1, trig: uFirst, speed: sideSpeed, sway: (i) => cs(i) * 1.15 });
+    let len = 0;
+    const at = [0];
+    for (let i = 1; i < away.length / 2; i++) at.push((len += Math.hypot(away[i * 2] - away[i * 2 - 2], away[i * 2 + 1] - away[i * 2 - 1])));
+    polys.push({ pts: away, kind: KIND.branch, width: side ? 1.6 : 2, trig: uTop, speed: 1 / (reach - uTop) });
+    if (!side) for (let k = 1; k < count; k++) arrive.push(uTop + (at[ends[k - 1]] / len) * (reach - uTop));
+    if (wide) polys.push({ pts: span(0, -0.9), kind: KIND.branch, width: 2.2, trig: uTop, speed: 1 / (reach - uTop) });
   }
 
-  if (crossings) {
-    // At the last pole they come down beside the line, and all three leave as one.
-    const n = main.pts.length / 2;
-    for (const side of [-1, 1]) {
-      const pts: number[] = [];
-      for (let i = iLast; i < n; i++) {
-        const a = Math.max(iLast + 1, i - 1) * 2;
-        const b = Math.min(n - 1, Math.max(iLast + 2, i + 1)) * 2;
-        const tx = main.pts[b] - main.pts[a];
-        const ty = main.pts[b + 1] - main.pts[a + 1];
-        const tl = Math.hypot(tx, ty) || 1;
-        const down = clamp01((main.pts[i * 2 + 1] - base) / (h - base));
-        // Both on the far side of the line, clear of the pole's label.
-        const off = -(side < 0 ? 6 : 12) * (1 - down * down * (3 - 2 * down));
-        if (main.pts[i * 2 + 1] < top + 60) continue;
-        if (!pts.length) pts.push(xs[count - 1] + side * arm, armY);
-        pts.push(main.pts[i * 2] + (ty / tl) * off, main.pts[i * 2 + 1] - (tx / tl) * off);
-      }
-      polys.push({ pts, kind: KIND.strand, width: 0.9, trig: uAt(exitStart), speed: 1 / (1 - uAt(exitStart)) });
-    }
-    // The other two conductors come down from the nerve beside the line, spreading to the crossarm.
-    for (const side of [-1, 1]) {
-      const pts: number[] = [];
-      for (let i = 0; i <= iFirst; i++) {
-        const a = Math.max(0, i - 1) * 2;
-        const b = Math.min(iFirst, i + 1) * 2;
-        const tx = main.pts[b] - main.pts[a];
-        const ty = main.pts[b + 1] - main.pts[a + 1];
-        const tl = Math.hypot(tx, ty) || 1;
-        const k = i / iFirst;
-        const e = k * k * (3 - 2 * k);
-        const off = side * (JOIN + (arm - JOIN) * e);
-        pts.push(main.pts[i * 2] + (ty / tl) * off, main.pts[i * 2 + 1] - (tx / tl) * off + (armY - top) * e);
-      }
-      polys.push({ pts, kind: KIND.strand, width: 1, trig: 0, speed: 1 / uFirst });
-    }
-  }
-
-  const poles: Pole[] = xs.map((x, k) => {
-    const u = uAt(poleLen[k]);
+  const poles: Pole[] = [];
+  for (let k = count + 2; k >= 0; k--) {
+    const [x, top, s] = seen(0, ty, k);
+    const [, base] = seen(0, by, k);
     const fault = k === faulty;
-    const kind = fault ? KIND.fault : KIND.frame;
-    const drawU = Math.max(0, u - 0.08);
-    polys.push({ pts: new Path().move(x, top - 4).line(x, base).pts, kind, width: 1.6, trig: drawU, speed: 9 });
+    const a = arm * s;
+    const armY = top + drop * 1.9 * s;
+    bars.push([x, top - 10 * s, thick * 0.62 * s, x, base + 6 * s, thick * s]);
+    const beam = 9 * s;
     if (fault) {
-      // The fault: the crossarm has split at the pole and one side has dropped.
-      const drop = (arm + 4) * 0.42;
-      polys.push({ pts: new Path().move(x - arm - 4, armY).line(x - 1, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
-      polys.push({ pts: new Path().move(x + 3, armY + 3).line(x + arm + 2, armY + 3 + drop).pts, kind, width: 1.6, trig: drawU, speed: 9 });
+      // The crossarm has split at the pole, and one side hangs.
+      bars.push([x - a * 1.08, armY, beam, x + 3 * s, armY, beam], [x + 4 * s, armY + 4 * s, beam, x + a * 0.82, armY + a * 0.62, beam]);
+      bars.push([x + 2 * s, armY - 7 * s, 3 * s, x + 12 * s, armY + 1 * s, 2 * s]);
     } else {
-      polys.push({ pts: new Path().move(x - arm - 4, armY).line(x + arm + 4, armY).pts, kind, width: 1.2, trig: drawU, speed: 9 });
+      bars.push([x - a * 1.08, armY, beam, x + a * 1.08, armY, beam]);
+      bars.push([x + a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
     }
-    polys.push({ pts: new Path().move(x - arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
-    polys.push({ pts: new Path().move(x + arm * 0.6, armY).line(x, armY + 22).pts, kind, width: 0.8, trig: drawU, speed: 9 });
-    return { x, top, base, u, fault };
-  });
-
-  // Depth: a ridge and a second, smaller line of poles further away.
-  const ridge = new Path().move(0, base - h * 0.1);
-  ridge.cubic(w * 0.25, base - h * 0.17, w * 0.42, base - h * 0.05, w * 0.62, base - h * 0.11);
-  ridge.cubic(w * 0.76, base - h * 0.16, w * 0.9, base - h * 0.12, w, base - h * 0.08);
-  polys.push({ pts: ridge.pts, kind: KIND.far, width: 0.8, trig: 0, speed: 1.2 });
-  const farY = base - h * 0.105;
-  const far = Array.from({ length: 9 }, (_, k) => w * (0.04 + k * 0.115));
-  far.forEach((x, k) => {
-    const fy = farY - h * 0.075 + Math.sin(k * 1.7) * 3;
-    polys.push({ pts: new Path().move(x, fy).line(x, farY + 6).pts, kind: KIND.far, width: 0.9, trig: 0.05 * k, speed: 6 });
-    polys.push({ pts: new Path().move(x - 6, fy + 5).line(x + 6, fy + 5).pts, kind: KIND.far, width: 0.8, trig: 0.05 * k, speed: 6 });
-    if (k < far.length - 1) {
-      const ny = farY - h * 0.075 + Math.sin((k + 1) * 1.7) * 3;
-      polys.push({ pts: new Path().move(x, fy).quad((x + far[k + 1]) / 2, Math.max(fy, ny) + 10, far[k + 1], ny).pts, kind: KIND.far, width: 0.6, trig: 0.05 * k, speed: 5 });
-    }
-  });
-
-  // Ground line.
-  polys.push({ pts: new Path().move(w * 0.02, base).line(w * 0.98, base).pts, kind: KIND.frame, width: 0.6, trig: 0, speed: 1.4 });
+    bars.push([x - a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
+    // Insulators, holding the wires clear of the wood.
+    for (const side of fault ? [-1] : [-1, 1]) bars.push([x + side * a * 0.9, armY, 6 * s, x + side * a * 0.9, top + drop * s - 2 * s, 9 * s]);
+    if (k < count) poles[k] = { x, top, base, u: arrive[k], fault, arm: a, armY };
+  }
 
   return {
     polys,
-    uEntry: uFirst,
-    uExit: uAt(exitStart),
+    uEntry: uTop,
+    uExit: uBase,
     anchors: { poles },
-    faultU: poles[faulty]?.u,
+    bars,
+    horizon: hy,
+    sun: [w * (wide ? 0.3 : 0.34), hy * 0.985],
   };
 }
 

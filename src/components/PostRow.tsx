@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { formatDate, type Post } from "@/content/writing";
 
-/** One post in a list, led by the number or word it turns on. Shared by the home page and /writing. */
-export function PostRow({ post, level, home = false }: { post: Post; level: 2 | 3; home?: boolean }) {
+/** One post in a list, led by the number or word it turns on. */
+export function PostRow({ post, level }: { post: Post; level: 2 | 3 }) {
   const Title = `h${level}` as const;
   return (
-    <article data-light={home ? "rule" : undefined} data-branch={home ? "rule" : undefined} data-line={home ? undefined : "rule"} className="post-row">
+    <article data-line="rule" className="post-row">
       {/* The title says it too, so screen readers skip it. */}
       <p className="post-figure display" aria-hidden="true">
         {post.figure}

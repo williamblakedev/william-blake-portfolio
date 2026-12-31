@@ -36,7 +36,7 @@ export function Record() {
   }, [marks, title, handleRef]);
 
   return (
-    <section id="record" aria-labelledby="record-title" className="relative py-[8vh]">
+    <section id="record" aria-labelledby="record-title" className="relative py-[6vh]">
       <div ref={elRef} className="rail-col" aria-hidden="true" />
       <div className="col-wide">
         <div className="near-text">
@@ -49,38 +49,40 @@ export function Record() {
             ) : (
               <span key="none">
                 <span data-needs-gl="">{c.none}</span>
-                <span data-without-gl="">{c.noneWithoutGl}</span>
+                <span data-without-gl="">{c.noneWithoutGl}</span>{" "}
+                {items.map((item, i) => (
+                  // Without WebGL only the lab report can be broken, so the rest aren't offered.
+                  <span key={item.name} data-needs-gl={item.href === "#clinx" ? undefined : ""}>
+                    <a href={item.href} className="link">
+                      {i ? item.name.toLowerCase() : item.name}
+                    </a>
+                    <span data-needs-gl="">{i < items.length - 2 ? ", " : i === items.length - 2 ? " and " : "."}</span>
+                  </span>
+                ))}
               </span>
             )}
           </p>
         </div>
-        <ol className="mt-14">
-          {items.map((item) => (
-            // Without WebGL only the Clinx table can be broken, so the rest aren't offered.
-            // An attribute, not a class: Root.tsx adds `is-in` to the class, and React would wipe it on a change.
-            <li key={item.name} className="rise" data-needs-gl={item.href === "#clinx" || item.did ? undefined : ""}>
-              <article data-light="rule" data-branch="rule" data-scar={item.did ? "" : undefined} className="far-row record-row">
-                <h3 className="font-display text-[clamp(1.7rem,1.2rem+1.9vw,3rem)] leading-[1.08] font-bold tracking-tight [font-variation-settings:'wdth'_114]">
-                  <span key={item.did ?? "whole"} className={item.did ? "text-ink" : "text-ink-3"}>
-                    {item.did ?? item.name}
-                  </span>
-                </h3>
-                <div className="past-line">
-                  {item.did ? (
-                    <p key={item.then} className="max-w-[20rem] text-[1.125rem] leading-snug text-signal">
-                      {item.then}
-                    </p>
-                  ) : (
-                    <a key="try" href={item.href} className="link inline-flex min-h-11 items-center text-[1.0625rem]">
-                      {c.tryIt}
-                      <span className="sr-only">: {item.name}</span>
-                    </a>
-                  )}
-                </div>
-              </article>
-            </li>
-          ))}
-        </ol>
+        {count ? (
+          <ol className="mt-12">
+            {items
+              .filter((item) => item.did)
+              .map((item) => (
+                <li key={item.name}>
+                  <article data-branch="rule" data-scar="" className="far-row record-row">
+                    <h3 className="font-display text-[clamp(1.7rem,1.2rem+1.9vw,3rem)] leading-[1.08] font-bold tracking-tight [font-variation-settings:'wdth'_114]">
+                      <span key={item.did}>{item.did}</span>
+                    </h3>
+                    <div className="past-line">
+                      <p key={item.then} className="max-w-[20rem] text-[1.125rem] leading-snug text-signal">
+                        {item.then}
+                      </p>
+                    </div>
+                  </article>
+                </li>
+              ))}
+          </ol>
+        ) : null}
       </div>
     </section>
   );

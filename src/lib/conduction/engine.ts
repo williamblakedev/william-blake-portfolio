@@ -1,12 +1,13 @@
 import { Break, type BreakState } from "./break";
+import { barMesh, Dusk, type Scene } from "./dusk";
 import * as F from "./figures";
 import { link, Mesh, Program } from "./gl";
-import { Glow } from "./glow";
+import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
-export type StageKind = "hero" | "rail" | "clinx" | "spine" | "grid" | "systems" | "ending";
+export type StageKind = "hero" | "rail" | "clinx" | "paper" | "spine" | "grid" | "systems" | "ending";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
 
@@ -28,6 +29,10 @@ export type StageHandle = {
 type Live = {
   /** For the two cables this is only the strand of plain line their fibres narrow into. */
   mesh: Mesh | null;
+  /** The grid only: its poles and wires, black against the sky. */
+  bars?: Mesh;
+  /** The element the paper fills. */
+  sheet?: HTMLElement | null;
   uniforms: Record<string, number | number[]>;
   w: number;
   h: number;
@@ -277,6 +282,7 @@ export class Engine {
   private wire: { pts: number[]; r: number; rate: number; len: number } | null = null;
   private last = 0;
   private glow: Glow | null = null;
+  private dusk: Dusk;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
   private pace = { last: 0, slow: 0, n: 0 };
@@ -307,6 +313,7 @@ export class Engine {
     const glows = Glow.supported(gl);
     this.lines = new Program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
     this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
+    this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
@@ -330,7 +337,7 @@ export class Engine {
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
   async start() {
-    await link(this.gl, [this.lines, this.cable, ...(this.glow?.programs ?? [])], () => this.disposed);
+    await link(this.gl, [this.lines, this.cable, ...this.dusk.programs, ...(this.glow?.programs ?? [])], () => this.disposed);
     if (this.disposed) return;
     // The clock starts at the first frame, so drop any click made on the old one.
     this.t0 = performance.now();
@@ -339,7 +346,9 @@ export class Engine {
       this.frame();
       this.raf = requestAnimationFrame(loop);
     };
-    this.raf = requestAnimationFrame(loop);
+    // Only now can the canvas draw the paper, so draw it before the page's own sheet goes.
+    loop();
+    this.setPaper();
   }
 
   dispose() {
@@ -358,15 +367,26 @@ export class Engine {
     window.removeEventListener("blur", this.onLeave);
     document.fonts.removeEventListener("loadingdone", this.onFonts);
     window.removeEventListener("conduction:moved", this.onFonts);
-    for (const l of this.live.values()) l.mesh?.dispose();
+    for (const l of this.live.values()) {
+      l.mesh?.dispose();
+      l.bars?.dispose();
+    }
     this.live.clear();
     this.fibreMesh.dispose();
     this.light?.dispose();
     this.light = null;
     this.glow?.dispose();
     this.glow = null;
+    this.setPaper();
+    this.dusk.dispose();
     this.lines.dispose();
     this.cable.dispose();
+  }
+
+  /** The glow's last pass draws the paper. Without it, the page gives the section a plain background. */
+  private setPaper() {
+    if (this.glow) document.documentElement.dataset.paper = "gl";
+    else delete document.documentElement.dataset.paper;
   }
 
   private clear() {
@@ -463,7 +483,7 @@ export class Engine {
       const { at } = measured(pts);
       const r = l.uniforms.uR;
       this.wire = { pts, r, rate: at[STRAND * 100] / STRAND, len: l.len };
-      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68);
+      this.name.place(h.el!, pts, r * (mobile ? 1.9 : 2.5), mobile ? 0.8 : 0.94, !mobile);
       return;
     }
     if (h.kind === "ending") {
@@ -495,17 +515,19 @@ export class Engine {
         fig = F.spine(w, hgt, lx, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
         break;
       case "grid":
-        fig = F.grid(w, hgt, lx, h.params.pole);
+        fig = F.grid(w, hgt, lx, mobile, h.params.pole);
         l.pole = h.params.pole;
         break;
       case "systems":
         fig = F.systems(w, hgt, lx, h.nodes ?? []);
         break;
       case "clinx":
-        {
-          const table = placed(h.el!, h.el!.parentElement!.querySelector<HTMLElement>(".reading")!);
-          fig = F.clinx(w, hgt, lx, table.y, hgt - table.y - table.h, rowsIn(h.el!, lx));
-        }
+        l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");
+        fig = F.clinx(w, hgt, lx, l.sheet?.offsetTop ?? 200, rowsIn(h.el!, lx));
+        break;
+      case "paper":
+        l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");
+        fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx));
         break;
       default:
         fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx), scarsIn(h.el!));
@@ -516,6 +538,10 @@ export class Engine {
     l.len = l.path.at[l.path.at.length - 1];
     l.mesh?.dispose();
     l.mesh = lineMesh(this.gl, fig.polys);
+    if (fig.bars) {
+      l.bars?.dispose();
+      l.bars = barMesh(this.gl, fig.bars);
+    }
     h.onLayout?.(fig.anchors, { w, h: hgt });
   }
 
@@ -533,6 +559,7 @@ export class Engine {
       this.quality--;
       this.glow?.dispose();
       this.glow = null;
+      this.setPaper();
     }
     this.pace.n = 0;
     this.pace.slow = 0;
@@ -603,12 +630,15 @@ export class Engine {
     for (const [h, l] of this.live) {
       if (this.handles.has(h)) continue;
       l.mesh?.dispose();
+      l.bars?.dispose();
       this.live.delete(h);
     }
 
     const shown: Live[] = [];
     const heroes = new Set<Live>();
     const cables = new Set<Live>();
+    let paper: Paper | null = null;
+    let scene: Scene | null = null;
     // Read every position first, then let the callbacks write to the page.
     const updates: [StageHandle, FrameInfo][] = [];
     for (const h of this.ordered()) {
@@ -630,10 +660,6 @@ export class Engine {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
         u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
-        // It arrives soft and sharpens. Then the focus runs down the bend ahead of you as you scroll.
-        const gone = clamp01(-r.top / (r.height * 0.7));
-        u.uSoft = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.5) / 2.3));
-        u.uFocus = this.reduced ? 0.5 : 0.5 + 0.5 * smooth(gone);
         if (h.params.trip) {
           h.params.trip = false;
           this.broke.trip(mobile ? 0.5 : 0.4);
@@ -675,12 +701,18 @@ export class Engine {
       const track = (mobile ? h.el.parentElement : h.section)?.getBoundingClientRect();
       let draw = 2;
       let fade = 1;
-      if (h.kind === "rail" || h.kind === "clinx") {
+      if (h.kind === "rail" || h.kind === "clinx" || h.kind === "paper") {
         const before = shown[shown.length - 1];
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
         // Round a scar the line is longer than the page, and the signal keeps to its height on screen.
         l.head = Math.max(l.scars ? downTo(l.path!, at - r.top) : at - r.top, lead);
         l.signal = clamp01(l.head / l.len);
+        if (l.sheet) {
+          const s = l.sheet.getBoundingClientRect();
+          // The light opens into the sheet once the signal gets there, and all the way before its first words come up.
+          const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * (h.kind === "paper" ? 0.17 : 0.25))));
+          if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * (h.kind === "paper" ? 0.36 : 0.55), W * 0.62), open };
+        }
       } else if (track && track.height > r.height + 1) {
         // Pinned while its track scrolls past: the whole section on desktop, a taller box around the figure on phones.
         const s = track;
@@ -698,11 +730,19 @@ export class Engine {
         l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
-      if (h.kind !== "rail" && h.kind !== "clinx") l.head = l.signal * l.len;
+      if (h.kind !== "rail" && h.kind !== "clinx" && h.kind !== "paper") l.head = l.signal * l.len;
       u.uSignal = l.signal;
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;
       u.uFade = fade;
+      if (fig.horizon !== undefined && l.bars) {
+        // Dusk goes to night while the signal runs.
+        const s = track ?? r;
+        const p = clamp01(-s.top / Math.max(1, s.height - H * 0.72));
+        scene = { bars: l.bars, off: u.uOff, size: [r.width, r.height], horizon: fig.horizon, sun: fig.sun!, night: smooth(p) };
+        // The unlit wires are already there, in black.
+        u.uInk = [0, 0, 0];
+      }
       if (fig.warm !== undefined) u.uWarm = fig.warm;
       if (fig.axis !== undefined) {
         u.uAxis = fig.axis;
@@ -712,8 +752,6 @@ export class Engine {
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];
-      // A pole someone picked shows its fault at once, wherever the signal is.
-      if (fig.faultU !== undefined) u.uFault = h.params.pole !== undefined ? 1 : clamp01((l.signal - fig.faultU) * 40);
       shown.push(l);
       updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }
@@ -724,15 +762,16 @@ export class Engine {
     this.light?.shine(this.quality > 0 && this.broke.dark <= this.broke.relit ? this.tip(shown) : null);
 
     const draw = () => this.draw(shown, cables, W, H, t);
-    if (this.glow) {
-      this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height);
-    } else {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-      this.clear();
-      gl.enable(gl.BLEND);
-      draw();
-    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    if (this.glow) gl.clearColor(0, 0, 0, 1);
+    else gl.clearColor(...PAGE, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper);
+    else draw();
   }
 
   private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
@@ -748,8 +787,6 @@ export class Engine {
       this.cable.use({
         ...COLOURS,
         ...shared,
-        uSoft: 0,
-        uFocus: 0.5,
         uBreak: [0, 0, 0, 0],
         ...l.uniforms,
         // The ending goes out whole, once the dark has run down to it.
@@ -761,13 +798,11 @@ export class Engine {
         uClickT: this.click.t,
         uSeg: this.segments,
         uConv: 5 / this.fibres,
-        // The slowest devices stay sharp: soft fibres are wider, so they cost more to draw.
-        uBlur: this.quality > 1 && this.glow ? (this.phone.matches ? 5 : 7) : 0,
       });
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
       this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();

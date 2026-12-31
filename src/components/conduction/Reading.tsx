@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { noteBroken } from "@/lib/broken";
@@ -8,107 +9,87 @@ import { noteBroken } from "@/lib/broken";
 const START = site.conduction.clinx.reading.rows.findIndex((r) => r.test === "Urea");
 
 /**
- * The report passing through the line: what the page says on one side, what
- * the scan was read as on the other. Pick a number to misread it, and the
- * check that would catch it says why.
+ * The sample scan, printed straight onto the paper. Pick one of its numbers to
+ * misread it, and the check in Clinx that would catch it says why.
  */
 export function Reading() {
   const c = site.conduction.clinx.reading;
   const [bad, setBad] = useState<number | null>(START);
   const [touched, setTouched] = useState(false);
-  const figureRef = useRef<HTMLElement>(null);
-  const fixRef = useRef<HTMLButtonElement>(null);
   const picks = useRef<(HTMLButtonElement | null)[]>([]);
-  const last = useRef(START);
+  /** The row last picked, whether or not it's been put right since. */
+  const [last, setLast] = useState(START);
 
   const choose = (i: number | null) => {
     if (i !== null) {
-      last.current = i;
+      setLast(i);
       noteBroken({ reading: c.rows[i].test });
     }
-    // Hold the space a flagged row needs, or the page below would jump up when it's corrected.
-    const figure = figureRef.current;
-    if (figure) figure.style.minHeight = i === null ? `${figure.offsetHeight}px` : "";
     setBad(i);
     setTouched(true);
   };
 
   useEffect(() => {
     if (!touched) return;
-    // The branch of light follows the misread row, so have the line drawn again.
+    // The ink runs along under the misread row, so have the line drawn again.
     window.dispatchEvent(new Event("conduction:moved"));
-    // The button that was pressed has gone, so hand the keyboard to the one that replaced it.
-    (bad === null ? picks.current[last.current] : fixRef.current)?.focus({ preventScroll: true });
-  }, [bad, touched]);
+    // The button that puts it right has gone, so hand the keyboard back to the number.
+    if (bad === null) picks.current[last]?.focus({ preventScroll: true });
+  }, [bad, last, touched]);
+
+  const row = c.rows[bad ?? last];
 
   return (
-    <figure ref={figureRef} className="reading rise">
-      <table>
-        <thead>
-          <tr className="label text-ink-3">
-            {c.columns.map((name) => (
-              <th key={name} scope="col">
-                {name}
-              </th>
+    <div className="reading">
+      <figure>
+        <div className="report">
+          <div className="report-page">
+            <Image src="/work/report.webp" alt={c.alt} width={1060} height={830} unoptimized className="block h-auto w-full" />
+            {c.rows.map((r, i) => (
+              <button
+                key={r.test}
+                ref={(el) => {
+                  picks.current[i] = el;
+                }}
+                type="button"
+                className="report-pick"
+                aria-pressed={bad === i}
+                style={{ top: `${(r.y / 830) * 100}%` }}
+                onClick={() => choose(bad === i ? null : i)}
+              >
+                <span className="sr-only">
+                  {r.test} {r.page}. {c.misreadLabel}
+                </span>
+              </button>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {c.rows.map((r, i) => {
-            const flagged = bad === i;
-            return (
-              // Until someone picks a number, phones light the misread row as the signal gets to it (Root.tsx).
-              <tr key={r.test} className={flagged ? "is-flagged" : undefined} data-reach={i === START && !touched ? "" : undefined}>
-                <th scope="row" data-light="rule" data-branch={flagged ? "rule" : undefined}>
-                  <span>{r.test}</span>
-                </th>
-                <td>
-                  <span>{r.page}</span>
-                </td>
-                <td>
-                  {flagged ? (
-                    <span key="flagged">
-                      <span className="reading-wrong">{r.misread}</span>
-                      <span className="reading-note">
-                        <span className="label text-signal">{c.flag}</span>
-                        <span>{c.why[r.check]}</span>
-                        <button ref={fixRef} type="button" className="link reading-fix" onClick={() => choose(null)}>
-                          {c.fix} {r.page}
-                        </button>
-                      </span>
-                    </span>
-                  ) : (
-                    <button
-                      key="read"
-                      ref={(el) => {
-                        picks.current[i] = el;
-                      }}
-                      type="button"
-                      className="reading-pick"
-                      onClick={() => choose(i)}
-                    >
-                      <span>{r.page}</span>
-                      <span className="sr-only">. {c.misreadLabel}</span>
-                    </button>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="sr-only" role="status">
-        {touched ? (bad === null ? c.clear : `${c.rows[bad].test}: ${c.flag}. ${c.why[c.rows[bad].check]}`) : ""}
-      </p>
-      <figcaption className="readout">
-        <span>
-          <span className="block text-ink-2">{touched && bad === null ? c.clear : c.tryIt}</span>
+            {bad !== null ? <span className="report-rule" data-branch="rule" style={{ top: `${((c.rows[bad].y + 15) / 830) * 100}%` }} /> : null}
+          </div>
+        </div>
+        <figcaption className="readout mt-6 text-ink-3">
+          <span className="block text-ink-2">{c.tryIt}</span>
           <span className="block">{c.caption}</span>
-        </span>
-        <a href="/clinx#/reports/scan" className="link">
-          {c.link}
-        </a>
-      </figcaption>
-    </figure>
+        </figcaption>
+      </figure>
+
+      <div className="verdict" role="status">
+        <p className="label text-ink-2">{bad === null ? <span key="right">{c.right}</span> : <span key="read">{c.read}</span>}</p>
+        <p key={`${bad}`} className={`verdict-number display ${bad === null ? "text-ink" : "is-wrong"}`}>
+          {bad === null ? row.page : row.misread}
+        </p>
+        {bad === null ? (
+          <p key="clear" className="mt-5 max-w-[18rem] text-[1.125rem] leading-snug text-ink">
+            {c.clear}
+          </p>
+        ) : (
+          <div key="flag" className="mt-5">
+            <p className="label text-signal">{c.flag}</p>
+            <p className="mt-2 max-w-[18rem] text-[1.125rem] leading-snug text-ink">{c.why[row.check]}</p>
+            <button type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
+              {c.fix} {row.page}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
