@@ -67,16 +67,17 @@ export function Hero() {
           className="enter absolute bottom-[6%] left-0 flex items-center gap-x-4 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
-          <a href="#work" className="label group flex items-center gap-3 text-ink-2 transition-colors hover:text-ink">
+          <a href="#work" className="label group flex min-h-11 items-center gap-3 text-ink-2 transition-colors hover:text-ink">
             <span className="block h-px w-10 bg-signal transition-all group-hover:w-16" aria-hidden="true" />
             Follow the line
           </a>
-          <span className="readout gl-only flex min-h-11 items-center gap-[0.6em] text-ink-3">
+          <span className="readout gl-room flex min-h-11 items-center gap-[0.6em] text-ink-3">
             {state === "whole" ? <span className="hidden motion-safe:[@media(hover:hover)]:inline">{hero.hint}</span> : null}
             <span className="sr-only" role="status">
               {state === "broken" ? hero.broken : state === "mended" ? hero.mended : ""}
             </span>
-            {/* The button says what happened, rather than hiding, so the keyboard keeps its place. With reduced motion the line stays broken until asked. */}
+            {/* Each label has its own element: a browser's page translation replaces bare text, and React would then fail to remove it.
+                The button says what happened, rather than hiding, so the keyboard keeps its place. With reduced motion the line stays broken until asked. */}
             <button
               type="button"
               className={`link min-h-11 cursor-pointer motion-reduce:first-letter:uppercase [@media(hover:none)]:first-letter:uppercase ${state === "whole" ? "" : "motion-safe:cursor-default motion-safe:no-underline"}`}
@@ -84,14 +85,14 @@ export function Hero() {
                 if (handleRef.current) handleRef.current.params.trip = true;
               }}
             >
-              {state === "whole" ? hero.breakLabel : null}
+              {state === "whole" ? <span key="whole">{hero.breakLabel}</span> : null}
               {state === "broken" ? (
                 <>
                   <span className="motion-reduce:hidden">{hero.broken}</span>
                   <span className="motion-safe:hidden">{hero.mendLabel}</span>
                 </>
               ) : null}
-              {state === "mended" ? hero.mended : null}
+              {state === "mended" ? <span key="mended">{hero.mended}</span> : null}
             </button>
           </span>
         </div>

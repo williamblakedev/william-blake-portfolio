@@ -96,6 +96,7 @@ uniform float uBase; // px of line before this figure, so the shimmer runs on un
 uniform vec2 uLead; // where the line fades in out of a cable, or away into one
 uniform float uCut;
 uniform vec2 uOut; // px along the whole line with no light in it
+uniform float uLen; // px of main line in this figure
 uniform float uTime;
 uniform float uOpacity;
 uniform float uFault;
@@ -173,8 +174,9 @@ void main() {
     col += uHot * heat * (1.2 * litCore + 1.0 * litGlow);
   }
 
-  if (isMain && uOut.y > uOut.x) {
-    float along = uBase + vU * vLen;
+  if (conducts && uOut.y > uOut.x) {
+    // A branch goes out when the main line does at the point that lit it.
+    float along = uBase + (isMain ? vU * vLen : (vTrig + vU / max(vSpeed, 0.001)) * uLen);
     float back = uOut.x - along;
     // The light comes back to a point, like the signal's own tip.
     float tip = smoothstep(0.0, 34.0, back);
@@ -306,7 +308,7 @@ void main() {
   float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
   // In focus towards the front of the bend. The back of the cable, and the end nearest the viewer, fall out of it.
   float off = smoothstep(0.0, 1.0, abs(uFocus - t) / (t < uFocus ? 0.44 : 0.7));
-  float soft = 0.75 * smoothstep(0.35, -1.0, zn) + 1.5 * off * off;
+  float soft = 0.75 * (1.0 - smoothstep(-1.0, 0.35, zn)) + 1.5 * off * off;
   vBlur = uBlur * mix(envelope(t), 0.8, 0.5 * uSoft) * clamp(soft + 1.8 * uSoft, 0.0, 2.4);
   float hw = core + 3.5 + vBlur;
   vec2 s = f.xy + n * side * hw;

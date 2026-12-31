@@ -401,6 +401,11 @@ html:not([data-gl="on"]) .gl-only {
   display: none !important;
 }
 
+/* The same, but its space is kept, so nothing moves when the line starts. */
+html:not([data-gl="on"]) .gl-room {
+  visibility: hidden;
+}
+
 /* ---------- The line on every other page (PageLine.tsx) ---------- */
 
 /* Soft shapes are images here too: as CSS gradients they blocked a phone's first paint for up to 0.7 s. */
@@ -994,6 +999,14 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 [data-break="broken"] .hero-dot {
   color: var(--ink-3);
   transition-duration: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-light,
+  .hero-dot,
+  [data-break="broken"] .hero-dot {
+    transition: none;
+  }
 }
 
 .is-holding {

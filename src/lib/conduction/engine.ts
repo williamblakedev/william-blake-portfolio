@@ -292,6 +292,9 @@ export class Engine {
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     window.addEventListener("pointerup", this.onUp);
     window.addEventListener("pointercancel", this.onUp);
+    // The release never arrives if the window or a menu takes over.
+    window.addEventListener("blur", this.onUp);
+    window.addEventListener("contextmenu", this.onUp);
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     window.addEventListener("blur", this.onLeave);
     document.fonts.addEventListener("loadingdone", this.onFonts);
@@ -318,7 +321,10 @@ export class Engine {
     window.removeEventListener("pointerdown", this.onDown);
     window.removeEventListener("pointerup", this.onUp);
     window.removeEventListener("pointercancel", this.onUp);
+    window.removeEventListener("blur", this.onUp);
+    window.removeEventListener("contextmenu", this.onUp);
     this.onUp();
+    this.broke.reset();
     this.name.dispose();
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
@@ -388,7 +394,7 @@ export class Engine {
       const r = h.el.getBoundingClientRect();
       if (e.clientY >= r.top && e.clientY <= r.bottom) {
         this.click = { x: e.clientX, y: e.clientY, t: this.now() };
-        const at = h.kind === "hero" && e.isPrimary && e.button === 0 ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
+        const at = h.kind === "hero" && e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
         if (at !== null) {
           this.broke.press(at);
           // Holding would otherwise select the words nearby.
@@ -712,6 +718,8 @@ export class Engine {
         uFocus: 0.5,
         uBreak: [0, 0, 0, 0],
         ...l.uniforms,
+        // The ending goes out whole, once the dark has run down to it.
+        ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
         uOut: out && l.uniforms.uFlow === 1 ? [cableAt(relit), cableAt(dark)] : [0, 0],
         uMouse: [this.mouse.x, this.mouse.y],
         uMouseOn: this.mouse.on,
@@ -727,7 +735,7 @@ export class Engine {
     // Every line stage shares one program, so set all of its values each time.
     const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
-      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0 });
+      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();
     }
   }

@@ -66,6 +66,14 @@ export class Break {
     }
   }
 
+  /** Whole again at once, for when the cable itself goes away. */
+  reset() {
+    this.phase = "idle";
+    this.held = false;
+    this.cut = this.splay = this.relit = this.dark = 0;
+    this.say("whole");
+  }
+
   private snap() {
     this.phase = "broken";
     this.age = this.ran = 0;
@@ -106,9 +114,6 @@ export class Break {
     this.relit = run(this.age - 0.8);
     if (this.age > 0.9) this.say("mended");
     if (this.age < MEND) return;
-    this.phase = "idle";
-    this.cut = this.splay = this.relit = this.dark = 0;
-    this.held = false;
-    this.say("whole");
+    this.reset();
   }
 }
