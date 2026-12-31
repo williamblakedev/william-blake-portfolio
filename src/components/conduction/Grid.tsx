@@ -12,6 +12,8 @@ export function Grid() {
   const polesRef = useRef<Pole[]>([]);
   const scanRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
+  const poleRef = useRef<HTMLSpanElement>(null);
+  const verdictRef = useRef<HTMLSpanElement>(null);
   const marksRef = useRef<HTMLDivElement>(null);
   const shown = useRef(-2);
   const widthRef = useRef(0);
@@ -30,6 +32,8 @@ export function Grid() {
     }
     if (at < 0) {
       scan.style.opacity = "0";
+      if (poleRef.current) poleRef.current.textContent = "";
+      if (verdictRef.current) verdictRef.current.textContent = "";
       return;
     }
     const p = poles[at];
@@ -48,6 +52,11 @@ export function Grid() {
       void beam.offsetWidth;
       beam.style.animation = "";
     }
+    if (poleRef.current) {
+      poleRef.current.textContent = String(at + 1).padStart(2, "0");
+      poleRef.current.dataset.fault = p.fault ? "1" : "0";
+    }
+    if (verdictRef.current) verdictRef.current.textContent = p.fault ? "Split crossarm" : "Clear";
     tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "split crossarm" : "clear"}`;
   }, []);
 
@@ -77,7 +86,7 @@ export function Grid() {
         <span className="scan-beam" />
         <span
           ref={tagRef}
-          className="readout absolute -top-6 left-0 whitespace-nowrap text-ink-2 group-data-[first=1]:left-15 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
+          className="readout absolute -top-6 left-0 whitespace-nowrap max-[899px]:hidden text-ink-2 group-data-[first=1]:left-15 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
         />
       </div>
       <div ref={marksRef}>
@@ -95,7 +104,12 @@ export function Grid() {
           </span>
         ))}
       </div>
-      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-4 min-[900px]:max-w-[calc(100%-6rem)]" style={{ top: poles[0].base + 44 }}>
+      {/* Phones: the pole being checked, large, in the clear corner below. */}
+      <p className="absolute bottom-[7%] left-[var(--gut)] min-[900px]:hidden">
+        <span ref={poleRef} className="display block min-h-[1em] text-[2.25rem] text-ink data-[fault=1]:text-signal" />
+        <span ref={verdictRef} className="readout mt-2 block min-h-[1.4em] text-ink-2" />
+      </p>
+      <p className="readout absolute left-0 text-ink-3 max-[899px]:left-[var(--gut)] max-[899px]:right-10 min-[900px]:max-w-[calc(100%-6rem)]" style={{ top: poles[0].base + 44 }}>
         {c.caption}
       </p>
     </div>
@@ -114,6 +128,7 @@ export function Grid() {
       sectionRef={sectionRef}
       elRef={elRef}
       overlay={overlay}
+      pin
       short
     >
       <p className="rise mt-12 flex items-baseline gap-4">

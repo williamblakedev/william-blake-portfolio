@@ -435,24 +435,60 @@ html:not([data-gl="on"]) .gl-only {
 
 /* On phones a pinned figure fills the screen and stays there while the signal runs through it. */
 @media (max-width: 899px) and (min-height: 560px) {
-  .stage-col.is-pinned {
+  .stage-col.is-pinned:not(.has-dock) {
     height: 165svh;
   }
 
-  .is-pinned > .stage-sticky {
+  .stage-col.is-pinned.is-short {
+    height: 145svh;
+  }
+
+  .is-pinned:not(.has-dock) > .stage-sticky {
     position: sticky;
     height: 100svh;
   }
 }
 
-/* Without WebGL there is no figure to hold still for. */
+/* The panel needs more room, so short screens scroll past it as before. */
+@media (max-width: 899px) and (min-height: 700px) {
+  .stage-col.is-pinned.has-dock {
+    height: 125svh;
+  }
+
+  .is-pinned.has-dock > .stage-sticky {
+    position: sticky;
+    height: 100svh;
+  }
+}
+
+/* Without scripts or WebGL there is no figure to hold still for. */
+@media (max-width: 899px) and (scripting: none) {
+  .stage-col.is-pinned.is-pinned.is-pinned {
+    height: 12svh;
+    min-height: 0;
+  }
+
+  .stage-col.is-pinned.is-pinned.has-dock {
+    height: 340px;
+  }
+
+  .stage-col.is-pinned > .stage-sticky.stage-sticky {
+    position: relative;
+    height: 100%;
+  }
+}
+
 @media (max-width: 899px) {
   html[data-gl="off"] .stage-col.is-pinned {
     height: 12svh;
     min-height: 0;
   }
 
-  html[data-gl="off"] .is-pinned > .stage-sticky {
+  html[data-gl="off"] .stage-col.is-pinned.has-dock {
+    height: 340px;
+  }
+
+  html[data-gl="off"] .stage-col.is-pinned > .stage-sticky {
     position: relative;
     height: 100%;
   }
@@ -542,6 +578,25 @@ html:not([data-gl="on"]) .gl-only {
 
 .reading .is-flagged td:last-child {
   color: var(--signal);
+}
+
+/* On phones the wrong reading lights up when the signal gets to its row. */
+@media (max-width: 899px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reading .is-flagged td:last-child {
+    transition: color 0.5s ease 0.15s;
+  }
+
+  .reading .reading-note {
+    transition: opacity 0.6s ease 0.35s;
+  }
+
+  .reading [data-reach=""] td:last-child {
+    color: var(--ink);
+  }
+
+  .reading [data-reach=""] .reading-note {
+    opacity: 0;
+  }
 }
 
 .reading-note {

@@ -49,7 +49,7 @@ export function Chapter({
       data-chapter={`${index} ${name}`}
       className={`relative max-[899px]:scroll-mt-16 ${short ? "min-[900px]:min-h-[155vh]" : "min-[900px]:min-h-[180vh]"}`}
     >
-      <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""}`}>
+      <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""} ${short ? "is-short" : ""}`}>
         <div ref={elRef} className="stage-sticky">
           {overlay}
           {dock ? <div className="stage-dock">{dock}</div> : null}

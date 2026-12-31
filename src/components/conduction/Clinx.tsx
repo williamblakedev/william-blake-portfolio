@@ -47,8 +47,8 @@ function Reading() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.test} className={"flag" in r ? "is-flagged" : undefined}>
-              <th scope="row" data-light="rule">
+            <tr key={r.test} className={"flag" in r ? "is-flagged" : undefined} data-reach={"flag" in r ? "" : undefined}>
+              <th scope="row" data-light="rule" data-branch={"flag" in r ? "rule" : undefined}>
                 {r.test}
               </th>
               <td>{r.page}</td>

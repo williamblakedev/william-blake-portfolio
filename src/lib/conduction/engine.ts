@@ -421,7 +421,7 @@ export class Engine {
       case "clinx":
         {
           const table = placed(h.el!, h.el!.parentElement!.querySelector<HTMLElement>(".reading")!);
-          fig = F.clinx(w, hgt, lx, table.y, hgt - table.y - table.h);
+          fig = F.clinx(w, hgt, lx, table.y, hgt - table.y - table.h, rowsIn(h.el!, lx));
         }
         break;
       default:

@@ -147,6 +147,7 @@ export function Systems() {
       sectionRef={sectionRef}
       elRef={elRef}
       overlay={overlay}
+      pin
       dock={<Approval onChange={onChange} />}
     >
       <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
