@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Proof } from "@/components/Proof";
+import { Path } from "@/components/Path";
 import { Questions } from "@/components/Questions";
 import { personId, profiles, site } from "@/content/site";
 
@@ -59,26 +59,7 @@ export default function AboutPage() {
         />
       </div>
 
-      <section aria-labelledby="about-path" className="mt-32">
-        <h2 id="about-path" className={heading}>
-          {about.path.title}
-        </h2>
-        <ol className="mt-12">
-          {site.experience.map((job) => (
-            <li key={job.org} data-line="rule" className="far-row">
-              <div>
-                <p className="readout text-ink-3">{job.dates}</p>
-                <h3 className="mt-4 font-display text-[clamp(1.7rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_115]">
-                  {job.org.split(" · ")[0]}
-                </h3>
-                <p className="mt-3 text-[1.125rem] text-ink">{job.role}</p>
-                <p className={`mt-4 max-w-[40rem] ${text}`}>{job.summary}</p>
-              </div>
-              <Proof {...job.proof} />
-            </li>
-          ))}
-        </ol>
-      </section>
+      <Path />
 
       <section aria-labelledby="about-projects" className="mt-28">
         <h2 id="about-projects" className={heading}>
@@ -131,7 +112,6 @@ export default function AboutPage() {
           <h2 id="about-profiles" className={heading}>
             {about.profiles.title}
           </h2>
-          <p className={`mt-4 ${text}`}>{about.profiles.intro}</p>
           <ul className="mt-8 border-t border-rule">
             {profiles.map((profile) => (
               <li key={profile.href} className="border-b border-rule">
