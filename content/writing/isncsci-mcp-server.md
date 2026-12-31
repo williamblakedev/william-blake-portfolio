@@ -3,6 +3,7 @@ title: Building an MCP server for spinal cord injury exams
 description: Designing an MCP tool that takes 132 clinical scores: why it accepts ranges, refuses to fill gaps, and leaves the classification to tested code.
 published: 2026-12-20
 tags: MCP, TypeScript, Tool design
+figure: 132
 ---
 
 A spinal cord injury exam has 132 scores in it. I wanted an AI assistant to be able to classify one, and I didn't want the model doing the classifying.

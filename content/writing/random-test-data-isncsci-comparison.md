@@ -3,6 +3,7 @@ title: 133,332 random test cases found nothing. Realistic ones did.
 description: Comparing two versions of a spinal cord injury algorithm on 399,996 generated exams, and why fully random inputs missed every single difference.
 published: 2026-12-28
 tags: Testing, Fuzzing, JavaScript
+figure: 133,332
 ---
 
 I wrapped someone else's medical algorithm in a small tool, and I wanted to know what would change if I upgraded it. So I ran the old and new versions against the same 399,996 generated exams and compared the results.

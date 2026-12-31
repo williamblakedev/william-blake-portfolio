@@ -5,9 +5,10 @@
 //   description: One specific sentence for search results, 70 to 160 characters.
 //   published: 2026-12-20
 //   tags: MCP, TypeScript
+//   figure: 132              Optional. The number or word the post turns on, set large in lists.
 //   ---
 
-const KEYS = ["title", "description", "published", "tags"];
+const KEYS = ["title", "description", "published", "tags", "figure"];
 
 /** @param {string} text @param {string} name File name, for error messages. */
 export function parsePost(text, name) {
@@ -37,6 +38,7 @@ export function parsePost(text, name) {
     description: fields.description,
     published: fields.published,
     tags: fields.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+    figure: fields.figure ?? "",
     body: match[2].trim(),
   };
 }

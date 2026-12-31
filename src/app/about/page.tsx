@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Proof } from "@/components/Proof";
 import { personId, profiles, site } from "@/content/site";
 
 const path = "/about";
@@ -28,65 +29,79 @@ const jsonLd = {
 };
 
 const heading =
-  "font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]";
-const text = "text-[1.05rem] leading-relaxed text-ink-2";
+  "font-display text-[clamp(1.75rem,1.4rem+1.4vw,2.6rem)] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]";
+const text = "text-[1.125rem] leading-relaxed text-ink-2";
 
 export default function AboutPage() {
   const { aboutPage: about } = site;
 
   return (
-    <main id="main" className="page-col page-top">
+    <main id="main" className="col-wide page-top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <p className="label text-signal">{about.eyebrow}</p>
-      <h1 className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">{about.title}</h1>
-      <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <p className="prose-body">{about.intro}</p>
+      <div className="over-grid">
+        <div className="self-center">
+          <p className="label text-signal">{about.eyebrow}</p>
+          <h1 className="display mt-6 text-[clamp(2.6rem,1.4rem+4.1vw,5.6rem)] text-ink">{about.title}</h1>
+          <p className="prose-body mt-10">{about.intro}</p>
+        </div>
+        {/* The line goes in behind the top of the photo and comes out underneath. */}
         <Image
-          data-line="edge"
-          src={site.headshot.src}
-          alt={site.headshot.alt}
-          width={1200}
-          height={1200}
-          sizes="14rem"
-          className="aspect-square w-56 object-cover"
+          src={site.hero.photo}
+          alt={site.hero.photoAlt}
+          width={768}
+          height={1024}
+          sizes="(min-width: 900px) 36vw, 90vw"
+          preload
+          className="over-line photo aspect-[3/4] w-full object-cover"
         />
       </div>
 
-      <div data-line="rule" className="mt-20 grid border-t border-rule min-[1200px]:grid-cols-2">
-        {about.sections.map((section, i) => (
-          <section
-            key={section.title}
-            className={`border-b border-rule py-10 min-[1200px]:pr-12 ${i % 2 === 1 ? "min-[1200px]:border-l min-[1200px]:pl-12" : ""}`}
-          >
-            <h2 className={heading}>{section.title}</h2>
-            <p className={`mt-4 ${text}`}>{section.body}</p>
-          </section>
-        ))}
-      </div>
+      <section aria-labelledby="about-path" className="mt-32">
+        <h2 id="about-path" className={heading}>
+          {about.path.title}
+        </h2>
+        <ol className="mt-12">
+          {site.experience.map((job) => (
+            <li key={job.org} data-line="rule" className="far-row">
+              <div>
+                <p className="readout text-ink-3">{job.dates}</p>
+                <h3 className="mt-4 font-display text-[clamp(1.7rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_115]">
+                  {job.org.split(" · ")[0]}
+                </h3>
+                <p className="mt-3 text-[1.125rem] text-ink">{job.role}</p>
+                <p className={`mt-4 max-w-[40rem] ${text}`}>{job.summary}</p>
+              </div>
+              <Proof {...job.proof} />
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <section aria-labelledby="about-projects" className="mt-20">
+      <section aria-labelledby="about-projects" className="mt-28">
         <h2 id="about-projects" className={heading}>
           {about.projects.title}
         </h2>
-        <ul className="mt-8 grid gap-10 min-[1200px]:grid-cols-2">
+        <ul className="mt-12">
           {about.projects.items.map((item) => (
-            <li key={item.name}>
-              <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
-              <p className={`mt-3 ${text}`}>{item.description}</p>
-              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base">
-                <a href={item.href} className="link" target="_blank" rel="noreferrer">
-                  Code<span className="sr-only"> for {item.name}</span>
-                </a>
-                <Link href={item.more.href} className="link">
+            <li key={item.name} data-line="rule" className="far-row">
+              <div>
+                <h3 className="font-display text-[clamp(1.7rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_115]">{item.name}</h3>
+                <p className={`mt-4 max-w-[40rem] ${text}`}>{item.description}</p>
+              </div>
+              <p className="past-line flex flex-wrap items-start gap-x-6 text-[1.0625rem]">
+                <Link href={item.more.href} className="link inline-flex min-h-11 items-center">
                   {item.more.label}
                   <span className="sr-only">: {item.name}</span>
                 </Link>
+                <a href={item.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                  Code<span className="sr-only"> for {item.name}</span>
+                </a>
                 {"listings" in item &&
                   item.listings.map((listing) => (
-                    <a key={listing.href} href={listing.href} className="link" target="_blank" rel="noreferrer">
+                    <a key={listing.href} href={listing.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
                       {listing.label}
                       <span className="sr-only">: {item.name}</span>
                     </a>
@@ -95,15 +110,24 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-10 text-base">
+        <p className="mt-6 text-[1.0625rem]">
           <Link href="/writing" className="link">
             All writing
           </Link>
         </p>
       </section>
 
-      <div className="mt-20 grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <section aria-labelledby="about-profiles">
+      <section aria-labelledby="about-outside" className="near-text mt-28">
+        <h2 id="about-outside" className={heading}>
+          {about.outside.title}
+        </h2>
+        <p className="mt-8 font-display text-[clamp(1.5rem,1.1rem+1.7vw,2.6rem)] leading-[1.22] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_108]">
+          {about.outside.body}
+        </p>
+      </section>
+
+      <section aria-labelledby="about-profiles" className="far-row mt-28 !border-t-0">
+        <div>
           <h2 id="about-profiles" className={heading}>
             {about.profiles.title}
           </h2>
@@ -113,7 +137,7 @@ export default function AboutPage() {
               <li key={profile.href} className="border-b border-rule">
                 <a
                   href={profile.href}
-                  className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 title-link"
+                  className="title-link flex min-h-16 flex-wrap items-center justify-between gap-x-6 text-[1.125rem]"
                   target="_blank"
                   rel="me noreferrer"
                 >
@@ -123,17 +147,18 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </section>
-        <Image
-          data-line="edge"
-          src={site.hero.photo}
-          alt={site.hero.photoAlt}
-          width={480}
-          height={600}
-          sizes="14rem"
-          className="aspect-[4/5] w-56 object-cover"
-        />
-      </div>
+        </div>
+        <div className="past-line">
+          <Image
+            src={site.headshot.src}
+            alt={site.headshot.alt}
+            width={1200}
+            height={1200}
+            sizes="(min-width: 900px) 24vw, 60vw"
+            className="photo aspect-square w-full max-w-[22rem] object-cover"
+          />
+        </div>
+      </section>
     </main>
   );
 }

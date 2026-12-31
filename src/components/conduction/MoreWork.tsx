@@ -16,25 +16,26 @@ export function MoreWork() {
         <ol className="mt-12">
           {projects.map((p) => (
             <li key={p.name} className="rise">
-              <article data-light="rule" data-branch="rule" className="ledger">
+              <article data-light="rule" data-branch="rule" className="far-row">
                 <div>
-                  <p className="readout text-ink-3">{p.year}</p>
-                  <h3 className="mt-2 font-display text-[1.6rem] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
-                    <a href={p.href} target="_blank" rel="noreferrer" className="group inline-flex items-baseline gap-2 hover:text-signal-hot">
+                  <h3 className="display text-[clamp(2.5rem,1.2rem+4.6vw,5.6rem)] text-ink">
+                    <a href={p.href} target="_blank" rel="noreferrer" className="group title-link">
                       {p.name}
-                      <span aria-hidden="true" className="text-base text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-signal">
+                      <span aria-hidden="true" className="ml-3 inline-block text-[0.45em] tracking-normal text-ink-3 transition-[translate,color] group-hover:translate-x-2 group-hover:text-signal">
                         ↗
                       </span>
                     </a>
                   </h3>
+                  <p className="mt-6 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{p.description}</p>
                 </div>
-                <p className="text-[1.05rem] leading-relaxed text-ink-2">{p.description}</p>
-                <div className="ledger-meta">
-                  <p className="label text-signal">{p.status}</p>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink">{p.role}</p>
+                <div className="past-line">
+                  <p className="label text-signal">
+                    {p.status} · {p.year}
+                  </p>
+                  <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink">{p.role}</p>
                   <p className="readout mt-3 leading-relaxed text-ink-3">{p.stack.join(" / ")}</p>
                   {"demo" in p && (
-                    <a href={p.demo} className="mt-2 inline-flex min-h-11 items-center text-[0.95rem] text-ink underline decoration-signal/60 underline-offset-4 hover:text-signal-hot">
+                    <a href={p.demo} className="link mt-2 inline-flex min-h-11 items-center text-base">
                       Try it in your browser
                     </a>
                   )}

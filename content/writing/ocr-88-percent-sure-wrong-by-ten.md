@@ -3,6 +3,7 @@ title: The OCR was 88% sure. It was wrong by a factor of ten.
 description: Why I measure how often a document reader is wrong without saying so, and what it took to get that to zero on 300 synthetic scans.
 published: 2026-12-29
 tags: AI, OCR, Testing
+figure: 88%
 ---
 
 A scanned lab report says urea is 4.5. The OCR read 45 and gave it a score of 88%.

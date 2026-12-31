@@ -16,10 +16,11 @@ export function Grid() {
   const verdictRef = useRef<HTMLSpanElement>(null);
   const marksRef = useRef<HTMLDivElement>(null);
   const shown = useRef(-2);
+  const passed = useRef(-2);
   const widthRef = useRef(0);
   /** The pole someone last broke or mended. The scan stays there until the signal reaches another. */
   const picked = useRef<{ pole: number; from: number } | null>(null);
-  const [broken, setBroken] = useState<number | null>(null);
+  const [touched, setTouched] = useState(false);
 
   const onFrame = useCallback((f: FrameInfo) => {
     const poles = polesRef.current;
@@ -30,13 +31,15 @@ export function Grid() {
     if (picked.current && picked.current.from === -2) picked.current.from = reached;
     if (picked.current && picked.current.from !== reached) picked.current = null;
     const at = picked.current?.pole ?? reached;
-    if (at === shown.current) return;
-    shown.current = at;
+    if (at === shown.current && reached === passed.current) return;
+    passed.current = reached;
     // Every pole the signal has passed keeps its result.
     for (const m of marksRef.current?.children ?? []) {
       const i = Number((m as HTMLElement).dataset.i);
       (m as HTMLElement).dataset.done = i <= reached || i === at ? "1" : "0";
     }
+    if (at === shown.current) return;
+    shown.current = at;
     if (at < 0) {
       scan.style.opacity = "0";
       if (poleRef.current) poleRef.current.textContent = "";
@@ -44,6 +47,7 @@ export function Grid() {
       return;
     }
     const p = poles[at];
+    if (!p) return;
     scan.style.opacity = "1";
     // Keep the frame and its label inside the stage at the last pole.
     const x = Math.min(p.x - 40, widthRef.current - 84);
@@ -74,15 +78,19 @@ export function Grid() {
     polesRef.current = poles ?? [];
     widthRef.current = layout?.w ?? 0;
     shown.current = -2;
+    passed.current = -2;
+    // A phone has fewer poles than a wide screen, so a picked one may be gone.
+    if (picked.current && picked.current.pole >= polesRef.current.length) picked.current = null;
   }, [poles, layout]);
 
   const pick = (i: number) => {
     const next = poles?.[i].fault ? -1 : i;
     picked.current = { pole: i, from: -2 };
-    setBroken(next);
+    setTouched(true);
     if (handleRef.current) handleRef.current.params.pole = next;
   };
 
+  const fault = poles?.findIndex((p) => p.fault) ?? -1;
   const height = poles?.length ? poles[0].base - poles[0].top + 46 : 0;
 
   const overlay = poles?.length ? (
@@ -140,7 +148,7 @@ export function Grid() {
         />
       ))}
       <span className="sr-only" role="status">
-        {broken === null ? "" : broken < 0 ? "Every pole is clear." : `Pole ${broken + 1}: split crossarm found.`}
+        {!touched ? "" : fault < 0 ? "Every pole is clear." : `Pole ${fault + 1}: split crossarm found.`}
       </span>
     </div>
     </>
@@ -166,7 +174,7 @@ export function Grid() {
         <span className="display text-[clamp(3rem,2rem+3vw,5rem)] text-signal">95%</span>
         <span className="max-w-[16rem] text-base leading-snug text-ink-2">accuracy and recall on pole-imagery fault detection</span>
       </p>
-      <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">{c.tryIt}</p>
+      <p className="rise gl-room mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">{c.tryIt}</p>
       <Stack items={c.stack} />
     </Chapter>
   );

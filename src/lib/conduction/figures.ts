@@ -395,7 +395,8 @@ export function grid(w: number, h: number, lx: number, broken?: number): Figure 
   const crossings = joined(w, lx);
   // Phones get three poles, big enough to see what's wrong with the middle one.
   const count = crossings ? 5 : 3;
-  const faulty = broken ?? (crossings ? 3 : 1);
+  // A pole broken on a wide screen may not exist on a phone: the last one stands in for it.
+  const faulty = broken === undefined ? (crossings ? 3 : 1) : Math.min(broken, count - 1);
   const x0 = w * (crossings ? 0.09 : 0.13);
   const x1 = w * (crossings ? 0.91 : 0.85);
   const top = h * (crossings ? 0.38 : 0.34);
