@@ -44,7 +44,14 @@ export function Record() {
             <span key={title}>{title}</span>
           </h2>
           <p className="rise prose-body mt-6">
-            <span key={count ? "some" : "none"}>{count ? c.some : c.none}</span>
+            {count ? (
+              <span key="some">{c.some}</span>
+            ) : (
+              <span key="none">
+                <span data-needs-gl="">{c.none}</span>
+                <span data-without-gl="">{c.noneWithoutGl}</span>
+              </span>
+            )}
           </p>
         </div>
         <ol className="mt-14">

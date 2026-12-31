@@ -309,7 +309,8 @@ body {
   align-items: center;
 }
 
-html[data-gl="off"] [data-needs-gl] {
+html[data-gl="off"] [data-needs-gl],
+html:not([data-gl="off"]) [data-without-gl] {
   display: none;
 }
 
