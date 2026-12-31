@@ -29,8 +29,6 @@ const jsonLd = {
   provider: { "@type": "Person", "@id": personId, name: site.name, url: site.url },
 };
 
-const heading =
-  "font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]";
 const big = "display text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink";
 const text = "text-[1.125rem] leading-relaxed text-ink-2";
 
@@ -51,28 +49,34 @@ export default function McpServersPage() {
       <TryApproval />
       </div>
 
-      <div data-line="rule" className="near-text mt-24 grid border-t border-rule min-[1200px]:grid-cols-2">
-        {mcpServers.sections.map((section, i) => (
-          <section
-            key={section.title}
-            className={`border-b border-rule py-10 min-[1200px]:pr-12 ${i % 2 === 1 ? "min-[1200px]:border-l min-[1200px]:pl-12" : ""}`}
-          >
-            <h2 className={heading}>{section.title}</h2>
-            <p className={`mt-4 ${text}`}>{section.body}</p>
-            <ul className={`mt-5 list-disc space-y-3 pl-5 marker:text-signal ${text}`}>
-              {section.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <section aria-labelledby="mcp-uses" className="mt-28">
+        <h2 id="mcp-uses" className={big}>
+          {mcpServers.uses.title}
+        </h2>
+        <p className={`mt-7 max-w-[40rem] ${text}`}>{mcpServers.uses.body}</p>
+        <ul className="mt-12">
+          {mcpServers.uses.items.map((item) => (
+            <li key={item.ask} data-line="rule" className="far-row">
+              <p className="ask-line">{item.ask}</p>
+              <p className={`past-line ${text}`}>{item.does}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <section aria-labelledby="mcp-work" className="mt-20">
+      <section aria-labelledby="mcp-limits" className="near-text mt-20">
+        <h2 id="mcp-limits" className={big}>
+          {mcpServers.limits.title}
+        </h2>
+        <p className="process !mt-7">{mcpServers.limits.lead}</p>
+        <p className={`mt-6 max-w-[42rem] ${text}`}>{mcpServers.limits.body}</p>
+      </section>
+
+      <section aria-labelledby="mcp-work" className="mt-28">
         <h2 id="mcp-work" className={big}>
           {mcpServers.work.title}
         </h2>
-        <p className={`mt-4 max-w-[40rem] ${text}`}>{mcpServers.work.intro}</p>
+        <p className={`mt-7 max-w-[40rem] ${text}`}>{mcpServers.work.intro}</p>
         <ul className="mt-10">
           {mcpServers.work.items.map((item) => (
             <li key={item.name} data-line="rule" className="far-row">
@@ -80,7 +84,7 @@ export default function McpServersPage() {
                 <h3 className="display text-[clamp(2.2rem,1.2rem+3.6vw,4.4rem)] text-ink">{item.name}</h3>
                 <p className={`mt-5 max-w-[38rem] ${text}`}>{item.description}</p>
               </div>
-              <p className="past-line flex flex-col items-start gap-1 text-[1.0625rem]">
+              <p className="past-line flex flex-wrap content-start gap-x-6 text-[1.0625rem]">
                 <Link href={item.post} className="link inline-flex min-h-11 items-center">
                   How I built it<span className="sr-only">: {item.name}</span>
                 </Link>

@@ -9,14 +9,16 @@ export function StartProject({ steps = false }: { steps?: boolean }) {
   return (
     <div className="near-text mt-24">
       {steps ? (
-        <ol data-line="rule" className="grid border-t border-rule sm:grid-cols-2">
-          {services.process.map((item, i) => (
-            <li key={item.step} className={`py-8 sm:pr-8 max-sm:not-first:border-t sm:nth-[n+3]:border-t border-rule ${i % 2 ? "sm:border-l sm:pl-8" : ""}`}>
-              <p className="font-display text-[1.75rem] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">{item.step}</p>
-              <p className="mt-2 text-[1.125rem] leading-relaxed text-ink-2">{item.detail}</p>
-            </li>
-          ))}
-        </ol>
+        <section aria-labelledby="process-title">
+          <h2 id="process-title" className="label text-ink-2">
+            {services.process.title}
+          </h2>
+          <ol className="process">
+            {services.process.steps.map((step) => (
+              <li key={step}>{step} </li>
+            ))}
+          </ol>
+        </section>
       ) : null}
       {/* Where the line ends. */}
       <a href={mailto} data-line-end="link" className="go mt-10">

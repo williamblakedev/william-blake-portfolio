@@ -99,6 +99,8 @@ body {
   font-weight: 760;
   letter-spacing: -0.035em;
   line-height: 0.92;
+  /* No word left on a line by itself. */
+  text-wrap: balance;
 }
 
 .display-name {
@@ -438,7 +440,7 @@ body {
     padding-block: 3.5rem;
   }
 
-  .far-row > :first-child {
+  .far-row > :first-child:not(.past-line) {
     padding-right: 2.5rem;
   }
 
@@ -2492,4 +2494,358 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
 /* Small helper for chapter photos: a slightly warm, quiet treatment. */
 .photo {
   filter: saturate(0.82) contrast(1.02);
+}
+
+/* ---------- Services: a piece of each job, beside what I'd do about it ---------- */
+
+.example {
+  margin-top: clamp(2rem, 4.5vh, 3.25rem);
+}
+
+/* What someone types, and a computer's answer to it. */
+.ex-ask {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.7rem);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.ex-big {
+  margin-top: 0.9rem;
+  max-width: 24em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 108;
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 2.1rem);
+  font-weight: 660;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  text-wrap: balance;
+  color: var(--signal);
+}
+
+.ex-note {
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ex-old {
+  max-width: 32em;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.ex-old s {
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+}
+
+.ex-many li {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.ex-one {
+  margin-top: 0.8rem;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.8rem);
+  color: var(--signal);
+}
+
+/* Three rows of the real scan, on its paper. */
+.ex-scan {
+  background: var(--paper);
+  padding: 0.6rem 0.9rem;
+}
+
+.ex-scan > div {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 1060 / 104;
+}
+
+.ex-scan img {
+  position: absolute;
+  top: calc(-548 / 104 * 100%);
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.ex-mark {
+  position: absolute;
+  top: 34%;
+  left: 38.6%;
+  width: 7%;
+  height: 32%;
+  border: 1.5px solid var(--signal);
+  background: rgba(255, 122, 46, 0.2);
+}
+
+.ex-verdict {
+  margin-top: 1.5rem;
+}
+
+.ex-verdict > .display {
+  margin-top: 0.4rem;
+  font-size: clamp(4.5rem, 3rem + 5vw, 8rem);
+  color: var(--signal);
+}
+
+/* Phones: the names and results, big enough to read. */
+@media (max-width: 899px) {
+  .ex-scan > div {
+    aspect-ratio: 490 / 104;
+  }
+
+  .ex-scan img {
+    width: calc(1060 / 490 * 100%);
+  }
+
+  .ex-mark {
+    left: calc(38.6% * 1060 / 490);
+    width: calc(7% * 1060 / 490);
+  }
+}
+
+.ex-night li {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  padding-block: 0.55em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.55rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+.ex-night li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.ex-night .is-stuck {
+  font-weight: 660;
+  color: var(--signal);
+}
+
+/* The answer comes up as the light on the line gets level with it. Without scroll timelines it's just there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ex-then {
+      animation: ex-then linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
+    }
+  }
+}
+
+@keyframes ex-then {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media print {
+  .ex-then {
+    animation: none;
+  }
+}
+
+/* How a project runs, in one breath. */
+.process {
+  margin-top: 1.1rem;
+  max-width: 46rem;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.2rem);
+  line-height: 1.28;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.process li {
+  display: inline;
+}
+
+/* ---------- About: how I got here ---------- */
+
+.path-photo {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.path-figure {
+  font-size: clamp(6rem, 2rem + 15vw, 17rem);
+  line-height: 0.8;
+  color: var(--signal);
+}
+
+@media (max-width: 899px) {
+  .path-photo {
+    aspect-ratio: 3 / 2;
+    /* Everyone in it: the spare room is all on the left. */
+    object-position: 100% 20%;
+  }
+}
+
+/* Links in a sentence, far enough apart to tap. */
+.find-me {
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* ---------- MCP servers: things you could ask ---------- */
+
+.ask-line {
+  max-width: 22em;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 3.1rem);
+  font-style: italic;
+  line-height: 1.14;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* ---------- Phone menu: the line comes down the side and out to each page ---------- */
+
+.phone-menu {
+  --menu-line: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100dvh - 4rem);
+  margin-inline: calc(-1 * var(--gut));
+  padding: 0.5rem var(--gut) max(1.25rem, env(safe-area-inset-bottom));
+  overflow: clip auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  transition:
+    opacity 0.18s ease-out,
+    display 0.18s allow-discrete;
+}
+
+.phone-menu[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .phone-menu {
+    display: none;
+    transition: none;
+  }
+}
+
+.phone-menu-line {
+  position: absolute;
+  top: 0;
+  right: var(--menu-line);
+  width: 1.5px;
+  height: calc(100% - 5.5rem);
+  min-height: 24rem;
+  background: linear-gradient(transparent, var(--signal) 12%, var(--signal) 70%, transparent);
+  transform-origin: top;
+}
+
+.phone-menu-row {
+  position: relative;
+}
+
+/* The branch: off the line, round the bend and out under the name. */
+.phone-menu-row::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--menu-line) - var(--gut));
+  bottom: 0;
+  left: 0;
+  height: 40px;
+  border: solid var(--signal);
+  border-width: 0 1.5px 1px 0;
+  border-bottom-right-radius: 40px;
+  mask: linear-gradient(to left, #000 30%, rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+
+.phone-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: max(3.5rem, min(6.4rem, 12.5svh));
+  font-size: max(1.75rem, min(11.5vw, 7.4svh, 4rem));
+  color: var(--ink);
+}
+
+.phone-menu-link:is(:active, [aria-current]) {
+  color: var(--signal);
+}
+
+.phone-menu-more {
+  display: flex;
+  gap: 1.75rem;
+  padding-top: 1.25rem;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-menu:not([hidden]) .phone-menu-line {
+    animation: menu-line 0.5s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+
+  .phone-menu:not([hidden]) .phone-menu-row::after {
+    animation: menu-branch 0.42s ease-out calc(60ms + var(--i) * 55ms) both;
+  }
+
+  .phone-menu:not([hidden]) :is(.phone-menu-link, .phone-menu-more) {
+    animation: menu-name 0.42s cubic-bezier(0.2, 0.7, 0.1, 1) calc(40ms + var(--i) * 55ms) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-menu {
+    transition: none;
+  }
+}
+
+@keyframes menu-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes menu-branch {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes menu-name {
+  from {
+    opacity: 0;
+    color: var(--signal);
+    transform: translateY(16px);
+  }
+}
+
+/* On a tall narrow phone the sheet has opened by about half a screen, so the words can start sooner. */
+@media (max-width: 599px) and (max-aspect-ratio: 3/5) {
+  .paper-body {
+    padding-top: 60vh;
+    padding-bottom: 42vh;
+  }
+
+  .paper-core {
+    inset: 53vh 0 38vh;
+  }
+}
+
+main :is(h1, h2, h3) {
+  text-wrap: balance;
 }

@@ -32,14 +32,11 @@ export const site = {
       role: "Graduate Software Engineer",
       org: "Dimension Software",
       dates: "Sep 2026 to now",
-      proof: { value: "A yes", label: "is needed before anything on the live platform changes." },
-      summary:
-        "Applied AI on a live platform: the tools, limits and evaluations that let an AI agent read from and act on real systems, plus full-stack feature work.",
       points: [
         "Build and maintain a Python MCP server and plugin that gives Claude read access, and guarded write access, to an industrial asset-management platform: its pages, SQL data sources and the AVEVA PI System behind it.",
         "Designed the safety model: production is read-only by default, every change is previewed and needs an explicit yes, and each one is logged and can be rolled back.",
         "Wrote task skills and an evaluation harness so assistant behaviour can be tested and regressions caught, rather than relying on prompts alone.",
-        "Connected the assistant to the team's engineering workflow and ship it to engineers as versioned releases.",
+        "Connected the assistant to the team’s engineering workflow and ship it to engineers as versioned releases.",
         "Ship features end to end, from the database and back-end services through to the screens people use.",
       ],
     },
@@ -52,9 +49,6 @@ export const site = {
       imageAlt:
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
-      proof: { value: "28", label: "spinal levels in the exam, in a tool now used in production." },
-      summary:
-        "Led a team of five building the ISNCSCI Assessment Tool, used in production at Health New Zealand, as my degree's capstone project.",
       points: [
         "Set the technical direction, managed the Supabase PostgreSQL database, and built the clinician dashboard and profile section.",
         "Owned work through requirements, implementation, testing, go-live and support, rather than treating ship as the end.",
@@ -70,9 +64,6 @@ export const site = {
       image: "/images/top-energy.png",
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
-      proof: { value: "95%", label: "accuracy and recall finding faults in photos of power poles." },
-      summary:
-        "Built cloud data and ML workflows on Azure against real infrastructure, including a production fault-detection model on pole imagery.",
       points: [
         "Shipped a pole-imagery fault-detection model at 95% accuracy and recall, replacing days of manual work.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
@@ -88,9 +79,6 @@ export const site = {
       imageAlt:
         "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate",
       imagePosition: "center center",
-      proof: { value: "3 years", label: "of study, finished while leading the Health New Zealand project." },
-      summary:
-        "Software engineering across Python, Java, SQL and TypeScript: building working systems, not just completing labs.",
       points: [
         "Advanced courses in AI and ML, data science and project management.",
         "Member of the AUT Computer Science & Engineering Association.",
@@ -116,7 +104,7 @@ export const site = {
       description:
         "An MCP server that classifies spinal cord injury exams. An AI assistant passes in the scores and a tested algorithm works out the result, so the model never does the maths. Missing or invalid scores come back as errors, not guesses. For education and software testing, not clinical use.",
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
-      role: "Solo. The MCP interface and input checks, around the Praxis Spinal Cord Institute's algorithm.",
+      role: "Solo. The MCP interface and input checks, around the Praxis Spinal Cord Institute’s algorithm.",
       href: "https://github.com/williamblakedev/isncsci-mcp",
       demo: "/isncsci",
     },
@@ -163,7 +151,7 @@ export const site = {
         body: "The exam as a working page: change a score, and the level, the grade and the body follow. Made-up scores, for education only.",
         cta: "Try the exam",
       },
-      tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That's the picture the exam maps out.",
+      tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
       href: "https://github.com/Vrishab17/SpinalCordProject",
       photo: "/images/health-nz.jpg",
@@ -187,7 +175,7 @@ export const site = {
       dates: "Sep 2026 to now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I built an MCP plugin that lets Claude change a live platform. Every change is previewed, needs a yes and can be rolled back. It's now in use beyond the engineering team.",
+        "At Dimension I built an MCP plugin that lets Claude change a live platform. Every change is previewed, needs a yes and can be rolled back. It’s now in use beyond the engineering team.",
       ],
       homelab: "That work is internal, so this is the same idea on my homelab, with made-up requests.",
       hint: { pointer: "Hover a server to see its limits.", touch: "Tap a server to see its limits." },
@@ -206,7 +194,7 @@ export const site = {
             node: "mac",
             call: 'restart_service("plex")',
             why: "Plex has stopped answering. Restart it?",
-            approved: "Restarted, because you said yes. It's in the log.",
+            approved: "Restarted, because you said yes. It’s in the log.",
             rejected: "Nothing changed. Your no is in the log too.",
           },
           {
@@ -220,7 +208,7 @@ export const site = {
             node: "pc",
             call: 'run_shell("rm -rf ~")',
             why: "",
-            blocked: "A web page told Claude to run this. It never reached you: there's no shell to call.",
+            blocked: "A web page told Claude to run this. It never reached you: there’s no shell to call.",
           },
         ],
       },
@@ -233,7 +221,7 @@ export const site = {
         {
           id: "minecraft",
           name: "minecraft",
-          detail: "Server admin over RCON. Checks who's online before anything disruptive.",
+          detail: "Server admin over RCON. Checks who’s online before anything disruptive.",
         },
         {
           id: "router",
@@ -275,9 +263,9 @@ export const site = {
         flag: "Check first",
         why: {
           twice: "Two readings of this scan disagree about this row.",
-          range: "The decimal places don't match the printed range.",
+          range: "The decimal places don’t match the printed range.",
         },
-        fix: "Use the page's",
+        fix: "Use the page’s",
         misreadLabel: "Misread this number",
         tryIt: "Pick a marked number to misread it.",
         clear: "Nothing left to check. Misread another.",
@@ -299,8 +287,8 @@ export const site = {
         title: "A quick round, about this page",
         questions: [
           { ask: "How many levels does the ISNCSCI exam test?", answers: ["12", "28", "33"], right: 1, why: "C2 down to S4-5." },
-          { ask: "What can Claude run in my homelab?", answers: ["What's on its list", "Anything"], right: 0, why: "There's no shell to call." },
-          { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He's slow to reply on LinkedIn." },
+          { ask: "What can Claude run in my homelab?", answers: ["What’s on its list", "Anything"], right: 0, why: "There’s no shell to call." },
+          { ask: "When did the other William Blake die?", answers: ["1757", "1794", "1827"], right: 2, why: "He’s slow to reply on LinkedIn." },
         ],
         yes: "Right.",
         no: "Not quite:",
@@ -313,36 +301,36 @@ export const site = {
       title: "Background",
       tools:
         "I mostly work with Python, TypeScript, SQL, React and Next.js, plus the Claude and OpenAI APIs, MCP and evals. I use AI tools a lot, and review what they write before it ships.",
-      poet: "Not the William Blake who wrote The Tyger. He died in 1827, so he's slow to reply on LinkedIn.",
+      poet: "Not the William Blake who wrote The Tyger. He died in 1827, so he’s slow to reply on LinkedIn.",
       freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
     answers: {
       title: "Quick answers",
       items: [
         {
-          question: "Is this the William Blake who wrote The Tyger?",
+          question: "Are you the William Blake who wrote The Tyger?",
           answer:
-            "I get this a lot at 22 in New Zealand. He died in 1827, so he's slow to reply on LinkedIn. My form of poetry is melodramatic code...",
+            "I get this a lot at 22 in New Zealand. He died in 1827, so he’s slow to reply on LinkedIn. My form of poetry is melodramatic code...",
         },
         {
-          question: "What stack does William use?",
+          question: "What do you build with?",
           answer:
-            "I'm pretty agnostic when it comes to languages, but my core is Python, TypeScript and SQL, with React and Next.js for apps. I use Claude Code, Docker, GitHub and Vercel daily as well.",
+            "I’m pretty agnostic when it comes to languages, but my core is Python, TypeScript and SQL, with React and Next.js for apps. I use Claude Code, Docker, GitHub and Vercel daily as well.",
         },
         {
-          question: "Where is William based?",
+          question: "Where are you based?",
           answer:
-            "I'm based in Auckland currently, but I'm comfortable working remotely and flying in for project work.",
+            "I’m based in Auckland currently, but I’m comfortable working remotely and flying in for project work.",
         },
         {
-          question: "What does William do outside of work?",
+          question: "What do you do outside of work?",
           answer:
-            "I'm a big gamer. I love open world adventure and strategy games. Otherwise I read, explore the outdoors, spend time with my girlfriend and friends, and keep fit.",
+            "I’m a big gamer. I love open world adventure and strategy games. Otherwise I read, explore the outdoors, spend time with my girlfriend and friends, and keep fit.",
         },
         {
-          question: "How can I work with William?",
+          question: "How do I get in touch?",
           answer:
-            "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you're working on and we can talk about how I can help.",
+            "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you’re working on and we can talk about how I can help.",
           links: [
             { label: "Email", href: "mailto:william.blake021@gmail.com" },
             { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev", me: true },
@@ -353,22 +341,51 @@ export const site = {
     record: {
       // By how many things the visitor broke.
       titles: ["You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
-      some: "Here's what happened each time.",
-      line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out." },
+      some: "Here’s what happened each time.",
+      line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It’s still out." },
       reading: { name: "The lab report", did: "You misread" },
-      cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That's how the exam finds the level." },
+      cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That’s how the exam finds the level." },
       pole: { name: "The power line", did: "You split the crossarm on pole", then: "The check went to look, and found it." },
     },
     contact: {
-      title: "If it has to work, let's talk.",
-      body: "I work full-time at Dimension Software in Auckland, and I'm open to small freelance projects. Email is the fastest way to reach me.",
+      title: "If it has to work, let’s talk.",
+      body: "I work full-time at Dimension Software in Auckland, and I’m open to small freelance projects. Email is the fastest way to reach me.",
     },
   },
   aboutPage: {
     title: "William Blake, software engineer in Auckland.",
     intro:
-      "I'm a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I'm williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
-    path: { title: "How I got here" },
+      "I’m a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I’m williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
+    // The same jobs as `experience`, which has the dates.
+    path: {
+      now: {
+        org: "Dimension Software",
+        role: "Graduate Software Engineer",
+        body: [
+          "I work on applied AI for a live platform. I built the MCP server and plugin that let Claude read from it and, with limits, change it.",
+          "Production is read-only by default. Every change is previewed, needs an explicit yes, and can be rolled back. I also build ordinary features, from the database through to the screens people use.",
+        ],
+      },
+      health: {
+        org: "Health New Zealand",
+        role: "R&D Lead Engineer, AUT capstone",
+        body: "In my last year of study I led a team of five building the ISNCSCI Assessment Tool, which clinicians use to classify spinal cord injuries. I sat with them, learned the exam, ran the database and saw it through go-live. It’s used in production.",
+        photo: { src: "/images/health-nz.jpg", alt: "William Blake with the Health New Zealand spinal cord injury assessment team" },
+      },
+      energy: {
+        org: "Top Energy",
+        role: "Digital Systems Engineer, summer internship",
+        figure: "95%",
+        label: "accuracy and recall, finding faults in photos of power poles",
+        body: "Top Energy runs the power lines across Northland. I built the model on Azure and it replaced days of manual checking. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
+      },
+      study: {
+        org: "Auckland University of Technology",
+        role: "Bachelor of Computer and Information Sciences",
+        body: "Three years of software engineering, AI and data science, finished while leading the Health New Zealand project.",
+        photo: { src: "/images/william-grad.jpg", alt: "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate" },
+      },
+    },
     projects: {
       title: "Open source and writing",
       items: [
@@ -401,69 +418,76 @@ export const site = {
     },
     profiles: {
       title: "Find me online",
-      intro: "These are my accounts.",
     },
   },
   services: {
-    eyebrow: "Freelance AI systems and automation",
-    title: "AI that knows your business and works in your tools.",
+    title: ["Hand over the job.", "Keep the yes."],
     intro:
-      "I set up the AI layer for small teams: Claude connected to your systems through MCP servers, skills that teach it how you work, and data structured so it can use it. Safe by default: nothing changes without your approval.",
-    offers: [
-      {
-        name: "Connect: AI assistants on your systems",
-        description:
-          "Connect Claude or ChatGPT to the tools you already use, like Xero, Shopify, Google Sheets or your database, through custom MCP servers. It can look things up and take action for you: read-only by default, approval before any change, and a record of what was done.",
-        examples: ["MCP servers", "Claude", "OpenAI API", "Python"],
-        proof: { value: "Five", label: "MCP servers let Claude look after my own machines, with no shell. The code is open.", link: { label: "How I built them", href: "/writing/homelab-mcp-allowlists" } },
-        link: { label: "More about MCP servers", href: "/services/mcp-servers" },
+      "I build AI assistants for small teams, as freelance projects. They work in the tools you already have, do the part you’d rather not, and change nothing until you approve it.",
+    note: "The examples below are made up. The evidence beside each one is real.",
+    offers: {
+      ask: {
+        title: "Ask your own systems.",
+        body: "I connect Claude or ChatGPT to what you already use, like Xero, Shopify, Google Sheets or your own database, through custom MCP servers. It starts read-only, and any change waits for a yes.",
+        proof: "Five MCP servers let Claude look after my own machines, with no shell. The code is open.",
+        links: [
+          { label: "How I built them", href: "/writing/homelab-mcp-allowlists" },
+          { label: "More about MCP servers", href: "/services/mcp-servers" },
+        ],
+        example: { ask: "Which invoices are more than 30 days late?", answer: "Three. Harbour Cafe is the oldest, at 46 days.", then: "Reminders drafted. None of them go out until you say so." },
       },
-      {
-        name: "Teach: skills for how your team works",
-        description:
-          "Turn your processes, checklists and house style into Claude Skills, so the assistant quotes, writes up jobs or answers customers the way you would, every time. Tested with evaluations so it stays reliable as things change.",
-        examples: ["Claude Skills", "Agent workflows", "Prompt & tool design", "Evals"],
-        proof: { value: "Tested", label: "At Dimension Software I write the skills and the evaluation harness that catches them getting worse." },
+      write: {
+        title: "Write it the way you would.",
+        body: "I turn your checklists, templates and house style into Claude Skills, so quotes, job notes and replies come out sounding like you. Then I test them, so a change for the worse gets noticed.",
+        proof: "At Dimension Software I write task skills for Claude, and the tests that catch them getting worse.",
+        links: [],
+        example: { before: "Dear valued customer, we are pleased to inform you that your project has reached completion.", after: "Hi Sam, the deck’s done. Keep off it till Thursday while the stain dries." },
       },
-      {
-        name: "Structure: AI-ready data",
-        description:
-          "Pull scattered spreadsheets, documents and exports into one clean, structured source the assistant can rely on, with a live dashboard on top if you want one.",
-        examples: ["Data structuring", "Knowledge base", "SQL", "PostgreSQL", "Dashboards"],
-        proof: { value: "In use", label: "I ran the database and built the dashboard for an assessment tool in production at Health New Zealand." },
+      sort: {
+        title: "One list, not nine spreadsheets.",
+        body: "I pull your scattered sheets, exports and documents into one clean database that an assistant can rely on, with a dashboard on top if you want one.",
+        proof: "I ran the database and built the dashboard for an assessment tool in production at Health New Zealand.",
+        links: [{ label: "See that project", href: "/#nerve" }],
+        example: { before: ["Smith Building Ltd", "SMITH BLDG", "smith building (new)"], after: "Smith Building", then: "One customer. Every job, invoice and phone number in one place." },
       },
-      {
-        name: "Read: document AI that knows when to ask",
-        description:
-          "Turn PDFs, scans and forms into data you can use. Every value links back to its place on the page, and anything doubtful goes to a person instead of slipping through. I measure how often it's wrong on your own documents before you rely on it.",
-        examples: ["Claude", "OCR", "Human review", "Evals", "Python"],
-        proof: { value: "Measured", label: "On 300 made-up scans, no row that Clinx let through was wrong. I haven't tested it on real ones.", link: { label: "How I measured it", href: "/writing/ocr-88-percent-sure-wrong-by-ten" } },
-        link: { label: "Try Clinx on a sample or anonymised report", href: "/clinx" },
+      read: {
+        title: "Read the paperwork, and say when it’s unsure.",
+        body: "PDFs, scans and forms become data you can use. Every value links back to its place on the page, and a doubtful one goes to a person. I measure how often it’s wrong on your documents before you rely on it.",
+        proof: "On 300 made-up scans, no row that Clinx let through was wrong. I haven’t tested it on real ones.",
+        links: [
+          { label: "How I measured it", href: "/writing/ocr-88-percent-sure-wrong-by-ten" },
+          { label: "Try Clinx", href: "/clinx" },
+        ],
+        example: { alt: "Three rows of a scanned lab report for a fictional patient. The urea result is 4.5.", label: "The scan was read as", misread: "45", then: "Two readings disagree, so a person checks it." },
       },
-      {
-        name: "Automate: workflows & integrations",
-        description:
-          "Replace manual, repetitive work with something that runs on its own, like syncing orders, chasing invoices or sending reports, and connect systems that don't talk to each other, with alerts when something upstream breaks.",
-        examples: ["Workflow automation", "Xero", "Shopify", "REST APIs", "Webhooks"],
-        proof: { value: "Days", label: "of manual checking replaced at Top Energy by a model that finds faults in photos of power poles.", link: { label: "See the grid", href: "/#grid" } },
+      run: {
+        title: "Do the boring part overnight.",
+        body: "Matching orders, chasing invoices, writing the weekly report: I connect the systems that don’t talk to each other. The work is waiting for your yes in the morning, with anything odd set aside.",
+        proof: "At Top Energy, a model I built replaced days of checking photos of power poles by hand.",
+        links: [{ label: "See the poles", href: "/#grid" }],
+        example: {
+          rows: [
+            { at: "2:00", did: "Orders matched to stock" },
+            { at: "2:04", did: "Changes drafted, ready for your yes" },
+            { at: "2:05", did: "One address didn’t match. Left for you.", stuck: true },
+          ],
+        },
       },
-    ],
-    process: [
-      { step: "Consult", detail: "A free first chat about the problem and what a fix looks like." },
-      { step: "Scope", detail: "I write up the scope and price for you to agree before any work starts." },
-      { step: "Build", detail: "Working software, usually in one to three weeks." },
-      { step: "Support", detail: "Optional monthly maintenance once it's live." },
-    ],
+    },
+    process: {
+      title: "How it goes",
+      steps: ["We talk, for free.", "I write down the scope and the price, and you agree to them.", "I build it, usually in one to three weeks.", "After that I can look after it, if you’d like."],
+    },
     cta: {
       label: "Start a project",
       subject: "Freelance project enquiry",
       body: [
         "Hi William,",
         "",
-        "I'd like to chat about a project.",
+        "I’d like to chat about a project.",
         "",
         "About my business:",
-        "What I'd like to build or automate:",
+        "What I’d like to build or automate:",
         "Tools we use now:",
         "Ideal timeline:",
         "",
@@ -472,32 +496,26 @@ export const site = {
     },
   },
   mcpServers: {
-    title: "Custom MCP servers for New Zealand businesses.",
+    title: "Custom MCP servers for New\u00a0Zealand businesses.",
     intro:
-      "An MCP server is the piece that lets an AI assistant like Claude or ChatGPT use your own systems: look up an order, check a job, draft an update. I'm a software engineer in Auckland and I build them for small teams, with limits on what the assistant can touch.",
-    sections: [
-      {
-        title: "What it's good for",
-        body: "MCP (Model Context Protocol) is an open standard for connecting AI assistants to other software. A custom server is worth building when the answer lives in your systems and people keep copying it into a chat window by hand.",
-        points: [
-          "Asking questions of a database or spreadsheet in plain English.",
-          "Looking things up across tools like Xero, Shopify or Google Sheets in one conversation.",
-          "Letting the assistant prepare a change, such as a draft invoice or a record update, for someone to approve.",
-        ],
-      },
-      {
-        title: "How I keep it safe",
-        body: "The model shouldn't be the thing that decides what it's allowed to do. Those limits go in the code behind each tool.",
-        points: [
-          "Read-only by default. It can only change what you've agreed it can.",
-          "Changes are previewed, and nothing happens without a yes.",
-          "Every change is logged, so you can see what was done.",
-          "Tested with evaluations, including attempts to trick the assistant into misusing its tools.",
-        ],
-      },
-    ],
+      "An MCP server is the piece that lets an AI assistant like Claude or ChatGPT use your own systems: look up an order, check a job, draft an update. I’m a software engineer in Auckland and I build them for small teams, with limits on what the assistant can touch.",
+    // The questions are made up. Each stands for a kind of job.
+    uses: {
+      title: "What you could ask.",
+      body: "MCP (Model Context Protocol) is an open standard for connecting AI assistants to other software. A custom server is worth building when the answer lives in your systems and people keep copying it into a chat window by hand.",
+      items: [
+        { ask: "Which jobs are waiting on parts?", does: "It looks in your own database or spreadsheet, and answers in plain English." },
+        { ask: "What did Harbour Cafe order last, and have they paid?", does: "It checks tools like Shopify and Xero in one conversation." },
+        { ask: "Draft the invoice for Thursday’s job.", does: "It prepares the change, then waits for someone to approve it." },
+      ],
+    },
+    limits: {
+      title: "How I keep it safe.",
+      lead: "The model shouldn’t be the thing that decides what it’s allowed to do. Those limits go in the code behind each tool.",
+      body: "It’s read-only by default, and can only change what you’ve agreed it can. You see each change first, and nothing happens without a yes. Every change is logged, so you can see what was done. I test it with evaluations, including attempts to trick the assistant into misusing its tools.",
+    },
     work: {
-      title: "MCP servers I've built",
+      title: "MCP servers I’ve built",
       intro: "Both are open source, so you can read the code before you talk to me.",
       items: [
         {
@@ -528,7 +546,7 @@ export const site = {
         {
           question: "Do I need a custom server?",
           answer:
-            "Not always. Many popular tools already have a connector, and if one covers what you need I'll say so. Custom makes sense for your own database, an older system, or tighter limits than the ready-made one gives you.",
+            "Not always. Many popular tools already have a connector, and if one covers what you need I’ll say so. Custom makes sense for your own database, an older system, or tighter limits than the ready-made one gives you.",
         },
         {
           question: "Does it only work with Claude?",
@@ -543,7 +561,7 @@ export const site = {
         {
           question: "Do you only work in Auckland?",
           answer:
-            "I'm based in Auckland, but I'm comfortable working remotely and flying in for project work.",
+            "I’m based in Auckland, but I’m comfortable working remotely and flying in for project work.",
         },
       ],
     },
