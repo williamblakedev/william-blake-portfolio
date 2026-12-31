@@ -14,8 +14,9 @@ export class NameLight {
     this.timer = window.setTimeout(() => this.draw(...at), 250);
   }
 
-  /** `points` run along the cable in the hero's px, `reach` is how far its light carries. */
-  private draw(hero: HTMLElement, points: number[], reach: number, strength: number) {
+  /** `points` run along the cable in the hero's px, `reach` is how far its light carries.
+   *  With `near`, the light keeps its place on the letters: a tall window hangs the cable well below them. */
+  private draw(hero: HTMLElement, points: number[], reach: number, strength: number, near: boolean) {
     const layer = hero.querySelector<HTMLElement>(".name-light");
     if (!layer) return;
     const w = layer.offsetWidth;
@@ -31,9 +32,12 @@ export class NameLight {
       x += e.offsetLeft;
       y += e.offsetTop;
     }
+    let top = Infinity;
+    for (let i = 0; i < points.length; i += 2) if (points[i] > x && points[i] < x + w) top = Math.min(top, points[i + 1]);
+    const lift = near && Number.isFinite(top) ? Math.max(0, top - (y + h * 1.03)) : 0;
     // Wide faint strokes under narrow ones: a soft edge without a blur filter, which Safari's canvas lacks.
     c.scale(SCALE, SCALE);
-    c.translate(-x, -y);
+    c.translate(-x, -y - lift);
     c.lineCap = "round";
     c.lineJoin = "round";
     c.beginPath();

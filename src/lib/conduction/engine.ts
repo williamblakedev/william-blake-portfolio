@@ -7,7 +7,7 @@ import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
-export type StageKind = "hero" | "rail" | "clinx" | "spine" | "grid" | "systems" | "ending";
+export type StageKind = "hero" | "rail" | "clinx" | "paper" | "spine" | "grid" | "systems" | "ending";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
 
@@ -31,7 +31,7 @@ type Live = {
   mesh: Mesh | null;
   /** The grid only: its poles and wires, black against the sky. */
   bars?: Mesh;
-  /** Clinx only: the element the paper fills. */
+  /** The element the paper fills. */
   sheet?: HTMLElement | null;
   uniforms: Record<string, number | number[]>;
   w: number;
@@ -483,7 +483,7 @@ export class Engine {
       const { at } = measured(pts);
       const r = l.uniforms.uR;
       this.wire = { pts, r, rate: at[STRAND * 100] / STRAND, len: l.len };
-      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68);
+      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68, !mobile);
       return;
     }
     if (h.kind === "ending") {
@@ -524,6 +524,10 @@ export class Engine {
       case "clinx":
         l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");
         fig = F.clinx(w, hgt, lx, l.sheet?.offsetTop ?? 200, rowsIn(h.el!, lx));
+        break;
+      case "paper":
+        l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");
+        fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx));
         break;
       default:
         fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx), scarsIn(h.el!));
@@ -656,10 +660,6 @@ export class Engine {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
         u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
-        // It arrives soft and sharpens. Then the focus runs down the bend ahead of you as you scroll.
-        const gone = clamp01(-r.top / (r.height * 0.7));
-        u.uSoft = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.5) / 2.3));
-        u.uFocus = this.reduced ? 0.5 : 0.5 + 0.5 * smooth(gone);
         if (h.params.trip) {
           h.params.trip = false;
           this.broke.trip(mobile ? 0.5 : 0.4);
@@ -701,7 +701,7 @@ export class Engine {
       const track = (mobile ? h.el.parentElement : h.section)?.getBoundingClientRect();
       let draw = 2;
       let fade = 1;
-      if (h.kind === "rail" || h.kind === "clinx") {
+      if (h.kind === "rail" || h.kind === "clinx" || h.kind === "paper") {
         const before = shown[shown.length - 1];
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
         // Round a scar the line is longer than the page, and the signal keeps to its height on screen.
@@ -711,7 +711,7 @@ export class Engine {
           const s = l.sheet.getBoundingClientRect();
           // The light opens into the sheet once the signal gets there.
           const open = this.reduced ? 1 : smooth(clamp01((at - s.top) / (H * 0.42)));
-          if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * 0.55, W * 0.62), open };
+          if (s.top < H && s.bottom > 0) paper = { top: s.top, bottom: s.bottom, line: lineX, flare: Math.min(H * (h.kind === "paper" ? 0.36 : 0.55), W * 0.62), open };
         }
       } else if (track && track.height > r.height + 1) {
         // Pinned while its track scrolls past: the whole section on desktop, a taller box around the figure on phones.
@@ -730,7 +730,7 @@ export class Engine {
         l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
-      if (h.kind !== "rail" && h.kind !== "clinx") l.head = l.signal * l.len;
+      if (h.kind !== "rail" && h.kind !== "clinx" && h.kind !== "paper") l.head = l.signal * l.len;
       u.uSignal = l.signal;
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;
@@ -787,8 +787,6 @@ export class Engine {
       this.cable.use({
         ...COLOURS,
         ...shared,
-        uSoft: 0,
-        uFocus: 0.5,
         uBreak: [0, 0, 0, 0],
         ...l.uniforms,
         // The ending goes out whole, once the dark has run down to it.
@@ -800,8 +798,6 @@ export class Engine {
         uClickT: this.click.t,
         uSeg: this.segments,
         uConv: 5 / this.fibres,
-        // The slowest devices stay sharp: soft fibres are wider, so they cost more to draw.
-        uBlur: this.quality > 1 && this.glow ? (this.phone.matches ? 5 : 7) : 0,
       });
       this.fibreMesh.draw();
     }

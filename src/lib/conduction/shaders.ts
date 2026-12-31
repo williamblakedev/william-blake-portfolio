@@ -231,11 +231,7 @@ uniform vec2 uClickPos;
 uniform float uClickT;
 uniform float uSeg;
 uniform vec4 uBreak; // where along it, how far apart the ends are, how far the fibres spread, cable radius there
-uniform float uBlur; // px of softness for a fibre well out of focus. 0 turns depth off
-uniform float uFocus; // how far along the cable is sharpest
-uniform float uSoft; // 1 while the whole cable is still coming into focus
 
-varying float vBlur;
 varying float vSide;
 varying float vHw;
 varying float vCore;
@@ -301,11 +297,7 @@ void main() {
 
   float zn = clamp(f.z / max(uR, 1.0), -1.0, 1.0);
   float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
-  // In focus towards the front of the bend. The back of the cable, and the end nearest the viewer, fall out of it.
-  float off = smoothstep(0.0, 1.0, abs(uFocus - t) / (t < uFocus ? 0.44 : 0.7));
-  float soft = 0.75 * (1.0 - smoothstep(-1.0, 0.35, zn)) + 1.5 * off * off;
-  vBlur = uBlur * mix(envelope(t), 0.8, 0.5 * uSoft) * clamp(soft + 1.8 * uSoft, 0.0, 2.4);
-  float hw = core + 3.5 + vBlur;
+  float hw = core + 3.5;
   vec2 s = f.xy + n * side * hw;
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
 
@@ -337,7 +329,6 @@ uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
 
-varying float vBlur;
 varying float vSide;
 varying float vHw;
 varying float vCore;
@@ -349,12 +340,9 @@ varying vec4 vSeed;
 
 void main() {
   float px = abs(vSide) * vHw;
-  // Out of focus, the same light is spread over a wider ribbon.
-  float core = (1.0 - smoothstep(vCore - 0.6, vCore + 0.6 + vBlur, px)) * vCore / (vCore + 0.5 * vBlur);
-  float glow = exp(-px * px / (7.0 + vBlur * vBlur * 0.3)) / (1.0 + 0.2 * vBlur);
+  float core = 1.0 - smoothstep(vCore - 0.6, vCore + 0.6, px);
+  float glow = exp(-px * px / 7.0);
   float depth = 0.5 + 0.5 * vZ;
-  // Pulses keep their light when soft, like lamps out of focus. The plain fibres sink back.
-  float sunk = 1.0 / (1.0 + 0.16 * vBlur);
 
   // Pulses ride every fibre towards the page, faster on some than others.
   float sp = 0.05 + 0.07 * vSeed.z;
@@ -366,7 +354,7 @@ void main() {
   float fadeIn = smoothstep(0.0, uDawn, vT);
   // A long dawn is there to keep words readable, so it stays dim for longer.
   fadeIn *= mix(1.0, 0.25 + 0.75 * fadeIn, step(0.1, uDawn));
-  vec3 col = uInk * (0.035 + 0.075 * depth) * sunk * (core + 0.25 * glow);
+  vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
   float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));

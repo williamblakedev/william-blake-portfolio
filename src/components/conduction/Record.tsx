@@ -36,7 +36,7 @@ export function Record() {
   }, [marks, title, handleRef]);
 
   return (
-    <section id="record" aria-labelledby="record-title" className="relative py-[8vh]">
+    <section id="record" aria-labelledby="record-title" className="relative py-[6vh]">
       <div ref={elRef} className="rail-col" aria-hidden="true" />
       <div className="col-wide">
         <div className="near-text">

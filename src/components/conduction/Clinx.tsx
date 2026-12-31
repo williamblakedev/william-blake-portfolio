@@ -1,36 +1,15 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { site } from "@/content/site";
 import { Film } from "./Film";
-import { Rail } from "./Rail";
+import { Paper } from "./Paper";
 import { Reading } from "./Reading";
 
-/** The line of light opens out into a sheet of paper, the report is read on it, and it closes back into the line. */
+/** The report is read on the paper the line opens into. */
 export function Clinx() {
   const { clinx } = site.conduction;
   const project = site.projects.find((p) => p.name === "Clinx")!;
-  const paper = useRef<HTMLDivElement>(null);
-
-  // The nav turns to paper while there's paper under it.
-  useEffect(() => {
-    const root = document.documentElement;
-    const io = new IntersectionObserver((entries) => (entries[entries.length - 1].isIntersecting ? (root.dataset.over = "paper") : delete root.dataset.over), {
-      rootMargin: "0px 0px -96% 0px",
-    });
-    if (paper.current) io.observe(paper.current);
-    return () => {
-      io.disconnect();
-      delete root.dataset.over;
-    };
-  }, []);
 
   return (
-    <section id="clinx" aria-labelledby="clinx-title" className="paper relative scroll-mt-[-20vh]">
-      <div data-sheet="" className="paper-sheet" />
-      <Rail kind="clinx" />
-      <div ref={paper} className="paper-core" aria-hidden="true" />
-      <div className="paper-body relative">
+    <Paper id="clinx" labelledBy="clinx-title" kind="clinx" className="scroll-mt-[-20vh]">
         <div className="col-wide">
           <p className="label rise text-signal">{clinx.label}</p>
           <h2 id="clinx-title" className="display rise mt-6 text-[clamp(2.2rem,9.6vw,11.5rem)] text-ink">
@@ -59,7 +38,6 @@ export function Clinx() {
             </div>
           </div>
         </div>
-      </div>
-    </section>
+    </Paper>
   );
 }
