@@ -797,6 +797,10 @@ html:not([data-gl="on"]) .gl-room {
   }
 }
 
+.approval-btn.is-spent {
+  color: var(--ink-2);
+}
+
 .approval-btn:active {
   border-color: var(--signal-hot);
   transform: scale(0.97);
@@ -819,10 +823,6 @@ html:not([data-gl="on"]) .gl-room {
     --figure: max(500px, 100svh);
     --hold: 65svh;
     height: calc(var(--figure) + var(--hold));
-  }
-
-  .stage-col.is-pinned.is-short {
-    --hold: 45svh;
   }
 
   .stage-col.is-pinned.has-dock {
@@ -872,155 +872,460 @@ html:not([data-gl="on"]) .gl-room {
   }
 }
 
-/* ---------- The Clinx reading ---------- */
+/* ---------- Paper: the Clinx section ---------- */
 
-/* On desktop the line runs down the middle, between the page and the scan. */
-.reading {
-  /* Where the test names end, and where the page gives way to the scan. */
-  --name: 0.24;
-  --split: 0.5;
-  container-type: inline-size;
-  margin-top: 3.5rem;
-  margin-left: var(--gut);
-  margin-right: calc(var(--gut) + 22px);
+.paper,
+html[data-over="paper"] header {
+  --ink: #17130e;
+  --ink-2: #4d463b;
+  --ink-3: #6b6355;
+  --signal: #b63f05;
+  --signal-hot: #8f2f00;
+  --rule: rgba(23, 19, 14, 0.16);
+  --rule-strong: rgba(23, 19, 14, 0.34);
 }
 
-.reading table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
+.paper {
+  --paper: #f1ebdf;
 }
 
-.reading thead th {
-  padding-bottom: 0.9rem;
-  font-weight: 600;
-}
-
-.reading th:first-child {
-  width: calc(var(--name) * 100%);
-}
-
-.reading th:nth-child(2) {
-  width: calc((var(--split) - var(--name)) * 100%);
-}
-
-.reading tr > :nth-child(2) {
-  padding-right: 2.25rem;
-  text-align: right;
-}
-
-.reading tr > :nth-child(3) {
-  padding-left: 2.25rem;
-}
-
-.reading tbody th,
-.reading tbody td {
-  height: 3.25rem;
-  border-top: 1px solid var(--rule);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
-.reading tbody th {
-  --rule-w: calc(100% / var(--name));
-}
-
-.reading .is-flagged th {
+html[data-over="paper"] header {
+  --bg: #f1ebdf;
   color: var(--ink);
 }
 
-.reading .is-flagged td {
-  padding-block: 1.4rem;
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-variation-settings: "wdth" 118;
-  font-size: clamp(2.25rem, 9.6cqi, 4.5rem);
-  font-weight: 760;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
-  color: var(--ink);
+/* The canvas draws the sheet and its opening (glow.ts). Without it, this is the sheet. */
+.paper-sheet {
+  position: absolute;
+  inset: 22vh 0 0;
 }
 
-.reading .is-flagged th,
-.reading .is-flagged td {
-  vertical-align: top;
+/* The same shape, for devices that can't draw it: the flare's height and curve match the engine's. */
+html:not([data-paper="gl"]) .paper-sheet {
+  --flare: min(55vh, 62vw);
+  background: linear-gradient(var(--signal), var(--signal)) var(--line-x) 0 / 1px 100% no-repeat var(--paper);
+  clip-path: polygon(
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0 + 1px) calc(var(--flare) * 0),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.004 + 1px) calc(var(--flare) * 0.12),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0114 + 1px) calc(var(--flare) * 0.179),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0237 + 1px) calc(var(--flare) * 0.237),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0422 + 1px) calc(var(--flare) * 0.296),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0677 + 1px) calc(var(--flare) * 0.355),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1003 + 1px) calc(var(--flare) * 0.413),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.142 + 1px) calc(var(--flare) * 0.472),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1929 + 1px) calc(var(--flare) * 0.531),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2525 + 1px) calc(var(--flare) * 0.589),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.3237 + 1px) calc(var(--flare) * 0.648),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.406 + 1px) calc(var(--flare) * 0.707),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.4983 + 1px) calc(var(--flare) * 0.765),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.6045 + 1px) calc(var(--flare) * 0.824),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.7236 + 1px) calc(var(--flare) * 0.883),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.8538 + 1px) calc(var(--flare) * 0.941),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 1.0 + 1px) calc(var(--flare) * 1.0),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 1.0 + 1px) calc(100% - var(--flare) * 1.0),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.8538 + 1px) calc(100% - var(--flare) * 0.941),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.7236 + 1px) calc(100% - var(--flare) * 0.883),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.6045 + 1px) calc(100% - var(--flare) * 0.824),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.4983 + 1px) calc(100% - var(--flare) * 0.765),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.406 + 1px) calc(100% - var(--flare) * 0.707),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.3237 + 1px) calc(100% - var(--flare) * 0.648),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2525 + 1px) calc(100% - var(--flare) * 0.589),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1929 + 1px) calc(100% - var(--flare) * 0.531),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.142 + 1px) calc(100% - var(--flare) * 0.472),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1003 + 1px) calc(100% - var(--flare) * 0.413),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0677 + 1px) calc(100% - var(--flare) * 0.355),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0422 + 1px) calc(100% - var(--flare) * 0.296),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0237 + 1px) calc(100% - var(--flare) * 0.237),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0114 + 1px) calc(100% - var(--flare) * 0.179),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.004 + 1px) calc(100% - var(--flare) * 0.12),
+    calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0 + 1px) calc(100% - var(--flare) * 0),
+    calc(var(--line-x) * 1.0) calc(100% - var(--flare) * 0),
+    calc(var(--line-x) * 0.996) calc(100% - var(--flare) * 0.12),
+    calc(var(--line-x) * 0.9886) calc(100% - var(--flare) * 0.179),
+    calc(var(--line-x) * 0.9763) calc(100% - var(--flare) * 0.237),
+    calc(var(--line-x) * 0.9578) calc(100% - var(--flare) * 0.296),
+    calc(var(--line-x) * 0.9323) calc(100% - var(--flare) * 0.355),
+    calc(var(--line-x) * 0.8997) calc(100% - var(--flare) * 0.413),
+    calc(var(--line-x) * 0.858) calc(100% - var(--flare) * 0.472),
+    calc(var(--line-x) * 0.8071) calc(100% - var(--flare) * 0.531),
+    calc(var(--line-x) * 0.7475) calc(100% - var(--flare) * 0.589),
+    calc(var(--line-x) * 0.6763) calc(100% - var(--flare) * 0.648),
+    calc(var(--line-x) * 0.594) calc(100% - var(--flare) * 0.707),
+    calc(var(--line-x) * 0.5017) calc(100% - var(--flare) * 0.765),
+    calc(var(--line-x) * 0.3955) calc(100% - var(--flare) * 0.824),
+    calc(var(--line-x) * 0.2764) calc(100% - var(--flare) * 0.883),
+    calc(var(--line-x) * 0.1462) calc(100% - var(--flare) * 0.941),
+    calc(var(--line-x) * 0.0) calc(100% - var(--flare) * 1.0),
+    calc(var(--line-x) * 0.0) calc(var(--flare) * 1.0),
+    calc(var(--line-x) * 0.1462) calc(var(--flare) * 0.941),
+    calc(var(--line-x) * 0.2764) calc(var(--flare) * 0.883),
+    calc(var(--line-x) * 0.3955) calc(var(--flare) * 0.824),
+    calc(var(--line-x) * 0.5017) calc(var(--flare) * 0.765),
+    calc(var(--line-x) * 0.594) calc(var(--flare) * 0.707),
+    calc(var(--line-x) * 0.6763) calc(var(--flare) * 0.648),
+    calc(var(--line-x) * 0.7475) calc(var(--flare) * 0.589),
+    calc(var(--line-x) * 0.8071) calc(var(--flare) * 0.531),
+    calc(var(--line-x) * 0.858) calc(var(--flare) * 0.472),
+    calc(var(--line-x) * 0.8997) calc(var(--flare) * 0.413),
+    calc(var(--line-x) * 0.9323) calc(var(--flare) * 0.355),
+    calc(var(--line-x) * 0.9578) calc(var(--flare) * 0.296),
+    calc(var(--line-x) * 0.9763) calc(var(--flare) * 0.237),
+    calc(var(--line-x) * 0.9886) calc(var(--flare) * 0.179),
+    calc(var(--line-x) * 0.996) calc(var(--flare) * 0.12),
+    calc(var(--line-x) * 1.0) calc(var(--flare) * 0)
+  );
 }
 
-.reading .is-flagged th {
-  padding-top: 1.6rem;
+/* Where the sheet is open all the way across. */
+.paper-core {
+  position: absolute;
+  inset: 68vh 0 46vh;
+  pointer-events: none;
 }
 
-.reading .is-flagged td:last-child {
-  color: var(--signal);
+/* Room for the light to open, and to close again. */
+.paper-body {
+  padding-top: 74vh;
+  padding-bottom: 50vh;
 }
 
-/* On phones the wrong reading lights up when the signal gets to its row. */
-@media (max-width: 899px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .reading .is-flagged td:last-child {
-    transition: color 0.5s ease 0.15s;
-  }
-
-  .reading .reading-note {
-    transition: opacity 0.6s ease 0.35s;
-  }
-
-  .reading [data-reach=""] td:last-child {
-    color: var(--ink);
-  }
-
-  .reading [data-reach=""] .reading-note {
-    opacity: 0;
-  }
-}
-
-/* A number you can misread: a dotted rule under it says it can be pressed. */
-.reading-pick {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  cursor: pointer;
-  text-align: left;
-  color: inherit;
-  text-decoration: underline dotted var(--rule-strong);
-  text-underline-offset: 0.35em;
-  transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
+.paper .approval-btn.is-yes {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
 @media (hover: hover) {
-  .reading-pick:hover {
-    color: var(--signal-hot);
-    text-decoration-color: var(--signal);
+  .paper .approval-btn.is-yes:hover {
+    background: var(--signal);
+    border-color: var(--signal);
   }
 }
 
-.reading-wrong {
-  display: block;
+/* The report on the near side of the line, what was read on the far side. */
+.reading {
+  margin-top: 9vh;
 }
 
-/* The answer comes from the page, by hand. */
-.reading-note > .reading-fix {
-  display: block;
-  min-height: 2.75rem;
+@media (min-width: 900px) {
+  .reading {
+    display: grid;
+    grid-template-columns: calc(var(--line-x) - var(--cx0) - 3rem) 1fr;
+    column-gap: 5.5rem;
+    align-items: end;
+    margin-left: var(--cx0);
+    width: var(--cw);
+  }
+}
+
+@media (max-width: 899px) {
+  .reading {
+    margin-left: var(--gut);
+    margin-right: calc(var(--gut) + 22px);
+  }
+}
+
+/* The scan is black ink with nothing behind it, so the line shows through the paper under it. */
+.report {
+  position: relative;
+  overflow: clip;
+}
+
+.report-page {
+  position: relative;
+}
+
+/* Phones: only the names and numbers, from Total bilirubin to Conjugated bilirubin. */
+@media (max-width: 899px) {
+  .report {
+    aspect-ratio: 470 / 295;
+    max-width: 36rem;
+    margin-right: -17px;
+  }
+
+  .report-page {
+    position: absolute;
+    top: calc(-455 / 295 * 100%);
+    left: calc(-12 / 470 * 100%);
+    width: calc(1060 / 470 * 100%);
+  }
+}
+
+.report-pick {
+  position: absolute;
+  left: 39%;
+  width: 6.4%;
+  height: 3.95%;
+  transform: translateY(-50%);
   cursor: pointer;
+  border: 1.5px solid transparent;
+  border-bottom: 1.5px dotted var(--ink-3);
+  border-radius: 2px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.report-pick[aria-pressed="true"] {
+  border: 1.5px solid var(--signal);
+  background: rgba(255, 122, 46, 0.24);
+}
+
+@media (hover: hover) {
+  .report-pick:hover {
+    border-color: var(--signal);
+    background: rgba(255, 122, 46, 0.16);
+  }
+}
+
+/* Only marks where the ink runs. */
+.report-rule {
+  position: absolute;
+  left: 1.9%;
+  right: 0;
+  height: 1px;
+}
+
+.verdict-number {
+  margin-top: 0.6rem;
+  /* Four figures fit the column. */
+  font-size: min(39cqi, 13rem);
+  line-height: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-number.is-wrong {
+  color: #e0480a;
+}
+
+/* Its size is taken from the column, for the number. */
+.verdict {
+  container-type: inline-size;
+}
+
+@media (min-width: 900px) {
+  .verdict {
+    min-height: 23rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .verdict {
+    margin-top: 3rem;
+    min-height: 19rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reading tr:not([data-reach]).is-flagged .reading-wrong {
+  .verdict-number.is-wrong {
     animation: misread 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
   }
 }
 
 @keyframes misread {
   from {
-    color: var(--ink);
     letter-spacing: 0.08em;
     opacity: 0.2;
   }
+}
+
+/* ---------- Recordings of the real tools ---------- */
+
+.film {
+  position: relative;
+  border-radius: 10px;
+  overflow: clip;
+  background: #0b0a08;
+  border: 1px solid var(--rule-strong);
+}
+
+.paper .film {
+  border: 0;
+  box-shadow: 0 50px 90px -40px rgba(23, 19, 14, 0.55);
+}
+
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.film-btn {
+  display: block;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding-left: 1rem;
+  cursor: pointer;
+}
+
+@media (max-width: 899px) {
+  .film-btn {
+    margin-right: 22px;
+  }
+}
+
+.film-notes {
+  display: grid;
+  gap: 1.75rem 3rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+  .film-notes {
+    grid-template-columns: calc(var(--line-x) - var(--cx0) - 3rem) 1fr;
+  }
+
+  .film-notes > :last-child {
+    justify-self: end;
+  }
+}
+
+/* Phones: a wide recording would be too small to read, so show it larger and let its edges go. */
+@media (max-width: 899px) {
+  .film {
+    margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut) - 22px);
+    border-radius: 0;
+    border-inline: 0;
+  }
+
+  .film video {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 100% 50%;
+  }
+}
+
+/* ---------- Dusk: the power line ---------- */
+
+.dusk {
+  height: 195vh;
+}
+
+.dusk-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: clip;
+}
+
+/* Without the canvas there's no sky, so it's an ordinary section. */
+html[data-gl="off"] :is(.dusk, .dusk-stage) {
+  height: auto;
+  min-height: 0;
+}
+
+html[data-gl="off"] .dusk-stage {
+  padding-block: 12vh;
+}
+
+html[data-gl="off"] :is(.dusk-head, .dusk-foot) {
+  position: static;
+}
+
+html[data-gl="off"] .dusk-foot {
+  margin-top: 3rem;
+  margin-inline: var(--cx0);
+}
+
+.dusk-head {
+  position: absolute;
+  top: max(12vh, 5.5rem);
+}
+
+.dusk-head h2 {
+  max-width: 8.6em;
+}
+
+.dusk-foot {
+  position: absolute;
+  top: 75%;
+  display: flex;
+  gap: 3rem;
+}
+
+@media (min-width: 900px) {
+  /* Up to the nearest pole. */
+  .dusk-foot {
+    width: calc(var(--line-x) - var(--cx0) - 2.5rem);
+  }
+}
+
+.dusk-stat {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+@media (max-width: 899px) {
+  .dusk {
+    height: 170vh;
+  }
+
+  .dusk-head h2 {
+    max-width: 5.6em;
+    font-size: clamp(1.95rem, 6.4vw, 3.4rem);
+  }
+
+  .dusk-foot {
+    top: 58%;
+    right: 0;
+    left: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .dusk-foot .readout {
+    font-size: 0.72rem;
+  }
+
+  .scan[data-side="left"] .scan-tag {
+    right: auto;
+    left: 0;
+  }
+}
+
+.scan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+    width 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+    height 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+    opacity 0.3s ease;
+}
+
+.scan > :not(.scan-tag) {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid #fff6ea;
+}
+
+.scan .is-tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.scan .is-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.scan .is-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.scan .is-br { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+
+.scan-tag {
+  position: absolute;
+  right: 0;
+  /* Under the frame, clear of the heading. */
+  top: calc(100% + 8px);
+  padding: 0.3rem 0.6rem;
+  background: #0b0a08;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.scan[data-fault="1"] .scan-tag {
+  background: #fff6ea;
+  color: #8f2f00;
 }
 
 /* A pole you can break. */
@@ -1031,105 +1336,7 @@ html:not([data-gl="on"]) .gl-room {
   pointer-events: auto;
 }
 
-@media (hover: hover) {
-  .pole-pick:hover {
-    box-shadow: 0 1px 0 var(--signal);
-  }
-}
-
-.reading-note {
-  display: block;
-  margin-top: 0.9rem;
-  max-width: 17rem;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-variation-settings: normal;
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.4;
-  color: var(--ink-2);
-}
-
-.reading-note > span {
-  display: block;
-}
-
-.reading-note > .label {
-  margin-bottom: 0.3rem;
-}
-
-.reading figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
-  color: var(--ink-3);
-}
-
-@media (min-width: 900px) {
-  .reading {
-    position: absolute;
-    top: 0;
-    left: var(--stage-l);
-    width: var(--stage-w);
-    margin: 0;
-  }
-
-  /* Keep the words clear of the line. */
-  .reading figcaption > span {
-    max-width: calc(50% - 2rem);
-  }
-}
-
-@media (max-width: 899px) {
-  .reading {
-    --name: 0.3;
-    --split: 0.56;
-  }
-
-  .reading tbody th,
-  .reading tbody td {
-    font-size: 0.875rem;
-  }
-
-  .reading tr > :nth-child(2) {
-    padding-right: 1rem;
-  }
-
-  .reading tr > :nth-child(3) {
-    padding-left: 1rem;
-  }
-}
-
 /* ---------- Motion ---------- */
-
-/* The scan that runs down each pole. */
-.scan-beam {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 100%;
-  background: linear-gradient(transparent 82%, rgba(255, 200, 154, 0.22) 99%, var(--signal-hot) 100%);
-  clip-path: inset(0);
-  opacity: 0;
-  animation: scan 1.1s cubic-bezier(0.4, 0, 0.3, 1);
-}
-
-@keyframes scan {
-  from {
-    transform: scaleY(0.02);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-}
-
-.scan-beam {
-  transform-origin: top;
-}
 
 /*
   Light from the signal (light.ts). The layers sit on finished text and
@@ -1464,10 +1671,6 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scan-beam {
-    display: none;
-  }
-
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

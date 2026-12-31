@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Proof } from "@/components/Proof";
+import { Questions } from "@/components/Questions";
 import { personId, profiles, site } from "@/content/site";
 
 const path = "/about";
@@ -117,13 +118,13 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section aria-labelledby="about-outside" className="near-text mt-28">
-        <h2 id="about-outside" className={heading}>
-          {about.outside.title}
+      <section aria-labelledby="about-answers" className="near-text mt-28">
+        <h2 id="about-answers" className={heading}>
+          {site.conduction.answers.title}
         </h2>
-        <p className="mt-8 font-display text-[clamp(1.5rem,1.1rem+1.7vw,2.6rem)] leading-[1.22] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_108]">
-          {about.outside.body}
-        </p>
+        <div className="mt-12">
+          <Questions name="answers" level={3} items={site.conduction.answers.items} />
+        </div>
       </section>
 
       <section aria-labelledby="about-profiles" className="far-row mt-28 !border-t-0">

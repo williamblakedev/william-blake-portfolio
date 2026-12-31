@@ -18,7 +18,7 @@ export function MoreWork() {
             <li key={p.name} className="rise">
               <article data-light="rule" data-branch="rule" className="far-row">
                 <div>
-                  <h3 className="display text-[clamp(2.5rem,1.2rem+4.6vw,5.6rem)] text-ink">
+                  <h3 className="display text-[clamp(2rem,1.2rem+2.6vw,3.8rem)] text-ink">
                     <a href={p.href} target="_blank" rel="noreferrer" className="group title-link">
                       {p.name}
                       <span aria-hidden="true" className="ml-3 inline-block text-[0.45em] tracking-normal text-ink-3 transition-[translate,color] group-hover:translate-x-2 group-hover:text-signal">
@@ -26,7 +26,7 @@ export function MoreWork() {
                       </span>
                     </a>
                   </h3>
-                  <p className="mt-6 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{p.description}</p>
+                  <p className="mt-4 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{p.description}</p>
                 </div>
                 <div className="past-line">
                   <p className="label text-signal">

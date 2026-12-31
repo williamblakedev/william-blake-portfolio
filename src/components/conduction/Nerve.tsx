@@ -33,7 +33,7 @@ export function Nerve() {
         cut !== null
           ? `Cut below ${levels[cut].label} · no signal past it`
           : at < 0
-            ? "Signal · waiting"
+            ? ""
             : `Signal · ${levels[at].label}`;
       if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
       const big = at < 0 ? "" : levels[at].label;
@@ -94,7 +94,7 @@ export function Nerve() {
       <p className="readout absolute top-[var(--readout-top)] w-max -translate-x-full text-right text-signal max-[899px]:hidden min-[900px]:top-[max(var(--readout-top),4.5rem)]"
         style={{ left: cx - head - 20, maxWidth: cx - head - 20, "--readout-top": `${top - 58}px` } as React.CSSProperties}
       >
-        <span ref={readoutRef}>Signal · waiting</span>
+        <span ref={readoutRef} />
       </p>
 
       {/* Phones: the level the signal has reached, large, in the clear space beside the head. */}
@@ -197,11 +197,6 @@ export function Nerve() {
         {c.tryIt}
       </p>
       <Stack items={c.stack} />
-      <p className="mt-4">
-        <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
-          Source on GitHub
-        </a>
-      </p>
       <figure className="rise mt-16 max-w-[34rem]">
         <div data-light="photo">
         <Image

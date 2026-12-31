@@ -156,7 +156,7 @@ void main() {
   float heat = exp(-max(behind, 0.0) / uWarm);
   // Branches cool once they are fully lit, or once the signal has left the figure.
   if (!isMain) heat *= (1.0 - smoothstep(1.0, 1.1, ls)) * (1.0 - smoothstep(0.98, 1.0, uSignal));
-  float pen = always ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);
+  float pen = always || isKind(9.0) ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0) * smoothstep(0.12, 0.5, drawn);
 
   vec3 col = uInk * (0.24 * core + 0.05 * glow) * (1.0 - 0.6 * dead) * (1.0 - lit);
 

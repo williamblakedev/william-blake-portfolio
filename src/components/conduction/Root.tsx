@@ -50,19 +50,6 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     );
     document.querySelectorAll(".rise").forEach((el) => io.observe(el));
 
-    // Phones: what the signal picks out as it passes. The line is where the signal rests on screen (HEAD_AT in engine.ts).
-    const reach = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
-          (e.target as HTMLElement).dataset.reach = "done";
-          reach.unobserve(e.target);
-        }
-      },
-      { rootMargin: "0px 0px -40% 0px" },
-    );
-    document.querySelectorAll("[data-reach]").forEach((el) => reach.observe(el));
-
     let engine: { start(): Promise<void>; dispose(): void } | null = null;
     let light: { dispose(): void } | null = null;
     let cancelled = false;
@@ -104,7 +91,6 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       io.disconnect();
-      reach.disconnect();
       canvas?.removeEventListener("webglcontextlost", onLost);
       engine?.dispose();
       delete root.dataset.gl;

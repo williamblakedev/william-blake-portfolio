@@ -138,20 +138,15 @@ export const site = {
       kicker: "Software engineer · Applied AI · Auckland",
       line: "I build AI, then try to break it.",
       now: "LLM agents, apps and data pipelines, in use at Dimension Software and Health New Zealand.",
-      hint: "Click to send a pulse. Hold to",
-      breakLabel: "break the line",
-      mendLabel: "mend the line",
+      hint: "Or hold the light until it snaps.",
+      breakLabel: "Break the line",
+      mendLabel: "Mend the line",
       broken: "Broken.",
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
     thesis: {
-      lines: [
-        "A plain-English request, turned into work an AI agent does on a live system.",
-        "A clinician's exam, turned into a classification.",
-        "A photo of a power pole, turned into a fault report.",
-      ],
-      coda: "Three domains, one job: turn something messy into software people can use.",
+      line: "I turn something messy into software people can use.",
     },
     nerve: {
       index: "02",
@@ -161,10 +156,15 @@ export const site = {
       dates: "Jul 2025 — Jun 2026",
       title: "Twenty-eight levels. No room to be roughly right.",
       body: [
-        "The ISNCSCI exam is how clinicians classify a spinal cord injury. They test sensation and movement at 28 levels, C2 down to S4-5, and the scores decide where the injury sits and how complete it is. The rules are fiddly, and a clinician acts on the result.",
-        "I led the five-person team that built the ISNCSCI assessment tool, now used in production at Health New Zealand. I set the technical direction, ran the Supabase PostgreSQL database and built the clinician dashboard and profiles, then stayed with it through testing, go-live and support.",
-        "Most of the job was learning a dense clinical domain fast enough to be trusted with it: sitting with clinicians, finding the awkward flows, and fixing them.",
+        "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
+        "I led the five-person team that built the assessment tool now used in production at Health New Zealand, from the first sessions with clinicians through go-live and support.",
       ],
+      tool: {
+        title: "The exam sheet in use",
+        film: "Recording: choosing example scores on the exam sheet, and the injury level and body chart changing to match",
+        body: "The exam as a working page: change a score, and the level, the grade and the body follow. Made-up scores, for education only.",
+        cta: "Try the exam sheet",
+      },
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That's the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
       href: "https://github.com/Vrishab17/SpinalCordProject",
@@ -179,15 +179,11 @@ export const site = {
       role: "Digital Systems Engineer, summer internship",
       dates: "Nov 2025 — Feb 2026",
       title: "Reading faults off a photo of a pole.",
-      body: [
-        "Top Energy runs the lines across Northland, and its poles get photographed. Checking those photos for faults was days of manual work. I built a fault-detection model on Azure that does it at 95% accuracy and recall.",
-        "Around it, I built cloud data workflows and integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy. I also supported the company's Copilot rollout with guides on using it well.",
-      ],
-      caption: "Illustration. Each pole is checked as the signal reaches it.",
-      tryIt: "Pick any pole to break it. The check goes to look.",
+      body: "Top Energy runs the lines across Northland. Checking photos of its poles for faults was days of manual work, so I built a model on Azure that does it.",
+      stat: "accuracy and recall on pole-imagery fault detection",
+      tryIt: "An illustration. Pick any pole to break it.",
       breakPole: "Break pole",
       mendPole: "Mend pole",
-      stack: ["Azure", "Python", "Machine learning", "FME", "SharePoint", "Entra"],
     },
     systems: {
       index: "01",
@@ -197,9 +193,8 @@ export const site = {
       dates: "Sep 2026 — now",
       title: "Giving AI the keys, carefully.",
       body: [
-        "At Dimension I built an MCP plugin that lets Claude read and change a live platform. It's now in use beyond the engineering team. Production is read-only by default, and every change is previewed, needs a yes, is logged and can be rolled back, so people can move quickly. Skills teach it the work, and evals catch regressions.",
-        "That work is internal, so the figure here is the same idea on my own gear. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
-        "It can check on services, read logs, restart what's on its list and answer questions about my spending. What it can't do is just as deliberate. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
+        "At Dimension I built an MCP plugin that lets Claude read and change a live platform. Production is read-only by default. Every change is previewed, needs a yes, is logged and can be rolled back. It's now in use beyond the engineering team.",
+        "That work is internal, so this is the same idea on my own gear: five MCP servers that let Claude look after my homelab. It has no shell, and it can't restart anything that isn't on its list.",
       ],
       hint: {
         pointer: "Hover or focus a server to see its limits.",
@@ -267,19 +262,23 @@ export const site = {
     },
     clinx: {
       label: "Clinx · Open source · Live demo",
-      title: "Lab report in, data out.",
+      title: ["Lab report in,", "data out."],
       cta: "Try Clinx",
-      // Five neighbouring rows of the sample scan, from public/clinx/data/demo.json: as printed, and as the scan was read.
+      body: "Clinx shows where every value came from, and asks a person when one might be wrong.",
+      film: "Recording: correcting a misread urea result in Clinx, then moving on to the next value to check",
+      // Five neighbouring rows of the sample scan (public/work/report.webp, cut from public/clinx/data/scan-1.webp). `y` is the row's middle in that picture.
       reading: {
-        columns: ["Test", "Page", "Scan"],
+        alt: "Part of a scanned lab report for a fictional patient, with sixteen blood test results",
         rows: [
           // `misread` is each number with its decimal point lost or gained, and `check` is the one in Clinx that catches it.
-          { test: "Platelets", page: "148", misread: "14.8", check: "range" },
-          { test: "Haemoglobin", page: "144", misread: "14.4", check: "range" },
-          { test: "Urea", page: "4.5", misread: "45", check: "twice" },
-          { test: "White cell count", page: "7.2", misread: "72", check: "range" },
-          { test: "Creatinine", page: "189", misread: "18.9", check: "range" },
+          { test: "Platelets", page: "148", misread: "14.8", check: "range", y: 534 },
+          { test: "Haemoglobin", page: "144", misread: "14.4", check: "range", y: 567 },
+          { test: "Urea", page: "4.5", misread: "45", check: "twice", y: 600 },
+          { test: "White cell count", page: "7.2", misread: "72", check: "range", y: 632 },
+          { test: "Creatinine", page: "189", misread: "18.9", check: "range", y: 665 },
         ],
+        read: "The scan was read as",
+        right: "Read correctly",
         flag: "Check first",
         why: {
           twice: "Two readings of this scan disagree about this row.",
@@ -287,10 +286,9 @@ export const site = {
         },
         fix: "Use the page's",
         misreadLabel: "Misread this number",
-        tryIt: "Pick a number to misread it.",
+        tryIt: "Pick a marked number to misread it.",
         clear: "Nothing left to check. Misread another.",
-        caption: "Part of a sample report. Fictional patient.",
-        link: "Check it yourself",
+        caption: "A real sample from Clinx. Fictional patient.",
       },
     },
     more: {
@@ -299,7 +297,8 @@ export const site = {
     background: {
       title: "Background",
       tools:
-        "I mostly work with Python, TypeScript, SQL, React and Next.js, plus the Claude and OpenAI APIs, MCP and evals. Also PostgreSQL, Node.js, Azure and Java. I use AI tools a lot (Cursor, Claude, Copilot) and review what they write before it ships.",
+        "I mostly work with Python, TypeScript, SQL, React and Next.js, plus the Claude and OpenAI APIs, MCP and evals. I use AI tools a lot, and review what they write before it ships.",
+      poet: "Not the William Blake who wrote The Tyger. He died in 1827, so he's slow to reply on LinkedIn.",
       freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
     },
     answers: {
@@ -339,11 +338,10 @@ export const site = {
     record: {
       // By how many things the visitor broke.
       titles: ["You haven't broken anything yet.", "You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
-      none: "Four things on this page can be broken. Break one, then come back here.",
+      none: "Four things on this page can be broken:",
       // Without WebGL, only the lab report can be.
-      noneWithoutGl: "One thing on this page can be broken. Break it, then come back here.",
+      noneWithoutGl: "One thing on this page can be broken:",
       some: "Here's what happened each time.",
-      tryIt: "Go and break it",
       line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out." },
       reading: { name: "The lab report", did: "You misread" },
       cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That's how the exam finds the level." },

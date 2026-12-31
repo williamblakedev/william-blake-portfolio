@@ -23,6 +23,7 @@ export function Background() {
             </div>
           ) : null}
           <p className="rise prose-body mt-8">{background.tools}</p>
+          <p className="rise prose-body mt-5">{background.poet}</p>
           <p className="rise mt-8 text-[1.0625rem] leading-relaxed text-ink-2">
             {background.freelance}{" "}
             <Link href="/services" className="link">
