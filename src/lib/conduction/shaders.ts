@@ -11,6 +11,7 @@
 // 6 strand conducts like a branch, but crosses into the next figure: never fades or draws in
 // 7 twig   conducts like a branch, thinning out to nothing along its length
 // 8 nerve  conducts like a branch, thinning out at its end
+// 9 skin   the outline of a body (ink only)
 
 export const lineVertex = /* glsl */ `
 attribute vec3 position;
@@ -102,6 +103,7 @@ uniform float uTime;
 uniform float uOpacity;
 uniform float uFault;
 uniform float uFade;
+uniform float uWarm; // px of line that stays hot behind the signal
 uniform vec4 uFlight; // node id, position along the link, brightness, node glow
 uniform vec3 uInk;
 uniform vec3 uAmber;
@@ -151,7 +153,7 @@ void main() {
   float r = vCore * mix(0.5, 1.0, body);
   float litCore = 1.0 - smoothstep(r - 0.7, r + 0.7, reach);
   float litGlow = exp(-reach * reach / mix(3.0, 16.0, body));
-  float heat = exp(-max(behind, 0.0) / 70.0);
+  float heat = exp(-max(behind, 0.0) / uWarm);
   // Branches cool once they are fully lit, or once the signal has left the figure.
   if (!isMain) heat *= (1.0 - smoothstep(1.0, 1.1, ls)) * (1.0 - smoothstep(0.98, 1.0, uSignal));
   float pen = always ? 0.0 : exp(-max((drawn - vU) * vLen, 0.0) / 22.0) * step(drawn, 1.0);

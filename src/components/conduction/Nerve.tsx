@@ -82,9 +82,12 @@ export function Nerve() {
   const bottom = levels[levels.length - 1]?.y ?? 0;
   const head = layout?.anchors.head ?? 0;
   // Where levels sit close together, the one being pointed at or cut takes the place of its neighbours.
-  const step = (bottom - top) / 27;
-  const picked = [hover, cut].filter((i) => i !== null);
-  const crowded = (i: number) => picked.some((p) => p !== i && Math.abs(p - i) * step < 17);
+  const picked = [cut, hover].filter((i) => i !== null);
+  const labelled = new Set(picked);
+  const clear = (i: number) => [...labelled].every((p) => Math.abs(levels[p].y - levels[i].y) >= 17);
+  levels.forEach((l, i) => {
+    if (SHOWN.has(l.label) && clear(i)) labelled.add(i);
+  });
 
   const overlay = levels.length ? (
     <div className="gl-only absolute inset-0">
@@ -102,7 +105,7 @@ export function Nerve() {
 
       <div ref={labelsRef} aria-hidden="true">
         {levels.map((l, i) =>
-          picked.includes(i) || (SHOWN.has(l.label) && !crowded(i)) ? (
+          labelled.has(i) ? (
             <span
               key={l.label}
               data-i={i}
