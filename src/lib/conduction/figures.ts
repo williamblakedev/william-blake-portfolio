@@ -2,7 +2,13 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
-export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5 } as const;
+export const KIND = { main: 0, frame: 1, link: 2, fault: 3, branch: 4, far: 5, strand: 6 } as const;
+
+/** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
+const JOIN = 15;
+
+/** The figure is centred on the line, so strands can cross into it. On phones text sits in between. */
+const joined = (w: number, lx: number) => Math.abs(lx - w / 2) < 1;
 
 /** The main line is one width everywhere, so the joins between stages don't show. */
 export const MAIN_WIDTH = 1.8;
@@ -34,7 +40,6 @@ export type Anchors = {
   poles?: Pole[];
   hub?: { x: number; y: number; u: number };
   nodes?: Node[];
-  end?: { x: number; y: number };
 };
 
 export type Figure = {
@@ -164,19 +169,24 @@ export function rail(_w: number, h: number, lx: number): Figure {
   };
 }
 
-export function terminal(w: number, h: number, lx: number): Figure {
-  const endY = Math.min(h * 0.5, 320);
-  const p = new Path().move(lx, 0).line(lx, endY - 12);
+/**
+ * The ending: the hero cable turned around. The curve runs from the far end,
+ * off the page, back to the line, so the same shader can draw both.
+ * `edge` is the right edge of the window.
+ */
+export function ending(w: number, h: number, lx: number, edge: number, phone: boolean) {
+  if (phone) {
+    // Below the links, in the space the section leaves for it (see Contact).
+    const s = Math.min(480, Math.max(320, w * 0.6));
+    const y = h - s;
+    return { points: [[-0.14 * w, y + s * 0.42], [0.3 * w, y + s * 0.62], [lx, y + s * 1.02], [lx, y]], radius: s * 0.13 };
+  }
+  const y = h * 0.1;
+  const s = h * 0.8;
+  const out = edge - lx;
   return {
-    polys: [
-      { pts: p.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 },
-      { pts: circle(lx, endY, 12), ring: 12, kind: KIND.branch, width: 1.6, trig: 0.985, speed: 90 },
-      { pts: circle(lx, endY, 4), ring: 4, kind: KIND.branch, width: 3, trig: 0.99, speed: 140 },
-      { pts: circle(lx, endY, 30), ring: 30, kind: KIND.frame, width: 0.8, trig: 0.5, speed: 2 },
-    ],
-    uEntry: 0,
-    uExit: 1,
-    anchors: { end: { x: lx, y: endY } },
+    points: [[edge + 90, y + s * 0.34], [lx + out * 0.42, y + s * 0.62], [lx, y + s * 1.05], [lx, y]],
+    radius: Math.min(84, out * 0.17),
   };
 }
 
@@ -211,6 +221,7 @@ export function spine(w: number, h: number, lx: number): Figure {
 
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
   const reach = Math.min(w * 0.42, 340);
+  const gathers = joined(w, lx);
   const levels: Level[] = [];
 
   LEVELS.forEach((label, i) => {
@@ -239,6 +250,17 @@ export function spine(w: number, h: number, lx: number): Figure {
 
     const rootSpeed = 22;
     for (const side of [-1, 1] as const) {
+      if (gathers && i >= 24) {
+        // The sacral roots flare, then draw in to the two strands that leave with the line.
+        const k = (i - 24) / 3;
+        const flare = reach * (0.3 - 0.17 * k);
+        const strand = new Path().move(cx + side * 1.5, y);
+        strand.cubic(cx + side * 6, y + (h - y) * 0.3, cx + side * flare, y + (h - y) * 0.42, cx + side * flare * 0.86, y + (h - y) * 0.62);
+        strand.cubic(cx + side * flare * 0.72, y + (h - y) * 0.82, cx + side * JOIN, h - (h - y) * 0.14, cx + side * JOIN, h);
+        // In step with the line, so all the tips reach the join together.
+        polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
+        continue;
+      }
       const ex = cx + side * Math.cos(angle) * len;
       const ey = y + Math.sin(angle) * len;
       const root = new Path().move(cx + side * 1.5, y);
@@ -374,6 +396,25 @@ export function grid(w: number, h: number, lx: number): Figure {
     }
     const cs = spanSway(c.pts);
     polys.push({ pts: c.pts, kind: KIND.branch, width: 1, trig: uFirst, speed: sideSpeed, sway: (i) => cs(i) * 1.15 });
+  }
+
+  if (joined(w, lx)) {
+    // The other two conductors come down from the nerve beside the line, spreading to the crossarm.
+    for (const side of [-1, 1]) {
+      const pts: number[] = [];
+      for (let i = 0; i <= iFirst; i++) {
+        const a = Math.max(0, i - 1) * 2;
+        const b = Math.min(iFirst, i + 1) * 2;
+        const tx = main.pts[b] - main.pts[a];
+        const ty = main.pts[b + 1] - main.pts[a + 1];
+        const tl = Math.hypot(tx, ty) || 1;
+        const k = i / iFirst;
+        const e = k * k * (3 - 2 * k);
+        const off = side * (JOIN + (arm - JOIN) * e);
+        pts.push(main.pts[i * 2] + (ty / tl) * off, main.pts[i * 2 + 1] - (tx / tl) * off + (armY - top) * e);
+      }
+      polys.push({ pts, kind: KIND.strand, width: 1, trig: 0, speed: 1 / uFirst });
+    }
   }
 
   const poles: Pole[] = xs.map((x, k) => {

@@ -4,7 +4,7 @@ import { Glow } from "./glow";
 import type { Light, Signal } from "./light";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
-export type StageKind = "hero" | "rail" | "spine" | "grid" | "systems" | "terminal";
+export type StageKind = "hero" | "rail" | "spine" | "grid" | "systems" | "ending";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
 
@@ -23,19 +23,22 @@ export type StageHandle = {
 };
 
 type Live = {
+  /** For the two cables this is only the strand of plain line their fibres narrow into. */
   mesh: Mesh | null;
-  /** The hero only: the strand of plain line its fibres narrow into. */
-  strand: Mesh | null;
   uniforms: Record<string, number | number[]>;
   w: number;
   h: number;
   lx: number;
+  /** The window's right edge, from the stage's left. */
+  edge: number;
   fig?: F.Figure;
   signal: number;
   /** Length of the main line, where the signal is along it, and how much line came before, in px. */
   len: number;
   /** The main line's points, and how far along it each one is. */
-  path: { pts: number[]; at: Float32Array } | null;
+  path: Measured | null;
+  /** The ending only: where each point of `path` is on the cable's curve. */
+  ts?: number[];
   head: number;
   base: number | null;
 };
@@ -52,7 +55,9 @@ const HERO_LEAD = 64;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-function measured(pts: number[]) {
+type Measured = { pts: number[]; at: Float32Array };
+
+function measured(pts: number[]): Measured {
   const at = new Float32Array(pts.length / 2);
   for (let i = 1; i < at.length; i++) {
     at[i] = at[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]);
@@ -60,8 +65,8 @@ function measured(pts: number[]) {
   return { pts, at };
 }
 
-/** The point `d` px along a measured line. */
-function pointAt({ pts, at }: { pts: number[]; at: Float32Array }, d: number): [number, number] {
+/** The sample at or before `d` px along a measured line, and how far on to the next one. */
+function locate(at: Float32Array, d: number): [number, number, number] {
   let lo = 0;
   let hi = at.length - 1;
   while (hi - lo > 1) {
@@ -69,7 +74,12 @@ function pointAt({ pts, at }: { pts: number[]; at: Float32Array }, d: number): [
     if (at[mid] <= d) lo = mid;
     else hi = mid;
   }
-  const k = clamp01((d - at[lo]) / (at[hi] - at[lo] || 1));
+  return [lo, hi, clamp01((d - at[lo]) / (at[hi] - at[lo] || 1))];
+}
+
+/** The point `d` px along a measured line. */
+function pointAt({ pts, at }: Measured, d: number): [number, number] {
+  const [lo, hi, k] = locate(at, d);
   return [pts[lo * 2] + (pts[hi * 2] - pts[lo * 2]) * k, pts[lo * 2 + 1] + (pts[hi * 2 + 1] - pts[lo * 2 + 1]) * k];
 }
 
@@ -145,7 +155,7 @@ function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
   );
 }
 
-function heroMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
+function cableMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
   const verts = fibres * (seg + 1) * 2;
   const pos = new Float32Array(verts * 2);
   const seed = new Float32Array(verts * 4);
@@ -179,22 +189,27 @@ function heroMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
   );
 }
 
-/** The last stretch of the hero curve, as an ordinary line. */
-function strandPoly(p: number[][]): F.Poly {
-  const pts: number[] = [];
-  for (let i = 0; i <= 120; i++) {
-    const t = 0.7 + (0.3 * i) / 120;
+/** Where a cable gives way to the plain line, as t on its curve. */
+const STRAND = 0.7;
+
+/** Points on a cable's curve at each t. */
+function along(p: number[][], ts: number[]) {
+  return ts.flatMap((t) => {
     const it = 1 - t;
     const k = [it * it * it, 3 * it * it * t, 3 * it * t * t, t * t * t];
-    pts.push(k[0] * p[0][0] + k[1] * p[1][0] + k[2] * p[2][0] + k[3] * p[3][0], k[0] * p[0][1] + k[1] * p[1][1] + k[2] * p[2][1] + k[3] * p[3][1]);
-  }
-  return { pts, kind: F.KIND.main, width: F.MAIN_WIDTH, trig: 0, speed: 1 };
+    return [0, 1].map((c) => k[0] * p[0][c] + k[1] * p[1][c] + k[2] * p[2][c] + k[3] * p[3][c]);
+  });
 }
+
+const steps = (from: number, to: number, n: number) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+const strand = (pts: number[]): F.Poly => ({ pts, kind: F.KIND.main, width: F.MAIN_WIDTH, trig: 0, speed: 1 });
 
 export class Engine {
   private gl: WebGL2RenderingContext;
   private lines: Program;
   private cable: Program;
+  /** The fibres, shared by the hero and the ending: only their curves differ. */
+  private fibreMesh: Mesh;
   private live = new Map<StageHandle, Live>();
   private raf = 0;
   private disposed = false;
@@ -239,6 +254,7 @@ export class Engine {
     if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
+    this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
     window.addEventListener("pointermove", this.onMove, { passive: true });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onLeave);
@@ -266,8 +282,9 @@ export class Engine {
     window.removeEventListener("pointerdown", this.onDown);
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
-    for (const l of this.live.values()) this.drop(l);
+    for (const l of this.live.values()) l.mesh?.dispose();
     this.live.clear();
+    this.fibreMesh.dispose();
     this.light?.dispose();
     this.light = null;
     this.glow?.dispose();
@@ -279,11 +296,6 @@ export class Engine {
   private clear() {
     this.gl.clearColor(...PAGE, 1);
     this.gl.clear(this.gl.COLOR_BUFFER_BIT);
-  }
-
-  private drop(l: Live) {
-    l.mesh?.dispose();
-    l.strand?.dispose();
   }
 
   private now() {
@@ -307,7 +319,7 @@ export class Engine {
     const target = e.target as Element | null;
     if (target?.closest("a, button, input, select, textarea, label")) return;
     for (const h of this.handles) {
-      if (h.kind !== "hero" || !h.el) continue;
+      if ((h.kind !== "hero" && h.kind !== "ending") || !h.el) continue;
       const r = h.el.getBoundingClientRect();
       if (e.clientY >= r.top && e.clientY <= r.bottom) {
         this.click = { x: e.clientX, y: e.clientY, t: this.now() };
@@ -316,13 +328,13 @@ export class Engine {
   };
 
   private create(h: StageHandle): Live {
-    const l: Live = { mesh: null, strand: null, uniforms: {}, w: -1, h: -1, lx: -1, signal: 0, len: 0, path: null, head: 0, base: null };
-    if (h.kind === "hero") l.mesh = heroMesh(this.gl, this.fibres, this.segments);
+    const l: Live = { mesh: null, uniforms: {}, w: -1, h: -1, lx: -1, edge: -1, signal: 0, len: 0, path: null, head: 0, base: null };
     this.live.set(h, l);
     return l;
   }
 
-  private build(h: StageHandle, l: Live, w: number, hgt: number, lx: number, mobile: boolean) {
+  private build(h: StageHandle, l: Live, w: number, hgt: number, lx: number, edge: number, mobile: boolean) {
+    l.edge = edge;
     l.w = w;
     l.h = hgt;
     l.lx = lx;
@@ -332,11 +344,37 @@ export class Engine {
         : [[-0.08 * w, 0.73 * hgt], [0.36 * w, 0.63 * hgt], [lx, 0.26 * hgt], [lx, hgt]];
       points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
       l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
-      const strand = strandPoly(points);
-      l.path = measured(strand.pts);
+      const lead = strand(along(points, steps(STRAND, 1, 120)));
+      l.path = measured(lead.pts);
       l.len = l.path.at[l.path.at.length - 1];
-      l.strand?.dispose();
-      l.strand = lineMesh(this.gl, [strand]);
+      l.mesh?.dispose();
+      l.mesh = lineMesh(this.gl, [lead]);
+      // The strand fades in out of the fibres.
+      l.uniforms.uLead = [0, 0.8];
+      l.uniforms.uFlow = 1;
+      l.uniforms.uFront = -1;
+      return;
+    }
+    if (h.kind === "ending") {
+      const { points, radius } = F.ending(w, hgt, lx, edge, mobile);
+      points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
+      l.uniforms.uR = radius;
+      l.uniforms.uFlow = -1;
+      const top = points[3][1];
+      const down = steps(0, top, Math.ceil(top / 3)).slice(0, -1);
+      const rail = down.flatMap((y) => [lx, y]);
+      const near = steps(1, STRAND, 120);
+      const lead = strand([...rail, ...along(points, near)]);
+      const far = steps(STRAND, 0, 200).slice(1);
+      l.path = measured([...lead.pts, ...along(points, far)]);
+      l.ts = [...down.map(() => 1), ...near, ...far];
+      l.len = l.path.at[l.path.at.length - 1];
+      // The line fades away into the fibres, the same way round as in the hero.
+      const { at } = l.path;
+      const total = at[lead.pts.length / 2 - 1];
+      l.uniforms.uLead = [1, 1 - (0.8 * (total - at[down.length])) / total];
+      l.mesh?.dispose();
+      l.mesh = lineMesh(this.gl, [lead]);
       return;
     }
     let fig: F.Figure;
@@ -349,9 +387,6 @@ export class Engine {
         break;
       case "systems":
         fig = F.systems(w, hgt, lx, h.nodes ?? []);
-        break;
-      case "terminal":
-        fig = F.terminal(w, hgt, lx);
         break;
       default:
         fig = F.rail(w, hgt, lx);
@@ -444,12 +479,13 @@ export class Engine {
 
     for (const [h, l] of this.live) {
       if (this.handles.has(h)) continue;
-      this.drop(l);
+      l.mesh?.dispose();
       this.live.delete(h);
     }
 
     const shown: Live[] = [];
     const heroes = new Set<Live>();
+    const cables = new Set<Live>();
     // Read every position first, then let the callbacks write to the page.
     const updates: [StageHandle, FrameInfo][] = [];
     for (const h of this.ordered()) {
@@ -461,8 +497,8 @@ export class Engine {
         continue;
       }
       const lx = lineX - r.left;
-      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5) {
-        this.build(h, l, r.width, r.height, lx, mobile);
+      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5) {
+        this.build(h, l, r.width, r.height, lx, W - r.left, mobile);
       }
       const u = l.uniforms;
       u.uOff = [r.left, r.top];
@@ -474,16 +510,37 @@ export class Engine {
         l.signal = 1;
         l.head = l.len + HERO_LEAD;
         heroes.add(l);
+        cables.add(l);
         shown.push(l);
         updates.push([h, { signal: 1, visible: true, mobile }]);
         continue;
       }
 
-      const fig = l.fig!;
       const at = H * HEAD_AT;
+      if (h.kind === "ending") {
+        // The page stops scrolling before the line does, so the signal gathers speed to run off its end in time.
+        const x = Math.max(0, at - r.top);
+        const left = document.documentElement.scrollHeight - H - window.scrollY;
+        const run = Math.max(1, (x + left) * 0.97);
+        const k = Math.min(1, x / run);
+        l.head = Math.min(l.len, k * run + Math.max(0, l.len - run) * k * k);
+        l.signal = k >= 1 ? 1 : clamp01(l.head / l.len);
+        const [lo, hi, f] = locate(l.path!.at, l.head);
+        const t = l.ts![lo] + (l.ts![hi] - l.ts![lo]) * f;
+        // Past the far end by the time it's done, so no glow is left there.
+        u.uFront = this.reduced ? -1 : l.signal >= 1 ? -1 : t;
+        u.uTight = this.reduced ? 0 : 1 - smooth(clamp01((1 - t) / 0.75));
+        u.uOpacity = 1;
+        cables.add(l);
+        shown.push(l);
+        updates.push([h, { signal: l.signal, visible: true, mobile }]);
+        continue;
+      }
+
+      const fig = l.fig!;
       let draw = 2;
       let fade = 1;
-      if (h.kind === "rail" || h.kind === "terminal") {
+      if (h.kind === "rail") {
         const before = shown[shown.length - 1];
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
         l.head = Math.max(at - r.top, lead);
@@ -503,7 +560,7 @@ export class Engine {
         l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
-      if (h.kind !== "rail" && h.kind !== "terminal") l.head = l.signal * l.len;
+      if (h.kind !== "rail") l.head = l.signal * l.len;
       u.uSignal = l.signal;
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;
@@ -526,7 +583,7 @@ export class Engine {
     // The slowest devices go without.
     this.light?.shine(this.quality > 0 ? this.tip(shown) : null);
 
-    const draw = () => this.draw(shown, heroes, W, H, t);
+    const draw = () => this.draw(shown, cables, W, H, t);
     if (this.glow) {
       this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height);
     } else {
@@ -538,10 +595,10 @@ export class Engine {
     }
   }
 
-  private draw(shown: readonly Live[], heroes: ReadonlySet<Live>, W: number, H: number, t: number) {
+  private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
     const shared = { uRes: [W, H], uTime: t };
     for (const l of shown) {
-      if (!heroes.has(l)) continue;
+      if (!cables.has(l)) continue;
       this.cable.use({
         ...COLOURS,
         ...shared,
@@ -553,14 +610,13 @@ export class Engine {
         uSeg: this.segments,
         uConv: 5 / this.fibres,
       });
-      l.mesh?.draw();
+      this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: 0, uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
-      const hero = heroes.has(l);
-      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uLead: hero ? 1 : 0, uHead: l.head, uBase: l.base ?? 0 });
-      (hero ? l.strand : l.mesh)?.draw();
+      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0 });
+      l.mesh?.draw();
     }
   }
 }

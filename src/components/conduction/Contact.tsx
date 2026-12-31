@@ -5,10 +5,10 @@ import { CopyEmail } from "@/components/CopyEmail";
 import { useStage } from "./Root";
 
 export function Contact() {
-  const { elRef } = useStage("terminal");
+  const { elRef } = useStage("ending");
   const { contact } = site.conduction;
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative pt-[14vh] pb-[18vh]">
+    <section id="contact" aria-labelledby="contact-title" className="relative pt-[14vh] max-[899px]:pb-[clamp(320px,60vw,480px)] min-[900px]:pb-[7vh]">
       <div ref={elRef} className="rail-col" aria-hidden="true" />
       <div className="col-text">
         <h2 id="contact-title" data-light="text" className="display rise text-[clamp(2.6rem,1.6rem+3.6vw,5.4rem)] text-ink">
