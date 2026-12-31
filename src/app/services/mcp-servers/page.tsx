@@ -45,8 +45,7 @@ export default function McpServersPage() {
       />
       <div className="over-grid">
       <div>
-      <p className="label text-signal">{mcpServers.eyebrow}</p>
-      <h1 className="display mt-6 text-[clamp(2.4rem,1.4rem+3.2vw,4.6rem)] text-ink">{mcpServers.title}</h1>
+      <h1 className="display text-[clamp(2.4rem,1.4rem+3.2vw,4.6rem)] text-ink">{mcpServers.title}</h1>
       <p className="prose-body mt-8">{mcpServers.intro}</p>
       </div>
       <TryApproval />

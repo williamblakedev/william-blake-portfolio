@@ -33,14 +33,16 @@ export function Systems() {
       f.at = GATE * (still ? 1 : ease(Math.min(1, s / 0.6)));
       f.light = still ? 1 : 0.85 + 0.35 * Math.sin(s * 5);
     } else if (outcome === "approved") {
-      const k = still ? 1 : Math.min(1, s / 0.9);
+      // Off as the panel's flash leaves the top of it, and it lands hard.
+      const k = still ? 1 : Math.min(1, Math.max(0, s - 0.14) / 0.5);
       f.at = GATE + (1 - GATE) * ease(k);
-      f.light = k < 1 ? 1.5 : 0;
-      f.glow = k < 1 ? 0 : still ? 0.6 : 0.5 + 1.6 * Math.exp(-(s - 0.9) * 1.6);
+      f.light = k < 1 ? 2.4 : 0;
+      f.glow = k < 1 ? 0 : still ? 0.6 : 0.5 + 3.4 * Math.exp(-(s - 0.64) * 2.4);
     } else {
-      const k = still ? 1 : Math.min(1, s / 0.7);
-      f.at = outcome === "blocked" ? GATE : GATE * (1 - k);
-      f.light = outcome === "blocked" ? 2.2 * (1 - k) : 1 - k;
+      // A no flares at the gate, then goes back where it came from. A blocked one dies there.
+      const k = still ? 1 : Math.min(1, Math.max(0, s - 0.08) / 0.42);
+      f.at = outcome === "blocked" ? GATE : GATE * (1 - k * k);
+      f.light = 2.6 * (1 - k);
     }
   }, []);
   const { elRef, sectionRef, handleRef, layout } = useStage("systems", { nodes: NODES, onFrame });
@@ -110,7 +112,7 @@ export function Systems() {
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setActive(null);
                 }}
-                className={`readout absolute -translate-y-1/2 rounded-sm px-1.5 py-1 whitespace-nowrap transition-colors ${
+                className={`code absolute -translate-y-1/2 px-1.5 py-1 whitespace-nowrap transition-colors ${
                   !beside ? "-translate-x-1/2" : right ? "" : "-translate-x-full"
                 } ${open ? "text-signal" : "text-ink-2 hover:text-ink"}`}
                 style={labelStyle}
@@ -121,7 +123,7 @@ export function Systems() {
                 <p
                   id={`node-${n.id}`}
                   role="tooltip"
-                  className="pointer-events-none absolute z-[2] w-[240px] border-l border-signal bg-bg/90 py-2 pr-2 pl-3 text-[0.95rem] leading-snug text-ink"
+                  className="pointer-events-none absolute z-[2] w-[240px] bg-bg p-2 text-[0.95rem] leading-snug text-ink"
                   style={{ left: narrow ? Math.max(0, Math.min(n.x - 120, w - 240)) : cardLeft, top: up ? n.y - 16 : n.y + (narrow ? 44 : 22), transform: up ? "translateY(-100%)" : undefined }}
                 >
                   {data.detail}
@@ -137,8 +139,6 @@ export function Systems() {
   return (
     <Chapter
       id="work"
-      index={c.index}
-      name={c.name}
       org={c.org}
       role={c.role}
       dates={c.dates}

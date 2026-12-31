@@ -3,8 +3,6 @@ import { Rail } from "./Rail";
 
 type ChapterProps = {
   id: string;
-  index: string;
-  name: string;
   org: string;
   role: string;
   dates: string;
@@ -23,8 +21,6 @@ type ChapterProps = {
 
 export function Chapter({
   id,
-  index,
-  name,
   org,
   role,
   dates,
@@ -43,7 +39,7 @@ export function Chapter({
       id={id}
       ref={sectionRef}
       aria-labelledby={headingId}
-      data-chapter={`${index} ${name}`}
+      data-chapter={org}
       className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[140vh]"
     >
       <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""}`}>
@@ -58,15 +54,9 @@ export function Chapter({
         <Rail className="min-[900px]:hidden" />
       <div className="col-text pt-10 pb-[7vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
         <header className="rise">
-          <p className="label flex items-baseline gap-3 text-signal">
-            <span className="readout text-signal">{index}</span>
-            <span>{name}</span>
-          </p>
-          <p className="mt-6 font-display text-[0.95rem] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_105]">
-            {org}
-          </p>
-          <p className="mt-1 text-[0.95rem] text-ink-2">
-            {role} <span className="text-ink-3">·</span> <span className="whitespace-nowrap">{dates}</span>
+          <p className="org">{org}</p>
+          <p className="mt-1 text-[1.0625rem] text-ink-2">
+            {role}, <span className="whitespace-nowrap">{dates}</span>
           </p>
           <h2
             id={headingId}
@@ -92,13 +82,6 @@ export function Chapter({
 
 export function Stack({ items }: { items: readonly string[] }) {
   return (
-    <p className="readout mt-10 leading-loose text-ink-2">
-      {items.map((s, i) => (
-        <span key={s}>
-          {i > 0 ? <span className="px-2 text-ink-3">/</span> : null}
-          {s}
-        </span>
-      ))}
-    </p>
+    <p className="readout mt-10 text-ink-2">{items.join(", ")}</p>
   );
 }

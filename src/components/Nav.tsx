@@ -101,8 +101,7 @@ export function Nav() {
                   chapter ? "opacity-100" : "opacity-0"
                 }`}
               >
-                <span className="text-signal">{chapter?.slice(0, 2)}</span>
-                <span className="ml-3">{chapter?.slice(3)}</span>
+                {chapter}
               </p>
             </div>
             <ul className="label flex items-center gap-6 text-ink-2 max-md:hidden lg:gap-8">

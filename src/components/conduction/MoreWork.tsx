@@ -21,22 +21,19 @@ export function MoreWork() {
               <article data-light="rule" data-branch="rule" className="far-row">
                 <div>
                   <h3 className="display text-[clamp(2.2rem,1.1rem+4vw,5.6rem)] text-ink">
-                    <a href={p.href} target="_blank" rel="noreferrer" className="group title-link">
+                    <a href={p.href} target="_blank" rel="noreferrer" className="title-link">
                       {p.name}
-                      <span aria-hidden="true" className="ml-3 inline-block text-[0.45em] tracking-normal text-ink-3 transition-[translate,color] group-hover:translate-x-2 group-hover:text-signal">
-                        ↗
-                      </span>
                     </a>
                   </h3>
                   <p className="mt-4 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{p.description}</p>
                   {p.name === "isncsci-mcp" ? <Ask /> : <Quiz />}
                 </div>
                 <div className="past-line">
-                  <p className="label text-signal">
-                    {p.status} · {p.year}
+                  <p className="label text-ink">
+                    {p.status}, {p.year}
                   </p>
-                  <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink">{p.role}</p>
-                  <p className="readout mt-3 leading-relaxed text-ink-3">{p.stack.join(" / ")}</p>
+                  <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">{p.role}</p>
+                  <p className="readout mt-3 leading-relaxed text-ink-3">{p.stack.join(", ")}</p>
                   {"demo" in p && (
                     <a href={p.demo} className="link mt-2 inline-flex min-h-11 items-center text-base">
                       Try it in your browser

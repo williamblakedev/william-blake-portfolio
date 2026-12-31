@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="relative z-10 border-t border-rule">
       <div className="col-wide flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="readout text-ink-3">
-          {site.name} · {site.location}
+          {site.name}, {site.location}
         </p>
         <ul className="readout flex flex-wrap gap-x-6 text-ink-2">
           <li>

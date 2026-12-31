@@ -111,18 +111,35 @@ body {
 
 .label {
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-variation-settings: "wdth" 108;
-  font-size: 0.75rem;
+  font-variation-settings: "wdth" 106;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
 }
 
+/* Small facts: dates, counts, captions. */
 .readout {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only for things a computer would read: calls, replies and server names. */
+.code {
   font-family: var(--font-jetbrains), ui-monospace, monospace;
   font-size: 0.8125rem;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Where the work was done, above a chapter's heading. */
+.org {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 108;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 /* Level names on the cord sit close together, so they stay smaller. */
@@ -156,9 +173,66 @@ body {
     text-decoration-color 0.2s ease;
 }
 
+.link:disabled {
+  text-decoration: none;
+}
+
+.link.is-quiet {
+  color: var(--ink-2);
+  text-decoration-color: var(--rule-strong);
+}
+
+/* The way on. A few words set large, on a line that's drawn again when you reach for it. */
+.go {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.3em 0.24em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 116;
+  font-size: clamp(1.6rem, 1.3rem + 0.6vw, 2rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+
+.go::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.1em;
+  height: 2px;
+  background: var(--signal);
+  transform-origin: left;
+}
+
+/* The hero's one instruction: down. */
+.hero-go {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 112;
+  font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.hero-go-line {
+  width: 4rem;
+  height: 2px;
+  background: var(--signal);
+  transform-origin: left;
+  transition: transform 0.5s var(--glide);
+}
+
 /* Hover only where there is a pointer, so nothing stays lit after a tap. */
 @media (hover: hover) {
-  .link:hover,
+  .link:not(:disabled):hover,
   .post a:hover {
     color: var(--signal-hot);
     text-decoration-color: var(--signal);
@@ -168,12 +242,32 @@ body {
     color: var(--signal-hot);
   }
 
+  .go:hover {
+    color: var(--signal);
+  }
+
+  .hero-go:hover .hero-go-line {
+    transform: scaleX(1.25);
+  }
+
   .nav-link:hover {
     color: var(--ink);
   }
 
   .nav-link:hover::after {
     transform: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .go:hover::after {
+    animation: redraw 0.55s var(--glide);
+  }
+}
+
+@keyframes redraw {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -209,12 +303,12 @@ body {
 }
 
 /* Pressed: the light answers at once. */
-:is(.link, .title-link, .nav-link, .post a):active {
+:is(.link, .title-link, .nav-link, .go, .hero-go, .post a):active {
   color: var(--signal);
   transition-duration: 0s;
 }
 
-:is(.link, .title-link, .nav-link, .post a, .approval-btn) {
+:is(.link, .title-link, .nav-link, .go, .hero-go, .pick, .post a, .approval-switch button) {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -683,21 +777,29 @@ html:not([data-gl="on"]) .gl-room {
   }
 }
 
-/* The button at the end of the line warms up when the signal gets there. */
-.approval-btn[data-line-end] {
-  transition:
-    box-shadow 0.8s ease 0.6s,
-    background-color 0.2s ease;
+/* The link at the end of the line lights when the signal gets there. The line stops just short of it. */
+.go[data-line-end] {
+  padding-right: 0.6em;
+  transition: color 0.8s ease 0.6s;
 }
 
-.approval-btn[data-line-end][data-lit="1"] {
-  box-shadow: 0 0 44px -6px rgba(255, 122, 46, 0.6);
+.go[data-line-end]::after {
+  right: 0.6em;
+}
+
+.go[data-line-end]:is([data-lit="1"], :hover) {
+  color: var(--signal);
+}
+
+.go[data-line-end]:hover {
+  transition-duration: 0.2s;
+  transition-delay: 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-line-reach .is-lit,
   .page-line-reach .is-frayed .is-lit,
-  .approval-btn[data-line-end] {
+  .go[data-line-end] {
     animation: none;
     transition: none;
   }
@@ -765,11 +867,15 @@ html:not([data-gl="on"]) .gl-room {
 }
 
 .approval {
+  position: relative;
   border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  background: var(--bg-raise);
-  padding: 1.1rem 1.25rem 1.25rem;
-  box-shadow: 0 0 60px -20px rgba(255, 122, 46, 0.35);
+  background: var(--bg);
+}
+
+/* The same height for a question and its answer, so the switch never moves under a finger. */
+.approval-body {
+  min-height: 12.6rem;
+  padding: 1.1rem 1.35rem 1.25rem;
 }
 
 /* The question is the biggest thing on the panel: it's the visitor's to answer. */
@@ -785,43 +891,213 @@ html:not([data-gl="on"]) .gl-room {
   color: var(--ink);
 }
 
-.approval-btn {
-  min-height: 2.75rem;
-  padding-inline: 1.25rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink);
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+.approval-verdict > .display {
+  margin-top: 0.7rem;
+  font-size: clamp(2.3rem, 1.7rem + 1.7vw, 3.3rem);
 }
 
-.approval-btn.is-yes {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: var(--bg);
+.approval-verdict.is-approved > .display {
+  color: var(--signal);
+}
+
+.approval-log {
+  margin-top: 0.9rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.approval-log li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.45rem;
+}
+
+.approval-log li + li {
+  border-top: 1px solid var(--rule);
+}
+
+/* Two halves of one switch. Reaching for a side fills it, and pressing fills it at once. */
+.approval-switch {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.approval-switch button {
+  --fill: var(--signal);
+  position: relative;
+  min-height: 4rem;
+  padding-inline: 1.35rem;
+  overflow: clip;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 114;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+
+.approval-switch button + button {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.approval-switch .is-yes {
+  color: var(--signal);
+}
+
+.approval-switch .is-no {
+  --fill: var(--ink);
+}
+
+/* Moving on isn't a decision, so it only warms. */
+.approval-switch button:not(.is-yes, .is-no) {
+  --fill: var(--bg-raise);
+  --on: var(--signal);
+}
+
+.approval-switch button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.28s var(--glide);
+}
+
+/* A no comes down, a yes goes up. */
+.approval-switch .is-no::before {
+  transform-origin: top;
+}
+
+.approval-switch button > span {
+  position: relative;
+}
+
+.approval-switch button:focus-visible {
+  outline-offset: -5px;
 }
 
 @media (hover: hover) {
-  .approval-btn:hover {
-    border-color: var(--signal);
+  .approval-switch button:hover {
+    color: var(--on, var(--bg));
   }
 
-  .approval-btn.is-yes:hover {
-    background: var(--signal-hot);
+  .approval-switch button:hover::before {
+    transform: none;
   }
 }
 
-.approval-btn.is-spent {
-  color: var(--ink-2);
+.approval-switch button:active {
+  color: var(--on, var(--bg));
+  transition-duration: 0s;
 }
 
-.approval-btn:active {
-  border-color: var(--signal-hot);
-  transform: scale(0.97);
+.approval-switch button:active::before {
+  transform: none;
+  transition-duration: 0s;
+}
+
+.approval-switch button:active > span {
+  top: 1px;
+}
+
+/* The answer, as light: a yes rushes up and out of the panel towards the server, a no drops. */
+.approval-flash {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.approval-flash > span {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: translateY(101%);
+}
+
+.approval-flash:is(.is-rejected, .is-blocked) > span {
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .approval-flash.is-approved > span {
+    animation: yes 0.46s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  .approval-flash:is(.is-rejected, .is-blocked) > span {
+    animation: no 0.4s cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+
+  /* Not until the light has covered the panel. */
+  .approval-verdict {
+    animation: covered 0.13s step-end backwards;
+  }
+
+  .approval-verdict.is-approved > .display {
+    animation: land-up 0.5s var(--glide) 0.1s both;
+  }
+
+  .approval-verdict:is(.is-rejected, .is-blocked) > .display {
+    animation: land-down 0.4s var(--glide) 0.08s both;
+  }
+}
+
+@keyframes yes {
+  from {
+    transform: translateY(72%);
+  }
+  38% {
+    transform: none;
+  }
+  to {
+    transform: translateY(-101%);
+  }
+}
+
+@keyframes no {
+  from {
+    transform: translateY(-60%);
+  }
+  35% {
+    transform: none;
+  }
+  to {
+    transform: translateY(101%);
+  }
+}
+
+@keyframes covered {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes land-up {
+  from {
+    transform: translateY(0.7em);
+  }
+}
+
+@keyframes land-down {
+  from {
+    transform: translateY(-0.5em);
+  }
+}
+
+@media (forced-colors: active) {
+  .approval-flash,
+  .approval-switch button::before {
+    display: none;
+  }
 }
 
 @media (max-width: 899px) {
@@ -1007,19 +1283,6 @@ html:not([data-paper="gl"]) .paper-sheet {
   padding-bottom: 50vh;
 }
 
-.paper .approval-btn.is-yes {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-@media (hover: hover) {
-  .paper .approval-btn.is-yes:hover {
-    background: var(--signal);
-    border-color: var(--signal);
-  }
-}
-
 /* Less to read on this one, so it opens and closes sooner (engine.ts). */
 .paper.is-short .paper-body {
   padding-top: 50vh;
@@ -1103,60 +1366,112 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 /* ---------- Something to try, beside a project ---------- */
 
 .toy {
-  position: relative;
-  margin-top: 2rem;
+  margin-top: 3.25rem;
   max-width: 44rem;
-  padding: 1.4rem 1.5rem 1.5rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  background: var(--bg);
 }
 
-.toy-pick {
+/* A choice: words on a line, and the line lights under the one you take. */
+.pick {
+  position: relative;
   min-height: 2.75rem;
-  padding-inline: 1.1rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink);
+  font-variation-settings: "wdth" 108;
+  font-size: 1.125rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+  transition: color 0.2s ease;
+}
+
+.pick.is-large {
+  min-height: 3.5rem;
+  font-variation-settings: "wdth" 116;
+  font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.3rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.pick::before,
+.pick::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.4rem;
+  height: 2px;
+}
+
+.pick::before {
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.pick::after {
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--glide);
 }
 
 @media (hover: hover) {
-  .toy-pick:not([aria-disabled="true"]):hover {
-    border-color: var(--signal);
+  .pick:not([aria-disabled="true"]):hover {
+    color: var(--ink);
+  }
+
+  .pick:not([aria-disabled="true"]):hover::after {
+    transform: none;
   }
 }
 
-.toy-pick:is([aria-pressed="true"], [data-mark="right"]) {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: var(--bg);
+.pick:is([aria-pressed="true"], [data-mark="right"], :active:not([aria-disabled="true"]))::after {
+  transform: none;
 }
 
-.toy-pick[aria-disabled="true"] {
+.pick[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.pick[data-mark="right"] {
+  color: var(--signal);
+}
+
+.pick[aria-disabled="true"] {
   cursor: default;
 }
 
-.toy-pick[data-mark="wrong"] {
+.pick[data-mark="wrong"] {
+  color: var(--ink-2);
   text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
 
-.toy-pick[data-mark="off"] {
+.pick[data-mark="off"] {
   color: var(--ink-3);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pick::after,
+  .hero-go-line,
+  .approval-switch button::before {
+    transition: none;
+  }
+}
+
 @media (forced-colors: active) {
-  .toy-pick:is([aria-pressed="true"], [data-mark="right"]) {
+  .pick::before,
+  .pick::after,
+  .go::after,
+  .hero-go-line {
     forced-color-adjust: none;
+    background: LinkText;
+  }
+
+  .pick::before {
+    background: ButtonText;
+  }
+
+  .pick::after {
     background: Highlight;
-    color: HighlightText;
   }
 }
 
@@ -1487,7 +1802,6 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 
 .film {
   position: relative;
-  border-radius: 10px;
   overflow: clip;
   background: #0b0a08;
   border: 1px solid var(--rule-strong);
@@ -1495,7 +1809,6 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 
 .paper .film {
   border: 0;
-  box-shadow: 0 50px 90px -40px rgba(23, 19, 14, 0.55);
 }
 
 .film-still {
@@ -1535,8 +1848,10 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
     grid-template-columns: calc(var(--line-x) - var(--cx0) - 3rem) 1fr;
   }
 
+  /* Clear of the line, which comes down on this column's edge. */
   .film-notes > :last-child {
     justify-self: end;
+    padding-left: 2.5rem;
   }
 }
 
@@ -1544,7 +1859,6 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 @media (max-width: 899px) {
   .film {
     margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut) - 22px);
-    border-radius: 0;
     border-inline: 0;
   }
 
@@ -1557,7 +1871,6 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   /* Filmed at phone size: shown whole, like a phone on the page. */
   .film.is-tall {
     margin-inline: 0;
-    border-radius: 18px;
   }
 
   .film.is-tall video {
@@ -1653,7 +1966,7 @@ html[data-gl="off"] .dusk-foot {
   }
 
   .dusk-foot .readout {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
   }
 
   .scan[data-side="left"] .scan-tag {
@@ -1883,10 +2196,10 @@ html[data-power="back"]::after {
   -webkit-touch-callout: none;
 }
 
-/* The strips sit on the panel's border and stop at its rounded corners (CORNER in light.ts). */
+/* The strips sit on the panel's border and stop at its corners (CORNER in light.ts). */
 .lit-edge {
   position: absolute;
-  inset: 6px;
+  inset: 0;
   overflow: clip;
 }
 

@@ -11,15 +11,20 @@ const REQUESTS: readonly Request[] = DEMO.requests;
 
 const VERDICT = { approved: "Approved", rejected: "Rejected", blocked: "Blocked" } as const;
 
+/** Each press puts a new button under the pointer. The second half of a double click mustn't answer something nobody has read. */
+const SETTLE_MS = 350;
+
 /**
  * The visitor is the person in the loop. Each request waits at the gate in the
- * figure until they decide; one never gets that far.
+ * figure until they decide; one never gets that far. A yes floods the panel
+ * upwards, towards the request it lets go. A no falls back down.
  */
 export function Approval({ onChange }: { onChange: (node: string, outcome: Outcome) => void }) {
   const [step, setStep] = useState(0);
   const [log, setLog] = useState<Outcome[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
+  const changedAt = useRef(-Infinity);
 
   const request = REQUESTS[step];
   const outcome: Outcome = log[step] ?? "waiting";
@@ -35,67 +40,92 @@ export function Approval({ onChange }: { onChange: (node: string, outcome: Outco
     panelRef.current?.querySelector("button")?.focus({ preventScroll: true });
   }, [step, log]);
 
-  const decide = (o: Outcome) => {
+  /** Whether this press counts. If it does, the panel is about to change. */
+  const press = () => {
+    const now = performance.now();
+    if (now - changedAt.current < SETTLE_MS) return false;
+    changedAt.current = now;
     moveFocus.current = true;
+    return true;
+  };
+
+  const decide = (o: Outcome) => {
+    if (!press()) return;
+    // Phones that can, answer in the hand too: one tap for yes, two for no.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(o === "approved" ? 14 : [8, 45, 8]);
     setLog((l) => [...l, o]);
   };
   const next = () => {
-    moveFocus.current = true;
+    if (!press()) return;
     const n = step + 1;
     // A request for something that doesn't exist is refused without asking.
     if (REQUESTS[n]?.blocked) setLog((l) => [...l, "blocked"]);
     setStep(n);
   };
   const restart = () => {
-    moveFocus.current = true;
+    if (!press()) return;
     setLog([]);
     setStep(0);
   };
 
   return (
     <div ref={panelRef} role="group" aria-label={DEMO.label} data-light="panel" className="approval">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="label text-signal">{request ? (outcome === "waiting" ? DEMO.asks : VERDICT[outcome]) : DEMO.logTitle}</p>
-        <p className="readout whitespace-nowrap text-ink-3">{request ? `${step + 1} of ${REQUESTS.length}` : null}</p>
+      {request && outcome !== "waiting" ? (
+        <span key={step} className={`approval-flash is-${outcome}`} aria-hidden="true">
+          <span />
+        </span>
+      ) : null}
+
+      <div className="approval-body">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="label text-ink-2">{!request ? DEMO.logTitle : outcome === "waiting" ? DEMO.asks : outcome === "blocked" ? DEMO.stopped : DEMO.answered}</p>
+          <p className="readout whitespace-nowrap text-ink-3">{request ? `${step + 1} of ${REQUESTS.length}` : null}</p>
+        </div>
+
+        <div aria-live="polite">
+          {!request ? (
+            <ol className="approval-log">
+              {REQUESTS.map((r, i) => (
+                <li key={r.call}>
+                  <span className="code truncate text-ink-2">{r.call}</span>
+                  <span className={log[i] === "approved" ? "text-signal" : "text-ink"}>{VERDICT[log[i] as keyof typeof VERDICT]}</span>
+                </li>
+              ))}
+            </ol>
+          ) : outcome === "waiting" ? (
+            <div key={`${step}ask`} className="toy-in">
+              <p className="approval-ask">{request.why}</p>
+              <p className="code mt-3 break-words text-ink-2">{request.call}</p>
+            </div>
+          ) : (
+            <div key={`${step}${outcome}`} className={`approval-verdict is-${outcome}`}>
+              <p className="display">{VERDICT[outcome]}</p>
+              <p className="mt-2 text-[1.0625rem] leading-snug text-ink">{request[outcome]}</p>
+              {/* Nobody was asked about this one, so show what it tried. */}
+              {outcome === "blocked" ? <p className="code mt-2 break-words text-ink-2">{request.call}</p> : null}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div aria-live="polite">
-        {request ? (
-          <>
-            <p key={`${step}${outcome}`} className="approval-ask toy-in">
-              {outcome === "waiting" ? request.why : request[outcome]}
-            </p>
-            <p className="readout mt-3 break-words text-ink-2">{request.call}</p>
-          </>
-        ) : (
-          <ol className="readout mt-3 space-y-1.5 text-ink-2">
-            {REQUESTS.map((r, i) => (
-              <li key={r.call} className="flex justify-between gap-4">
-                <span className="truncate">{r.call}</span>
-                <span className={log[i] === "approved" ? "text-signal" : "text-ink"}>{VERDICT[log[i] as keyof typeof VERDICT]}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-
-      <div className="mt-5 flex gap-3">
+      {/* Keyed, so a new button never starts with the last one's light still on it. */}
+      <div className="approval-switch">
         {!request ? (
-          <button type="button" className="approval-btn" onClick={restart}>
-            Start again
+          <button key="restart" type="button" onClick={restart}>
+            <span>Start again</span>
           </button>
         ) : outcome === "waiting" ? (
           <>
-            <button type="button" className="approval-btn is-yes" onClick={() => decide("approved")}>
-              Approve
+            <button key="yes" type="button" className="is-yes" onClick={() => decide("approved")}>
+              <span>Approve</span>
             </button>
-            <button type="button" className="approval-btn" onClick={() => decide("rejected")}>
-              Reject
+            <button key="no" type="button" className="is-no" onClick={() => decide("rejected")}>
+              <span>Reject</span>
             </button>
           </>
         ) : (
-          <button type="button" className="approval-btn" onClick={next}>
-            {step + 1 < REQUESTS.length ? "Next request" : "See the log"}
+          <button key="next" type="button" onClick={next}>
+            <span>{step + 1 < REQUESTS.length ? "Next request" : "See the log"}</span>
           </button>
         )}
       </div>

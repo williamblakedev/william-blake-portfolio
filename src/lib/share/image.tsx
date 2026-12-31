@@ -41,13 +41,13 @@ export async function shareImage({ kicker, title, line, photo }: { kicker: strin
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
         <img src={cable()} width={size.width} height={size.height} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", width: photo ? 760 : 1010 }}>
-          <div style={{ fontSize: 21, letterSpacing: 3.4, textTransform: "uppercase", color: "#ff7a2e" }}>{kicker}</div>
+          <div style={{ fontSize: 26, letterSpacing: -0.2, color: "#bdb6a9" }}>{kicker}</div>
           <div style={{ marginTop: 26, fontFamily: "Display", fontSize, lineHeight: 0.98, letterSpacing: -fontSize * 0.035 }}>{title}</div>
           <div style={{ marginTop: 24, maxWidth: 680, fontSize: 27, lineHeight: 1.35, color: "#bdb6a9" }}>{line}</div>
         </div>
         {face ? (
           // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-          <img src={`data:image/jpeg;base64,${face.toString("base64")}`} width={260} height={260} style={{ position: "absolute", top: 60, right: 64, borderRadius: 10 }} />
+          <img src={`data:image/jpeg;base64,${face.toString("base64")}`} width={260} height={260} style={{ position: "absolute", top: 60, right: 64 }} />
         ) : null}
       </div>
     ),

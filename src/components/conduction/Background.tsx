@@ -30,7 +30,7 @@ export function Background() {
               <>
                 <p className="font-display text-[1.25rem] font-semibold text-ink [font-variation-settings:'wdth'_105]">{edu.org}</p>
                 <p className="mt-2 text-[1.0625rem] text-ink-2">
-                  {edu.role} <span className="text-ink-3">·</span> <span className="whitespace-nowrap">{edu.dates}</span>
+                  {edu.role}, <span className="whitespace-nowrap">{edu.dates}</span>
                 </p>
               </>
             ) : null}

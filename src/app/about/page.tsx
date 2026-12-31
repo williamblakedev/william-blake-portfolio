@@ -44,8 +44,7 @@ export default function AboutPage() {
       />
       <div className="over-grid">
         <div className="self-center">
-          <p className="label text-signal">{about.eyebrow}</p>
-          <h1 className="display mt-6 text-[clamp(2.6rem,1.4rem+4.1vw,5.6rem)] text-ink">{about.title}</h1>
+          <h1 className="display text-[clamp(2.6rem,1.4rem+4.1vw,5.6rem)] text-ink">{about.title}</h1>
           <p className="prose-body mt-10">{about.intro}</p>
         </div>
         {/* The line goes in behind the top of the photo and comes out underneath. */}

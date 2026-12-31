@@ -637,7 +637,7 @@ export function systems(
   // On tablets the servers' names sit outside them, so leave room before the screen's edge.
   const rx = Math.min(w * (narrow ? 0.34 : 0.38), narrow || joined(w, lx) ? 290 : w / 2 - 150);
   // Keep the lowest server above the panel on short screens.
-  const ry = Math.max(70, Math.min(h * (narrow ? 0.22 : 0.26), 230, h - hy - 305));
+  const ry = Math.max(70, Math.min(h * (narrow ? 0.22 : 0.26), 230, h - hy - 325));
 
   const main = new Path();
   enter(main, lx, cx, hy - hubR);
