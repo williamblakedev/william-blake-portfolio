@@ -54,6 +54,14 @@ export function Systems() {
     trip.current = { id: NODES.findIndex((n) => n.id === node), outcome, since: performance.now() };
   }, []);
   const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const away = (e: PointerEvent) => {
+      if (e.pointerType === "touch" && !(e.target as Element).closest("[data-server]")) setActive(null);
+    };
+    window.addEventListener("pointerdown", away);
+    return () => window.removeEventListener("pointerdown", away);
+  }, [active]);
   const hub = layout?.anchors.hub;
   const nodes = layout?.anchors.nodes ?? [];
   const w = layout?.w ?? 0;
@@ -90,10 +98,13 @@ export function Systems() {
             <li key={n.id}>
               <button
                 type="button"
+                data-server
                 aria-expanded={open}
                 aria-describedby={open ? `node-${n.id}` : undefined}
-                onPointerEnter={() => setActive(n.id)}
-                onPointerLeave={() => setActive((a) => (a === n.id ? null : a))}
+                // A tap opens it and it stays open. iPhones don't focus a tapped button, so focus alone isn't enough.
+                onClick={() => setActive(n.id)}
+                onPointerEnter={(e) => e.pointerType !== "touch" && setActive(n.id)}
+                onPointerLeave={(e) => e.pointerType !== "touch" && setActive((a) => (a === n.id ? null : a))}
                 onFocus={() => setActive(n.id)}
                 onBlur={() => setActive((a) => (a === n.id ? null : a))}
                 onKeyDown={(e) => {
@@ -139,7 +150,8 @@ export function Systems() {
       dock={<Approval onChange={onChange} />}
     >
       <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
-        {c.hint}
+        <span className="[@media(hover:none)]:hidden">{c.hint.pointer}</span>
+        <span className="hidden [@media(hover:none)]:inline">{c.hint.touch}</span> {c.hint.rest}
       </p>
       <p className="rise mt-6 max-w-[34rem] text-base leading-relaxed text-ink-2">{c.demo.note}</p>
       <p className="mt-8">

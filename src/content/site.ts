@@ -190,7 +190,11 @@ export const site = {
         "That work is internal, so the figure here is the same idea on my own gear. homelab-mcp is five MCP servers that let Claude look after my homelab: an always-on Mac, a modded Minecraft server, the home router, my PC's disk health and a bank-connected budget tracker.",
         "It can check on services, read logs, restart what's on its list and answer questions about my spending. What it can't do is just as deliberate. It has no shell. Allowlists are checked on both ends. The router gets a slow, read-only path because a bad request can crash it, and secrets are redacted before any log search. An eval scores whether a model uses the tools safely, including a prompt-injection case.",
       ],
-      hint: "Hover or focus a server to see its limits. The ticks on each line are the allowlist checks, one at each end.",
+      hint: {
+        pointer: "Hover or focus a server to see its limits.",
+        touch: "Tap a server to see its limits.",
+        rest: "The ticks on each line are the allowlist checks, one at each end.",
+      },
       hub: "Claude",
       href: "https://github.com/williamblakedev/homelab-mcp",
       demo: {

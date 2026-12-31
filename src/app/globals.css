@@ -433,6 +433,31 @@ html:not([data-gl="on"]) .gl-only {
   }
 }
 
+/* On phones a pinned figure fills the screen and stays there while the signal runs through it. */
+@media (max-width: 899px) and (min-height: 560px) {
+  .stage-col.is-pinned {
+    height: 165svh;
+  }
+
+  .is-pinned > .stage-sticky {
+    position: sticky;
+    height: 100svh;
+  }
+}
+
+/* Without WebGL there is no figure to hold still for. */
+@media (max-width: 899px) {
+  html[data-gl="off"] .stage-col.is-pinned {
+    height: 12svh;
+    min-height: 0;
+  }
+
+  html[data-gl="off"] .is-pinned > .stage-sticky {
+    position: relative;
+    height: 100%;
+  }
+}
+
 /* ---------- The Clinx reading ---------- */
 
 /* On desktop the line runs down the middle, between the page and the scan. */

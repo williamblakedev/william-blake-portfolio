@@ -14,7 +14,7 @@ export type Flight = { id: number; at: number; light: number; glow: number };
 export type StageHandle = {
   kind: StageKind;
   el: HTMLElement | null;
-  /** For sticky figures: the tall section whose scroll drives the figure. */
+  /** For figures that stay put on desktop: the tall section whose scroll drives them. */
   section: HTMLElement | null;
   params: { cut: number; flight?: Flight };
   nodes?: readonly { id: string; slow?: boolean }[];
@@ -368,9 +368,7 @@ export class Engine {
     l.h = hgt;
     l.lx = lx;
     if (h.kind === "hero") {
-      const points = mobile
-        ? [[-0.12 * w, 0.8 * hgt], [0.35 * w, 0.72 * hgt], [lx, 0.45 * hgt], [lx, hgt]]
-        : [[-0.08 * w, 0.73 * hgt], [0.36 * w, 0.63 * hgt], [lx, 0.26 * hgt], [lx, hgt]];
+      const points = F.hero(w, hgt, lx, mobile);
       points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
       l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
       const lead = strand(along(points, steps(STRAND, 1, 120)));
@@ -381,6 +379,8 @@ export class Engine {
       // The strand fades in out of the fibres.
       l.uniforms.uLead = [0, 0.8];
       l.uniforms.uFlow = 1;
+      // On phones the cable starts behind the words, so it comes up slowly and is bright once past them.
+      l.uniforms.uDawn = mobile ? 0.5 : 0.06;
       l.uniforms.uFront = -1;
       return;
     }
@@ -389,6 +389,7 @@ export class Engine {
       points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
       l.uniforms.uR = radius;
       l.uniforms.uFlow = -1;
+      l.uniforms.uDawn = 0.06;
       const top = points[3][1];
       const down = steps(0, top, Math.ceil(top / 3)).slice(0, -1);
       const rail = down.flatMap((y) => [lx, y]);
@@ -573,6 +574,7 @@ export class Engine {
       }
 
       const fig = l.fig!;
+      const track = (mobile ? h.el.parentElement : h.section)?.getBoundingClientRect();
       let draw = 2;
       let fade = 1;
       if (h.kind === "rail" || h.kind === "clinx") {
@@ -580,15 +582,17 @@ export class Engine {
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
         l.head = Math.max(at - r.top, lead);
         l.signal = clamp01(l.head / l.len);
-      } else if (!mobile && h.section) {
-        const s = h.section.getBoundingClientRect();
+      } else if (track && track.height > r.height + 1) {
+        // Pinned while its track scrolls past: the whole section on desktop, a taller box around the figure on phones.
+        const s = track;
         const pIn = clamp01((at - s.top) / at);
         const p = clamp01(-s.top / Math.max(1, s.height - H));
         const pOut = clamp01((H - s.bottom) / (H - at));
         // Exactly 1 at the end: a rounding error here would leave a second tip behind.
         l.signal = pOut >= 1 ? 1 : fig.uEntry * pIn + (fig.uExit - fig.uEntry) * p + (1 - fig.uExit) * pOut;
         draw = 1.35 * smooth(clamp01((H - s.top) / (H * 0.9)));
-        fade = 1 - 0.85 * smooth(clamp01((H * 0.8 - s.bottom) / (H * 0.6)));
+        // On phones it scrolls away above its words, so it stays lit.
+        if (!mobile) fade = 1 - 0.85 * smooth(clamp01((H * 0.8 - s.bottom) / (H * 0.6)));
       } else {
         // Phone: the stage is an ordinary block above the text, so the signal
         // comes in from the line above and leaves into the line below.

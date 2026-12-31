@@ -221,6 +221,18 @@ export function clinx(w: number, h: number, lx: number, above: number, below: nu
 /** Half the width of the short rows that lead into the nerve. Its labels start just outside this. */
 const LEVEL_HALF = 11;
 
+/** The hero cable's curve, from its far end down into the line. */
+export function hero(w: number, h: number, lx: number, phone: boolean) {
+  const v = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("cable");
+  if (phone) {
+    if (v === "a") return [[0.8 * w, -0.1 * h], [-0.75 * w, 0.62 * h], [lx, 0.55 * h], [lx, h]];
+    if (v === "c") return [[-0.25 * w, 0.16 * h], [0.1 * w, 0.5 * h], [lx, 0.5 * h], [lx, h]];
+    if (v === "old") return [[-0.12 * w, 0.8 * h], [0.35 * w, 0.72 * h], [lx, 0.45 * h], [lx, h]];
+    return [[0.95 * w, -0.05 * h], [-0.3 * w, 0.95 * h], [lx, 0.7 * h], [lx, h]];
+  }
+  return [[-0.08 * w, 0.73 * h], [0.36 * w, 0.63 * h], [lx, 0.26 * h], [lx, h]];
+}
+
 /**
  * The ending: the hero cable turned around. The curve runs from the far end,
  * off the page, back to the line, so the same shader can draw both.
@@ -254,10 +266,13 @@ export const LEVELS = [
 
 export function spine(w: number, h: number, lx: number): Figure {
   const cx = w * 0.5;
-  const yTop = h * 0.13;
+  const gathers = joined(w, lx);
+  // On phones the controls sit in the space above, on the side the line doesn't come in from.
+  const yTop = gathers ? h * 0.13 : Math.max(h * 0.23, 196);
   const yBot = h * 0.8;
   const main = new Path();
-  enter(main, lx, cx, yTop - 18);
+  if (gathers) enter(main, lx, cx, yTop - 18);
+  else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.8, cx, (yTop - 18) * 0.7, cx, yTop - 18);
 
   const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * (yBot - yTop));
   const levelLen: number[] = [];
@@ -273,7 +288,6 @@ export function spine(w: number, h: number, lx: number): Figure {
 
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
   const reach = Math.min(w * 0.42, 340);
-  const gathers = joined(w, lx);
   const levels: Level[] = [];
 
   if (gathers) {

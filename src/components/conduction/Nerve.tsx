@@ -14,6 +14,7 @@ const SHOWN = new Set(["C2", "C5", "T1", "T6", "T12", "L1", "L5", "S1", "S4-5"])
 export function Nerve() {
   const c = site.conduction.nerve;
   const readoutRef = useRef<HTMLSpanElement>(null);
+  const bigRef = useRef<HTMLSpanElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const levelsRef = useRef<Level[]>([]);
   const [cut, setCut] = useState<number | null>(null);
@@ -33,6 +34,8 @@ export function Nerve() {
             ? "Signal · waiting"
             : `Signal · ${levels[at].label}`;
       if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
+      const big = at < 0 ? "" : levels[at].label;
+      if (bigRef.current && bigRef.current.textContent !== big) bigRef.current.textContent = big;
       const nodes = labelsRef.current?.children;
       if (nodes) {
         for (let i = 0; i < nodes.length; i++) {
@@ -73,10 +76,16 @@ export function Nerve() {
 
   const overlay = levels.length ? (
     <div className="gl-only absolute inset-0">
-      <p className="readout absolute top-[var(--readout-top)] -translate-x-full text-right whitespace-nowrap text-signal min-[900px]:top-[max(var(--readout-top),4.5rem)]"
+      <p className="readout absolute top-[var(--readout-top)] -translate-x-full text-right whitespace-nowrap text-signal max-[899px]:hidden min-[900px]:top-[max(var(--readout-top),4.5rem)]"
         style={{ left: cx - 22, "--readout-top": `${top - 58}px` } as React.CSSProperties}
       >
         <span ref={readoutRef}>Signal · waiting</span>
+      </p>
+
+      {/* Phones: the level the signal has reached, large, in the clear corner below the ribs. */}
+      <p className="absolute bottom-[7%] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
+        <span ref={bigRef} className="display block min-h-[1em] text-[2.25rem] whitespace-nowrap text-signal" />
+        <span className="readout mt-2 block leading-snug text-ink-2">{cut === null ? "Signal" : "No signal past here"}</span>
       </p>
 
       <div ref={labelsRef} aria-hidden="true">
@@ -99,7 +108,7 @@ export function Nerve() {
         aria-hidden="true"
         className="absolute cursor-crosshair"
         style={{ left: cx - 70, width: 140, top: top - 10, height: bottom - top + 20 }}
-        onPointerMove={(e) => setHover(nearest(e.clientY, e.currentTarget.parentElement!.getBoundingClientRect().top))}
+        onPointerMove={(e) => e.pointerType !== "touch" && setHover(nearest(e.clientY, e.currentTarget.parentElement!.getBoundingClientRect().top))}
         onPointerLeave={() => setHover(null)}
         onClick={(e) => {
           const idx = nearest(e.clientY, e.currentTarget.parentElement!.getBoundingClientRect().top);
@@ -116,7 +125,7 @@ export function Nerve() {
       ) : null}
 
       <div
-        className="absolute top-[var(--controls-top)] right-0 flex flex-col items-end gap-2 text-right max-[899px]:right-3 min-[900px]:top-[max(var(--controls-top),4.5rem)]"
+        className="absolute flex flex-col gap-2 max-[899px]:top-20 max-[899px]:left-[var(--gut)] min-[900px]:top-[max(var(--controls-top),4.5rem)] min-[900px]:right-0 min-[900px]:items-end min-[900px]:text-right"
         style={{ "--controls-top": `${top - 62}px` } as React.CSSProperties}
         role="group"
         aria-label="Simulate a spinal cord injury"
@@ -125,19 +134,19 @@ export function Nerve() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="readout h-8 w-8 rounded-full border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            className="readout h-11 w-11 rounded-full min-[900px]:h-8 min-[900px]:w-8 border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
             aria-label="Move the injury up one level"
             disabled={cut === 0}
             onClick={() => applyCut(cut === null ? 11 : Math.max(0, cut - 1))}
           >
             ↑
           </button>
-          <span className="readout min-w-[7.5rem] text-center text-ink" aria-live="polite">
+          <span className="readout min-w-[4.75rem] text-center min-[900px]:min-w-[7.5rem] text-ink" aria-live="polite">
             {cut === null ? "None" : `Below ${levels[cut].label}`}
           </span>
           <button
             type="button"
-            className="readout h-8 w-8 rounded-full border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            className="readout h-11 w-11 rounded-full min-[900px]:h-8 min-[900px]:w-8 border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
             aria-label="Move the injury down one level"
             disabled={cut === levels.length - 2}
             onClick={() => applyCut(cut === null ? 11 : Math.min(levels.length - 2, cut + 1))}
@@ -146,7 +155,7 @@ export function Nerve() {
           </button>
         </div>
         {cut !== null ? (
-          <button type="button" className="readout text-ink-2 underline underline-offset-4 hover:text-ink" onClick={() => applyCut(null)}>
+          <button type="button" className="readout text-ink-2 underline underline-offset-4 hover:text-ink max-[899px]:absolute max-[899px]:-top-3 max-[899px]:left-full max-[899px]:ml-1 max-[899px]:h-10 max-[899px]:px-2" onClick={() => applyCut(null)}>
             Clear
           </button>
         ) : null}
@@ -167,6 +176,7 @@ export function Nerve() {
       sectionRef={sectionRef}
       elRef={elRef}
       overlay={overlay}
+      pin
     >
       <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
         {c.tryIt}

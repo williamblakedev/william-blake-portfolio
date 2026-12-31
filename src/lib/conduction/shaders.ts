@@ -305,6 +305,7 @@ uniform float uTime;
 uniform float uOpacity;
 uniform float uConv;
 uniform float uFront; // the signal has passed everything above this t. Below 0 it's all live
+uniform float uDawn; // how far along the fibres reach full brightness
 uniform float uFlow; // 1 towards the line, -1 away from it
 uniform vec3 uInk;
 uniform vec3 uAmber;
@@ -332,7 +333,9 @@ void main() {
   float pulse = d >= 0.0 ? exp(-d * 22.0) : exp(d * 380.0);
   float carries = step(0.45, fract(vSeed.x * 13.7 + vSeed.y * 5.1));
 
-  float fadeIn = smoothstep(0.0, 0.06, vT);
+  float fadeIn = smoothstep(0.0, uDawn, vT);
+  // A long dawn is there to keep words readable, so it stays dim for longer.
+  fadeIn *= mix(1.0, 0.25 + 0.75 * fadeIn, step(0.1, uDawn));
   vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
