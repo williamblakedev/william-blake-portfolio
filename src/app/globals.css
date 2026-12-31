@@ -295,30 +295,6 @@ body {
   padding-bottom: 14vh;
 }
 
-/*
-  A full-width row. On desktop the line of light runs between the text and the
-  details, so the last column starts just past it.
-*/
-.ledger {
-  display: grid;
-  gap: 1rem;
-  padding-block: 2rem;
-  border-top: 1px solid var(--rule);
-}
-
-@media (min-width: 900px) {
-  .ledger {
-    --line-in: calc(var(--line-x) - var(--cx0));
-    grid-template-columns: calc(var(--cw) * 0.22) calc(var(--line-in) - var(--cw) * 0.22 - 5rem) 1fr;
-    column-gap: 2.5rem;
-    padding-block: 2.5rem;
-  }
-
-  .ledger-meta {
-    padding-left: 2.5rem;
-  }
-}
-
 /* A row whose far end sits past the line. */
 .far-row {
   display: grid;
@@ -368,6 +344,11 @@ body {
     grid-template-columns: calc(var(--cw) * 0.31) calc(var(--line-in) - var(--cw) * 0.31 - 5rem) 1fr;
     column-gap: 2.5rem;
     padding-block: 3.25rem;
+  }
+
+  /* A post with no figure: its title takes that space too. */
+  .post-figure:empty + div {
+    grid-column: 1 / 3;
   }
 
   .past-line {

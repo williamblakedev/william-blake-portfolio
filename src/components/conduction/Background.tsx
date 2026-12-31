@@ -38,7 +38,8 @@ export function Background() {
         {edu && "image" in edu ? (
           // The line goes in behind the top of the photo and comes out underneath.
           <div data-light="photo" className="over-line rise max-[899px]:-order-1">
-            <Image src={edu.image} alt={edu.imageAlt} width={1920} height={960} sizes="(min-width: 900px) 36vw, 90vw" className="photo aspect-[4/5] w-full object-cover" />
+            <Image src={edu.image} alt={edu.imageAlt} width={1920} height={960} // The photo is twice as wide as it is tall, and only its middle shows.
+              sizes="(min-width: 900px) 90vw, 225vw" className="photo aspect-[4/5] w-full object-cover" />
           </div>
         ) : null}
       </div>

@@ -99,7 +99,7 @@ export function Grid() {
       <div
         ref={scanRef}
         data-fault="0"
-        className="group absolute top-0 left-0 w-20 opacity-0 transition-[transform,opacity] duration-500 ease-out"
+        className="group absolute top-0 left-0 w-[80px] opacity-0 transition-[transform,opacity] duration-500 ease-out"
         style={{ height }}
       >
         <span className="absolute top-0 left-0 h-3 w-3 border-t border-l border-ink-2 group-data-[fault=1]:border-signal" />
