@@ -213,9 +213,11 @@ export class Engine {
     this.clear();
     gl.enable(gl.CULL_FACE);
     gl.blendFunc(gl.ONE, gl.ONE);
+    // Ask before compiling: this waits for the graphics process, which would otherwise be busy with shaders.
+    const glows = Glow.supported(gl);
     this.lines = new Program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
     this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
-    if (Glow.supported(gl)) this.glow = new Glow(gl);
+    if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
     window.addEventListener("pointermove", this.onMove, { passive: true });
