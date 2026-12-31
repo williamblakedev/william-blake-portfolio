@@ -10,7 +10,7 @@ const BEND = 46;
 const ARRIVE_MS = 1300;
 
 type Branch = { d: string; from: number; x0: number; x1: number; frayed?: boolean };
-type Shape = { end: number; stops: boolean; branches: Branch[] };
+type Shape = { path: string; end: number; stops: boolean; branches: Branch[] };
 
 /** Off the line above a row, round the bend and out along it. */
 function reach(lx: number, y: number, to: number): string {
@@ -29,7 +29,7 @@ function fray(lx: number, y: number, left: number, room: number): Branch[] {
 }
 
 /** Where the line runs on this page, and what it reaches out to. All px from the top of `box`. */
-function shapeOf(box: HTMLElement, lx: number): Shape {
+function shapeOf(box: HTMLElement, lx: number): Omit<Shape, "path"> {
   const o = box.getBoundingClientRect();
   const place = (el: Element) => {
     const r = el.getBoundingClientRect();
@@ -50,6 +50,10 @@ function shapeOf(box: HTMLElement, lx: number): Shape {
 
 // Only the first page of a visit has the signal run in. After that the line is already lit.
 let arrived = false;
+let started = 0;
+
+/** Height of the lit part before scaling, so it doesn't depend on the page's length. */
+const LIT = 1000;
 
 /**
  * The home page's line, for every other page: plain CSS and SVG, so pages people
@@ -60,8 +64,11 @@ export function PageLine() {
   const ref = useRef<HTMLDivElement>(null);
   const litRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
-  const [shape, setShape] = useState<Shape | null>(null);
+  const [measured, setShape] = useState<Shape | null>(null);
   const home = pathname === "/";
+  // Effects wait for a title's transition to finish, so for a moment this can still be the last page's.
+  // The line itself holds still; its branches go until the new ones are measured.
+  const shape = measured?.path === pathname ? measured : null;
 
   useEffect(() => {
     if (home) {
@@ -70,7 +77,7 @@ export function PageLine() {
     }
     const box = ref.current?.parentElement;
     if (!box) return;
-    const measure = () => setShape(shapeOf(box, ref.current!.offsetLeft));
+    const measure = () => setShape({ path: pathname, ...shapeOf(box, ref.current!.offsetLeft) });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box);
@@ -85,9 +92,10 @@ export function PageLine() {
   useEffect(() => {
     const line = ref.current;
     if (!shape || !line) return;
-    const { end } = shape;
+    const { end, path } = shape;
     const run = !arrived && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t0 = performance.now();
+    // Set once, so measuring again doesn't start the run over.
+    if (run && !started) started = performance.now();
     let raf = 0;
 
     const draw = () => {
@@ -98,13 +106,14 @@ export function PageLine() {
       // The page stops scrolling before the line ends, so the signal gathers speed to get there in time.
       const rest = Math.max(0, window.scrollY) + H * HEAD_AT;
       let head = Math.min(end, rest + k * k * Math.max(0, end - (max + H * HEAD_AT)));
-      const t = run ? Math.min(1, (performance.now() - t0) / ARRIVE_MS) : 1;
+      const t = run ? Math.min(1, (performance.now() - started) / ARRIVE_MS) : 1;
       head *= 1 - (1 - t) ** 3;
-      if (litRef.current) litRef.current.style.transform = `scaleY(${(head / end).toFixed(5)})`;
+      if (litRef.current) litRef.current.style.transform = `scaleY(${(head / LIT).toFixed(4)})`;
       if (headRef.current) {
         headRef.current.style.transform = `translate3d(0, ${Math.round(head)}px, 0)`;
         headRef.current.style.opacity = head >= end - 1 ? "0" : "1";
       }
+      if (window.location.pathname !== path) return;
       for (const g of line.querySelectorAll<SVGGElement>("[data-from]")) {
         g.dataset.lit = head >= Number(g.dataset.from) - 1 ? "1" : "0";
       }

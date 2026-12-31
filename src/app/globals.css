@@ -206,13 +206,7 @@ body {
   transition-duration: 0s;
 }
 
-.approval-btn:active {
-  border-color: var(--signal-hot);
-  transform: scale(0.97);
-}
-
-a,
-button {
+:is(.link, .title-link, .nav-link, .post a, .approval-btn) {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -429,7 +423,8 @@ html:not([data-gl="on"]) .gl-only {
   top: 0;
   left: -7px;
   width: 15px;
-  height: 100%;
+  /* LIT in PageLine.tsx */
+  height: 1000px;
   background: linear-gradient(90deg, transparent, rgba(255, 122, 46, 0.16) 35%, var(--signal) 46% 54%, rgba(255, 122, 46, 0.16) 65%, transparent);
   transform: scaleY(0);
   transform-origin: top;
@@ -513,6 +508,7 @@ html:not([data-gl="on"]) .gl-only {
 
 @media (prefers-reduced-motion: reduce) {
   .page-line-reach .is-lit,
+  .page-line-reach .is-frayed .is-lit,
   .approval-btn[data-line-end] {
     animation: none;
     transition: none;
@@ -602,6 +598,12 @@ html:not([data-gl="on"]) .gl-only {
     border-color 0.2s ease;
 }
 
+.approval-btn.is-yes {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--bg);
+}
+
 @media (hover: hover) {
   .approval-btn:hover {
     border-color: var(--signal);
@@ -612,10 +614,9 @@ html:not([data-gl="on"]) .gl-only {
   }
 }
 
-.approval-btn.is-yes {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: var(--bg);
+.approval-btn:active {
+  border-color: var(--signal-hot);
+  transform: scale(0.97);
 }
 
 @media (max-width: 899px) {
