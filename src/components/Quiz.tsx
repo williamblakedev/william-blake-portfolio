@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { site } from "@/content/site";
 
-/** Trivia on Tap, in miniature: three questions about this page. */
+/** Trivia on Tap, in miniature: three questions about my work. */
 export function Quiz() {
-  const { quiz } = site.conduction.more;
+  const { quiz } = site.aboutPage;
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -28,9 +28,8 @@ export function Quiz() {
 
   return (
     <div className="toy" role="group" aria-label={quiz.title}>
-      <p className="label flex justify-between gap-4 text-ink">
-        <span>{quiz.title}</span>
-        <span className="text-ink-2">{`${done ? quiz.questions.length : at + 1} of ${quiz.questions.length}`}</span>
+      <p className="label text-ink-2">
+        <span>{`${done ? quiz.questions.length : at + 1} of ${quiz.questions.length}`}</span>
       </p>
       <div key={at} className="toy-in toy-ask mt-4">
         <p ref={line} tabIndex={-1} className="outline-none font-display text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] leading-[1.15] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">

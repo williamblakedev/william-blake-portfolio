@@ -169,7 +169,9 @@ body {
   text-decoration: underline;
   text-decoration-color: rgba(255, 122, 46, 0.55);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.26em;
+  /* Gaps round the letters' tails froze Chrome for 0.1 s the first time it drew one. The line sits just below them instead. */
+  text-decoration-skip-ink: none;
   transition:
     color 0.2s ease,
     text-decoration-color 0.2s ease;
@@ -833,6 +835,8 @@ html:not([data-gl="on"]) .gl-room {
 /* The last thing the light reaches: it runs along under the address, then stays. A plain bar, as a moving gradient stalls Chrome. */
 .email-line {
   position: relative;
+  /* As for .link. */
+  text-decoration-skip-ink: none;
 }
 
 .email-line::after {
@@ -1117,7 +1121,7 @@ html:not([data-gl="on"]) .gl-room {
 @media (max-width: 899px) {
   .stage-col.is-pinned {
     --figure: max(500px, 100svh);
-    --hold: 65svh;
+    --hold: 45svh;
     height: calc(var(--figure) + var(--hold));
   }
 
@@ -1193,12 +1197,12 @@ html[data-over="paper"] header {
 /* The canvas draws the sheet and its opening (glow.ts). Without it, this is the sheet. */
 .paper-sheet {
   position: absolute;
-  inset: 22vh 0 0;
+  inset: 14vh 0 0;
 }
 
 /* The same shape, for devices that can't draw it: the flare's height and curve match the engine's. */
 html:not([data-paper="gl"]) .paper-sheet {
-  --flare: min(55vh, 62vw);
+  --flare: min(42vh, 62vw);
   background: linear-gradient(var(--signal), var(--signal)) var(--line-x) 0 / 1px 100% no-repeat var(--paper);
   clip-path: polygon(
     calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0 + 1px) calc(var(--flare) * 0),
@@ -1275,32 +1279,32 @@ html:not([data-paper="gl"]) .paper-sheet {
 /* Where the sheet is open all the way across. */
 .paper-core {
   position: absolute;
-  inset: 68vh 0 46vh;
+  inset: 50vh 0 38vh;
   pointer-events: none;
 }
 
 /* Room for the light to open, and to close again. */
 .paper-body {
-  padding-top: 74vh;
-  padding-bottom: 50vh;
+  padding-top: 56vh;
+  padding-bottom: 42vh;
 }
 
 /* Less to read on this one, so it opens and closes sooner (engine.ts). */
 .paper.is-short .paper-body {
-  padding-top: 50vh;
-  padding-bottom: 40vh;
+  padding-top: 40vh;
+  padding-bottom: 32vh;
 }
 
 .paper.is-short .paper-core {
-  inset: 42vh 0 32vh;
+  inset: 33vh 0 25vh;
 }
 
 .paper.is-short .paper-sheet {
-  top: 10vh;
+  top: 0;
 }
 
 html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
-  --flare: min(36vh, 62vw);
+  --flare: min(30vh, 62vw);
 }
 
 /* A post in print. The figure is as big as its own length allows. */
@@ -1425,12 +1429,8 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 }
 
-.pick:is([aria-pressed="true"], [data-mark="right"], :active:not([aria-disabled="true"]))::after {
+.pick:is([data-mark="right"], :active:not([aria-disabled="true"]))::after {
   transform: none;
-}
-
-.pick[aria-pressed="true"] {
-  color: var(--ink);
 }
 
 .pick[data-mark="right"] {
@@ -1477,21 +1477,12 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 }
 
-/* Room for the longest reply, so the page doesn't move. */
-.toy-say {
-  min-height: 7.5rem;
-  margin-top: 1.5rem;
-}
-
+/* Room for the longest question, so the page doesn't move. */
 .toy-ask {
   min-height: 8.6rem;
 }
 
 @media (max-width: 899px) {
-  .toy-say {
-    min-height: 9.5rem;
-  }
-
   .toy-ask {
     min-height: 0;
   }
@@ -1516,19 +1507,19 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   position: relative;
   z-index: 1;
   overflow: clip;
-  height: min(92vh, calc(var(--vw) * 0.5));
+  height: min(60vh, calc(var(--vw) * 0.5));
 }
 
 .photo-open img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 44%;
 }
 
 @media (max-width: 899px) {
   .photo-open {
-    height: calc(var(--vw) * 1.12);
+    height: calc(var(--vw) * 0.92);
   }
 }
 
@@ -1637,6 +1628,12 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 }
 
+/* Two short projects, not chapters. */
+.far-row.is-short {
+  gap: 1rem 2.5rem;
+  padding-block: 1.75rem;
+}
+
 .far-row.is-plain {
   border-top: 0;
   padding-block: 2.5rem 0;
@@ -1644,7 +1641,7 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 
 /* The report on the near side of the line, what was read on the far side. */
 .reading {
-  margin-top: 9vh;
+  margin-top: 3.5vh;
 }
 
 @media (min-width: 900px) {
@@ -1699,8 +1696,8 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   transform: translateY(-50%);
   cursor: pointer;
   border: 1.5px solid transparent;
+  /* Square: dots on a rounded box also froze Chrome, for 0.07 s. */
   border-bottom: 1.5px dotted var(--ink-3);
-  border-radius: 2px;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
@@ -1888,7 +1885,7 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 /* ---------- Dusk: the power line ---------- */
 
 .dusk {
-  height: 195vh;
+  height: 160vh;
 }
 
 .dusk-stage {
@@ -1951,7 +1948,7 @@ html[data-gl="off"] .dusk-foot {
 
 @media (max-width: 899px) {
   .dusk {
-    height: 170vh;
+    height: 145vh;
   }
 
   .dusk-head h2 {
@@ -2837,12 +2834,12 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
 /* On a tall narrow phone the sheet has opened by about half a screen, so the words can start sooner. */
 @media (max-width: 599px) and (max-aspect-ratio: 3/5) {
   .paper-body {
-    padding-top: 60vh;
-    padding-bottom: 42vh;
+    padding-top: 52vh;
+    padding-bottom: 34vh;
   }
 
   .paper-core {
-    inset: 53vh 0 38vh;
+    inset: 45vh 0 30vh;
   }
 }
 

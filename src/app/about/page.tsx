@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FindMe } from "@/components/FindMe";
 import { Path } from "@/components/Path";
 import { Questions } from "@/components/Questions";
+import { Quiz } from "@/components/Quiz";
 import { personId, site } from "@/content/site";
 
 const path = "/about";
@@ -108,6 +109,14 @@ export default function AboutPage() {
         <div className="mt-12">
           <Questions name="answers" level={3} items={site.conduction.answers.items} />
         </div>
+      </section>
+
+      <section id="quiz" aria-labelledby="about-quiz" className="near-text mt-28 scroll-mt-28">
+        <h2 id="about-quiz" className={heading}>
+          {about.quiz.title}
+        </h2>
+        <p className={`mt-5 max-w-[38rem] ${text}`}>{about.quiz.intro}</p>
+        <Quiz />
       </section>
 
       <section aria-labelledby="about-profiles" className="far-row mt-28 !border-t-0">

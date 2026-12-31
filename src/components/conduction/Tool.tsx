@@ -6,7 +6,7 @@ import { Rail } from "./Rail";
 export function Tool() {
   const { tool } = site.conduction.nerve;
   return (
-    <section aria-label={tool.title} className="relative pt-[4vh] pb-[10vh]">
+    <section aria-label={tool.title} className="relative pt-[3vh] pb-[6vh]">
       <Rail />
       <div className="col-wide over-line rise">
         <Film name="isncsci" title="the exam sheet" label={tool.film} />
