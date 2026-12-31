@@ -18,7 +18,7 @@ export type StageHandle = {
   el: HTMLElement | null;
   /** For figures that stay put on desktop: the tall section whose scroll drives them. */
   section: HTMLElement | null;
-  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean; /** The grid: which pole is broken, once someone has picked. */ pole?: number };
+  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean; /** The grid: which pole is broken, once someone has picked. */ pole?: number; /** The record: which rows are broken. A change redraws its line. */ scars?: string };
   nodes?: readonly { id: string; slow?: boolean }[];
   onLayout?: (anchors: F.Anchors, size: { w: number; h: number }) => void;
   onFrame?: (f: FrameInfo) => void;
@@ -46,6 +46,7 @@ type Live = {
   base: number | null;
   /** The grid only: the picked pole this was built for. */
   pole?: number;
+  scars?: string;
 };
 
 const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
@@ -108,6 +109,29 @@ function rowsIn(rail: HTMLElement, lx: number): F.Row[] {
     if (el.dataset.branch === "edge") return { y: y + h / 2, near: right, far: right };
     return { y: y + 0.5, near: Math.min(right, lx - 40), far: x };
   });
+}
+
+/** The middle of each row marked `data-scar`, where the line was broken. */
+function scarsIn(rail: HTMLElement): number[] {
+  return [...rail.parentElement!.querySelectorAll<HTMLElement>("[data-scar]")].map((el) => {
+    const { y, h } = placed(rail, el);
+    return y + h / 2;
+  });
+}
+
+/** How far along a line that only ever goes down `y` is. Above or below it, the distance carries on. */
+function downTo({ pts, at }: Measured, y: number) {
+  const n = at.length - 1;
+  if (y <= pts[1]) return y - pts[1];
+  if (y >= pts[n * 2 + 1]) return at[n] + y - pts[n * 2 + 1];
+  let lo = 0;
+  let hi = n;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (pts[mid * 2 + 1] <= y) lo = mid;
+    else hi = mid;
+  }
+  return at[lo] + ((at[hi] - at[lo]) * (y - pts[lo * 2 + 1])) / Math.max(1e-6, pts[hi * 2 + 1] - pts[lo * 2 + 1]);
 }
 
 function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
@@ -484,7 +508,8 @@ export class Engine {
         }
         break;
       default:
-        fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx));
+        fig = F.rail(w, hgt, lx, rowsIn(h.el!, lx), scarsIn(h.el!));
+        l.scars = h.params.scars;
     }
     l.fig = fig;
     l.path = measured(fig.polys.find((p) => p.kind === F.KIND.main)!.pts);
@@ -595,7 +620,7 @@ export class Engine {
         continue;
       }
       const lx = lineX - r.left;
-      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5 || h.params.pole !== l.pole) {
+      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5 || h.params.pole !== l.pole || h.params.scars !== l.scars) {
         this.build(h, l, r.width, r.height, lx, W - r.left, mobile);
       }
       const u = l.uniforms;
@@ -653,7 +678,8 @@ export class Engine {
       if (h.kind === "rail" || h.kind === "clinx") {
         const before = shown[shown.length - 1];
         const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
-        l.head = Math.max(at - r.top, lead);
+        // Round a scar the line is longer than the page, and the signal keeps to its height on screen.
+        l.head = Math.max(l.scars ? downTo(l.path!, at - r.top) : at - r.top, lead);
         l.signal = clamp01(l.head / l.len);
       } else if (track && track.height > r.height + 1) {
         // Pinned while its track scrolls past: the whole section on desktop, a taller box around the figure on phones.

@@ -336,6 +336,17 @@ export const site = {
         },
       ],
     },
+    record: {
+      // By how many things the visitor broke.
+      titles: ["You haven't broken anything yet.", "You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
+      none: "Some of this page is made to be broken. Start anywhere.",
+      some: "Here's what happened each time.",
+      tryIt: "Break it",
+      line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out. You can mend it at the top." },
+      reading: { name: "The lab report", did: "You misread" },
+      cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That's how the exam finds the level." },
+      pole: { name: "The power line", did: "You split the crossarm on pole", then: "The check went to look, and found it." },
+    },
     contact: {
       title: "If it has to work, let's talk.",
       body: "I work full-time at Dimension Software in Auckland, and I'm open to small freelance projects. Email is the fastest way to reach me.",

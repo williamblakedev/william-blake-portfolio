@@ -303,6 +303,16 @@ body {
   border-top: 1px solid var(--rule);
 }
 
+/* The record at the end of the home page. Tall enough for the line to go round a break. */
+.record-row {
+  min-height: 11rem;
+  align-items: center;
+}
+
+html[data-gl="off"] .needs-gl {
+  display: none;
+}
+
 /* A post, led by a large number. */
 .post-row {
   display: grid;
