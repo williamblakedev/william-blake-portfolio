@@ -337,9 +337,12 @@ const CHEST = [23.9, 26.2, 28.4, 30.2, 32.3, 34.5, 36.9, 39.1, 41.6, 45.2];
 /** Half the width of the trunk at a height, just inside its outline. */
 const trunk = (y: number) => 7 + 1.6 * Math.exp(-(((y - 27) / 5.5) ** 2)) + 0.9 * Math.exp(-(((y - 47) / 6) ** 2));
 
+/** How far out the chest is tested: below the middle of the collarbone. */
+const MID_CLAVICLE = 4.8;
+
 /** Round from the spine, under a rib, to the front. */
 function rib(from: number, to: number): Spot[] {
-  const end = Math.PI - Math.asin(3.1 / trunk(to));
+  const end = Math.PI - Math.asin(MID_CLAVICLE / trunk(to));
   return Array.from({ length: 11 }, (_, k) => {
     const a = (end * (k + 1)) / 11;
     const front = (1 - Math.cos(a)) / (1 - Math.cos(end));
@@ -367,7 +370,7 @@ function nerves(i: number): Spot[][] {
       // Behind the ear, and over the back of the scalp. The face is felt through a nerve of the head, not the cord.
       return [[[1.6, 10, -1.6], [3, 9.7, -2.6], [3.7, 8.8, -3]], [[1.2, 9.2, -2.4], [2.4, 6.6, -4], [2.5, 3.8, -4], [1.5, 1.6, -3]]];
     case "C3":
-      return [[[1.5, 11.6, 0.2], [2.4, 13.6, 1.4], [3.1, 16.2, 2.4]], [[1.7, 11.2, 0.4], [3, 11.4, 0.8], [3.7, 10.7, 1]]];
+      return [[[1.5, 11.6, 0.2], [2.8, 13.8, 1.4], [MID_CLAVICLE, 16.2, 2.4]], [[1.7, 11.2, 0.4], [3, 11.4, 0.8], [3.7, 10.7, 1]]];
     case "C4":
       return [[[1.8, 12.8, 0], [4.4, 15.4, 0.6], [7, 16.9, 1], [9, 17.8, 1.4]], [[1.8, 13.2, 0.4], [3.8, 16.4, 2], [5.4, 18.8, 3]]];
     case "C5":
@@ -389,7 +392,7 @@ function nerves(i: number): Spot[][] {
     case "T2":
       return [[[1.8, y + 0.2, -0.6], [5, 19.2, -0.8], [8, 22, 0.2], [10, 24.7, 1.4]]];
     case "L1":
-      return [[[1.8, y + 0.8, -0.2], [5.4, 37.4, 0], [8, 42, 1.4], [7, 46.4, 3.6], [3.1, 50.3, 4.6]]];
+      return [[[1.8, y + 0.8, -0.2], [5.4, 37.4, 0], [8, 42, 1.4], [7, 46.4, 3.6], [3.8, 50.3, 4.6]]];
     case "L2":
       return [femoral([4.2, 55, 4], [2.9, 59.2, 4]).map(stand)];
     case "L3":

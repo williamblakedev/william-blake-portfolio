@@ -82,9 +82,9 @@ export function Nerve() {
   const bottom = levels[levels.length - 1]?.y ?? 0;
   const head = layout?.anchors.head ?? 0;
   // Where levels sit close together, the one being pointed at or cut takes the place of its neighbours.
-  const picked = [cut, hover].filter((i) => i !== null);
-  const labelled = new Set(picked);
+  const labelled = new Set<number>();
   const clear = (i: number) => [...labelled].every((p) => Math.abs(levels[p].y - levels[i].y) >= 17);
+  for (const i of [hover, cut]) if (i !== null && clear(i)) labelled.add(i);
   levels.forEach((l, i) => {
     if (SHOWN.has(l.label) && clear(i)) labelled.add(i);
   });
