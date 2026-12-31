@@ -239,6 +239,13 @@ uniform vec2 uClickPos;
 uniform float uClickT;
 uniform float uSeg;
 uniform vec4 uBreak; // where along it, how far apart the ends are, how far the fibres spread, cable radius there
+uniform vec4 uTangle; // share of fibres that come loose, how far they've been pulled in, how many times they cross the screen, curl radius in px
+uniform vec4 uField; // the space they tangle in, in viewport px: middle, half size
+uniform vec4 uReel; // how far their place has moved from the cable to the line below it, the line's x and the signal's y in viewport px
+// Words the loose fibres dim behind: left, top, right, bottom in viewport px.
+uniform vec4 uWordsA;
+uniform vec4 uWordsB;
+uniform vec4 uWordsC;
 
 varying float vSide;
 varying float vHw;
@@ -247,7 +254,41 @@ varying float vT;
 varying float vZ;
 varying float vNear;
 varying float vRing;
+varying float vLoose;
+varying float vDim;
 varying vec4 vSeed;
+
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+
+// How far off the cable this fibre is at t: 0 on it, 1 out in the tangle.
+// The pull starts at the line and runs back along each fibre, some sooner than others.
+float loose(float t) {
+  if (hash(aSeed.x + aSeed.w * 3.0) >= uTangle.x) return 0.0;
+  float pull = clamp(uTangle.y * 1.45 - 0.45 * hash(aSeed.y + 2.0), 0.0, 1.0);
+  float front = mix(0.5 + 0.24 * hash(aSeed.z + 4.0), -0.02, pull);
+  return smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(front - 0.3, front, t)) * (1.0 - pull * pull * pull);
+}
+
+// Long sweeps back and forth across the field, with curls on the way.
+vec2 tangled(float t) {
+  float a = 6.2831 * hash(aSeed.x + 5.0);
+  float b = 6.2831 * hash(aSeed.y + 7.0);
+  float c = 6.2831 * hash(aSeed.z + 9.0);
+  float turns = uTangle.z * (0.75 + 0.5 * aSeed.w);
+  float drift = uTime * (0.05 + 0.05 * aSeed.z);
+  vec2 sweep = vec2(
+    sin(t * 6.2831 * turns + a + drift) + 0.35 * sin(t * 6.2831 * turns * 1.7 + b),
+    sin(t * 6.2831 * turns * 0.71 + b - drift * 0.8) + 0.4 * sin(t * 6.2831 * turns * 1.9 + c));
+  float curl = t * 6.2831 * (4.0 + 4.0 * hash(aSeed.w + 11.0)) + c + drift;
+  return uField.xy + sweep * uField.zw * 0.8 + vec2(cos(curl), sin(curl)) * uTangle.w * (0.4 + aSeed.y);
+}
+
+// 1 inside a block of words, easing to 0 over 70px round it.
+float over(vec4 box, vec2 p) {
+  if (box.z <= box.x) return 0.0;
+  vec2 off = max(max(box.xy - p, p - box.zw), 0.0);
+  return 1.0 - smoothstep(0.0, 70.0, length(off));
+}
 
 vec2 bez(float t) {
   float it = 1.0 - t;
@@ -277,6 +318,13 @@ vec3 fibre(float t) {
   float r = R * rf * (1.0 + wob);
   vec2 p = uOff + c + n * r * cos(ang);
   float z = r * sin(ang);
+  float free = loose(t);
+  if (hash(aSeed.x + aSeed.w * 3.0) < uTangle.x) {
+    // Once the cable is leaving the screen, they're reeled into the line under it instead,
+    // and the last of the tangle gathers at the signal.
+    p = mix(p, vec2(uReel.y, mix(uReel.z, -40.0, min(t / 0.74, 1.0))), uReel.x);
+    p = mix(p, tangled(t), free);
+  }
 
   // Round a break the fibres spread, each to the side it was on there, and leave an eye in the middle.
   float gb = (t - uBreak.x) / 0.085;
@@ -315,6 +363,12 @@ void main() {
   float ring = length(f.xy - uClickPos) - age * 720.0;
   vRing = exp(-ring * ring / 500.0) * exp(-age * 1.4) * step(0.0, age);
 
+  vLoose = loose(t);
+  float words = max(over(uWordsA, f.xy), max(over(uWordsB, f.xy), over(uWordsC, f.xy)));
+  vDim = 1.0 - 0.88 * words * smoothstep(0.0, 0.3, vLoose);
+  // A fibre that has gone into the line is the line: only what's still off it shows.
+  if (hash(aSeed.x + aSeed.w * 3.0) < uTangle.x) vDim *= mix(1.0, smoothstep(0.0, 0.12, vLoose), min(uReel.x * 4.0, 1.0));
+
   vSide = side;
   vHw = hw;
   vCore = core;
@@ -344,6 +398,8 @@ varying float vT;
 varying float vZ;
 varying float vNear;
 varying float vRing;
+varying float vLoose;
+varying float vDim;
 varying vec4 vSeed;
 
 void main() {
@@ -362,7 +418,10 @@ void main() {
   float fadeIn = smoothstep(0.0, uDawn, vT);
   // A long dawn is there to keep words readable, so it stays dim for longer.
   fadeIn *= mix(1.0, 0.25 + 0.75 * fadeIn, step(0.1, uDawn));
-  vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
+  // Out in the tangle it's the words' own place that dims a fibre, not how far along it is.
+  fadeIn = max(fadeIn, vLoose);
+  // Alone in the dark a fibre needs more light than it does among the others.
+  vec3 col = uInk * (0.035 + 0.075 * depth) * (1.0 + 1.1 * vLoose) * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
   float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));
@@ -396,6 +455,6 @@ void main() {
   float tail = smoothstep(0.62, 0.97, vT);
   col *= mix(1.0, uConv, tail) * (1.0 - smoothstep(0.86, 0.985, vT));
 
-  gl_FragColor = vec4(col * fadeIn * uOpacity, 1.0);
+  gl_FragColor = vec4(col * fadeIn * vDim * uOpacity, 1.0);
 }
 `;

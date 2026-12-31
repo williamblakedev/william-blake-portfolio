@@ -36,7 +36,7 @@ export function Hero() {
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
-        <p className="label enter absolute bottom-[83%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
+        <p data-words className="label enter absolute bottom-[83%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
           {hero.kicker}
         </p>
 
@@ -56,6 +56,7 @@ export function Hero() {
 
         {/* Desktop: the statement sits above the line column, where the cable is clear. */}
         <div
+          data-words
           className="enter absolute top-[19%] right-0 hidden w-[calc(var(--stage-w)*0.62)] min-[900px]:block"
           style={{ "--d": "700ms" } as React.CSSProperties}
         >
@@ -67,6 +68,7 @@ export function Hero() {
         </div>
 
         <div
+          data-words
           className="enter absolute top-[calc(19%+var(--name-size)*1.85)] max-w-[34ch] min-[900px]:hidden"
           style={{ "--d": "700ms" } as React.CSSProperties}
         >
@@ -76,6 +78,7 @@ export function Hero() {
         </div>
 
         <div
+          data-words
           className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >

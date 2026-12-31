@@ -52,6 +52,8 @@ type Live = {
   /** The grid only: the picked pole this was built for. */
   pole?: number;
   scars?: string;
+  /** The hero only: its words, which the loose fibres dim behind. */
+  words?: number[][];
 };
 
 const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
@@ -65,6 +67,11 @@ const HERO_LEAD = 64;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
+
+/** The hero's loose fibres: what share of them, how many times each crosses the screen, and the size of their curls. */
+const TANGLE = { desk: { share: 0.5, turns: 1.5, curl: 60 }, phone: { share: 0.4, turns: 1.1, curl: 30 } };
+/** They're all in the line by the time this much of the hero has scrolled away. */
+const PULLED = 0.95;
 
 type Measured = { pts: number[]; at: Float32Array };
 
@@ -103,6 +110,21 @@ function placed(rail: HTMLElement, el: HTMLElement) {
     y += e.offsetTop;
   }
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+/** The hero's words, as left, top, right, bottom in its own px. Whichever set isn't showing at this width is left out. */
+function wordsIn(hero: HTMLElement): number[][] {
+  return [...hero.querySelectorAll<HTMLElement>("[data-words]")]
+    .filter((el) => el.offsetWidth > 0)
+    .map((el) => {
+      let x = 0;
+      let y = 0;
+      for (let e: HTMLElement | null = el; e && e !== hero; e = e.offsetParent as HTMLElement | null) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+      }
+      return [x, y, x + el.offsetWidth, y + el.offsetHeight];
+    });
 }
 
 /** Everything in this rail's section marked `data-branch`. */
@@ -548,6 +570,7 @@ export class Engine {
       // On phones the cable starts behind the words, so it comes up slowly and is bright once past them.
       l.uniforms.uDawn = mobile ? 0.5 : 0.06;
       l.uniforms.uFront = -1;
+      l.words = wordsIn(h.el!);
       const pts = along(points, steps(0, 1, 100));
       const { at } = measured(pts);
       const r = l.uniforms.uR;
@@ -732,6 +755,19 @@ export class Engine {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
         u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
+        if (!this.reduced) {
+          // They spring out of the cable as the page opens, then scrolling reels them in.
+          const k = mobile ? TANGLE.phone : TANGLE.desk;
+          const gone = clamp01(-r.top / (r.height * PULLED));
+          u.uTangle = [k.share, Math.max(gone ** 1.4, bloom), k.turns, k.curl];
+          // The tangle lags behind the page, so it's still on screen while it comes undone.
+          u.uField = [W / 2, r.height * 0.52 + r.top * 0.25, W * 0.5, r.height * 0.42];
+          u.uReel = [smooth(clamp01((-r.top / r.height - 0.2) / 0.4)), lineX, Math.max(H * HEAD_AT, r.bottom + HERO_LEAD), 0];
+          "ABC".split("").forEach((id, i) => {
+            const [x0, y0, x1, y1] = l.words?.[i] ?? [0, 0, 0, 0];
+            u[`uWords${id}`] = [r.left + x0, r.top + y0, r.left + x1, r.top + y1];
+          });
+        }
         if (h.params.trip) {
           h.params.trip = false;
           this.grip = null;
@@ -862,6 +898,7 @@ export class Engine {
         ...COLOURS,
         ...shared,
         uBreak: [0, 0, 0, 0],
+        uTangle: [0, 0, 0, 0],
         ...l.uniforms,
         // The ending goes out whole, once the dark has run down to it.
         ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
