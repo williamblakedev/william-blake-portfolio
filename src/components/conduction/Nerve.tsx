@@ -94,8 +94,8 @@ export function Nerve() {
         <span ref={readoutRef}>Signal · waiting</span>
       </p>
 
-      {/* Phones: the level the signal has reached, large, in the clear corner below the ribs. */}
-      <p className="absolute bottom-[7%] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
+      {/* Phones: the level the signal has reached, large, in the clear space beside the head. */}
+      <p className="absolute top-[166px] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
         <span ref={bigRef} className="display block min-h-[1em] text-[2.25rem] whitespace-nowrap text-signal" />
         <span ref={captionRef} className="readout mt-2 block min-h-[1.4em] leading-snug text-ink-2" />
       </p>

@@ -296,6 +296,9 @@ export const LEVELS = [
 /** A point on the body: out from the middle, down from C2, and towards the viewer. In heights of the person. */
 type Spot = [number, number, number];
 
+/** On phones the controls end this far down the stage (see Nerve.tsx). */
+const CONTROLS = 158;
+
 /** The cord, C2 to S4-5, is this much of a person's height. */
 const CORD = 0.4;
 const HEAD = { y: -0.042, rx: 0.044, ry: 0.066, rz: 0.054 };
@@ -384,10 +387,15 @@ function nerves(i: number, y: number): Spot[][] {
 export function spine(w: number, h: number, lx: number): Figure {
   const cx = w * 0.5;
   const gathers = joined(w, lx);
-  // On phones the controls sit in the space above, on the side the line doesn't come in from.
-  const yTop = gathers ? h * 0.25 : Math.max(h * 0.3, 204);
   // The person's height. They stand past the bottom of the stage, so the legs fade out at about the knee.
-  const tall = Math.min((h * 0.47) / CORD, (w / 2 - 12) / 0.24);
+  let tall = Math.min((h * 0.47) / CORD, (w / 2 - 12) / 0.24);
+  let yTop = h * 0.25;
+  if (!gathers) {
+    // On phones the controls sit in the space above. The head stays clear of them, and the hands stay on the stage.
+    const crown = HEAD.ry - HEAD.y;
+    tall = Math.min(tall, (h - CONTROLS - 10) / (crown + 0.53));
+    yTop = Math.max(h * 0.3, CONTROLS + crown * tall);
+  }
   const main = new Path();
   if (gathers) enter(main, lx, cx, yTop - 18);
   else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.7, cx, (yTop - 18) * 0.3, cx, yTop - 18);
