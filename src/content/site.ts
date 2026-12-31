@@ -339,9 +339,11 @@ export const site = {
     record: {
       // By how many things the visitor broke.
       titles: ["You haven't broken anything yet.", "You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
-      none: "Some of this page is made to be broken. Start anywhere.",
+      none: "Four things on this page can be broken. Break one, then come back here.",
+      // Without WebGL, only the lab report can be.
+      noneWithoutGl: "One thing on this page can be broken. Break it, then come back here.",
       some: "Here's what happened each time.",
-      tryIt: "Break it",
+      tryIt: "Go and break it",
       line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out." },
       reading: { name: "The lab report", did: "You misread" },
       cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That's how the exam finds the level." },
