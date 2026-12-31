@@ -178,7 +178,7 @@ export function Nerve() {
         </a>
       </p>
       <figure className="rise mt-16 max-w-[34rem]">
-        <div className="photo-lit">
+        <div data-light="photo">
         <Image
           src={c.photo}
           alt={c.photoAlt}

@@ -254,10 +254,19 @@ export const site = {
       label: "Clinx · Open source · Live demo",
       title: "Lab report in, data out.",
       cta: "Try Clinx",
-      image: "/images/clinx-review.png",
-      imageAlt:
-        "Clinx beside a scanned lab report. The page says urea is 4.5, the scan was read as 45, and Clinx has put that value first in the list to check.",
-      caption: "The page says urea is 4.5. The scan was read as 45, so Clinx puts it first to check. Fictional patient.",
+      // Five neighbouring rows of the sample scan, from public/clinx/data/demo.json: as printed, and as the scan was read.
+      reading: {
+        columns: ["Test", "Page", "Scan"],
+        rows: [
+          { test: "Platelets", page: "148", read: "148" },
+          { test: "Haemoglobin", page: "144", read: "144" },
+          { test: "Urea", page: "4.5", read: "45", flag: "Check first", why: "Two readings of this scan disagree about this row." },
+          { test: "White cell count", page: "7.2", read: "7.2" },
+          { test: "Creatinine", page: "189", read: "189" },
+        ],
+        caption: "Part of a sample report. Fictional patient.",
+        link: "Check it yourself",
+      },
     },
     more: {
       title: "The rest of the work",

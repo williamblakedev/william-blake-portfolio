@@ -53,7 +53,7 @@ export function Approval({ onChange }: { onChange: (node: string, outcome: Outco
   };
 
   return (
-    <div ref={panelRef} role="group" aria-label={DEMO.label} className="approval">
+    <div ref={panelRef} role="group" aria-label={DEMO.label} data-light="panel" className="approval">
       <div className="flex items-baseline justify-between gap-4">
         <p className="label text-signal">{request ? (outcome === "waiting" ? DEMO.asks : VERDICT[outcome]) : DEMO.logTitle}</p>
         <p className="readout whitespace-nowrap text-ink-3">{request ? `${step + 1} of ${REQUESTS.length}` : null}</p>

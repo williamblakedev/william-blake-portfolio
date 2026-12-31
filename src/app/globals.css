@@ -389,6 +389,158 @@ html:not([data-gl="on"]) .gl-only {
   }
 }
 
+/* ---------- The Clinx reading ---------- */
+
+/* On desktop the line runs down the middle, between the page and the scan. */
+.reading {
+  /* Where the test names end, and where the page gives way to the scan. */
+  --name: 0.24;
+  --split: 0.5;
+  container-type: inline-size;
+  margin-top: 3.5rem;
+  margin-left: var(--gut);
+  margin-right: calc(var(--gut) + 22px);
+}
+
+.reading table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.reading thead th {
+  padding-bottom: 0.9rem;
+  font-weight: 600;
+}
+
+.reading th:first-child {
+  width: calc(var(--name) * 100%);
+}
+
+.reading th:nth-child(2) {
+  width: calc((var(--split) - var(--name)) * 100%);
+}
+
+.reading tr > :nth-child(2) {
+  padding-right: 2.25rem;
+  text-align: right;
+}
+
+.reading tr > :nth-child(3) {
+  padding-left: 2.25rem;
+}
+
+.reading tbody th,
+.reading tbody td {
+  height: 3.25rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.reading tbody th {
+  --rule-w: calc(100% / var(--name));
+}
+
+.reading .is-flagged th {
+  color: var(--ink);
+}
+
+.reading .is-flagged td {
+  padding-block: 1.4rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 118;
+  font-size: clamp(2.25rem, 9.6cqi, 4.5rem);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  color: var(--ink);
+}
+
+.reading .is-flagged th,
+.reading .is-flagged td {
+  vertical-align: top;
+}
+
+.reading .is-flagged th {
+  padding-top: 1.6rem;
+}
+
+.reading .is-flagged td:last-child {
+  color: var(--signal);
+}
+
+.reading-note {
+  display: block;
+  margin-top: 0.9rem;
+  max-width: 17rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variation-settings: normal;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.reading-note > span {
+  display: block;
+}
+
+.reading-note > .label {
+  margin-bottom: 0.3rem;
+}
+
+.reading figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+
+@media (min-width: 900px) {
+  .reading {
+    position: absolute;
+    top: 0;
+    left: var(--stage-l);
+    width: var(--stage-w);
+    margin: 0;
+  }
+
+  /* Keep the words clear of the line. */
+  .reading figcaption > span {
+    max-width: calc(50% - 2rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .reading {
+    --name: 0.3;
+    --split: 0.56;
+  }
+
+  .reading tbody th,
+  .reading tbody td {
+    font-size: 0.875rem;
+  }
+
+  .reading tr > :nth-child(2) {
+    padding-right: 1rem;
+  }
+
+  .reading tr > :nth-child(3) {
+    padding-left: 1rem;
+  }
+}
+
 /* ---------- Motion ---------- */
 
 /* The scan that runs down each pole. */
@@ -417,79 +569,13 @@ html:not([data-gl="on"]) .gl-only {
   transform-origin: top;
 }
 
-.photo-lit {
-  position: relative;
-  overflow: clip;
-}
-
-/*
-  Headings and photos catch the light as they scroll in. Driven by scroll
-  position in CSS, so browsers without it just show them fully lit.
-*/
-@supports (animation-timeline: view()) and ((background-clip: text) or (-webkit-background-clip: text)) {
-  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .sweep {
-      padding-bottom: 0.14em;
-      margin-bottom: -0.14em;
-      background: linear-gradient(100deg, var(--ink) 40%, var(--signal-hot) 47%, var(--signal) 51%, #7d766a 58%) 0 0 / 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: sweep linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 42%;
-    }
-
-    .photo-lit .photo {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 60%;
-    }
-
-    .photo-lit::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(60% 120% at 50% 50%, rgba(255, 140, 70, 0.55), transparent 70%);
-      mix-blend-mode: soft-light;
-      animation: pass linear both;
-      animation-timeline: view();
-    }
-  }
-}
-
-@keyframes sweep {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-
-@keyframes settle {
-  from {
-    transform: scale(1.09);
-  }
-}
-
-@keyframes pass {
-  from {
-    transform: translate(60%, -40%);
-  }
-  to {
-    transform: translate(-60%, 40%);
-  }
-}
-
 /*
   Light from the signal (light.ts). The layers sit on finished text and
   pictures, and only their position or opacity changes. The soft shapes are
   images because Chrome stalls for about 0.1 s the first time it draws one as
   a CSS gradient.
 */
-[data-lit] {
+[data-light] {
   position: relative;
 }
 
@@ -516,17 +602,8 @@ html:not([data-gl="on"]) .gl-only {
   color: var(--signal);
 }
 
-.lit-layer .lit-word {
-  display: inline;
-}
-
-.lit-word::before {
+.lit-copy::before {
   content: attr(data-t);
-}
-
-.lit-layer > .lit-copy .lit-word {
-  opacity: 0;
-  will-change: opacity;
 }
 
 /* The window starts on the heading's corner, and its mask is centred there. */
@@ -551,17 +628,45 @@ html:not([data-gl="on"]) .gl-only {
   will-change: transform;
 }
 
-.lit-edge,
 .lit-spill {
   position: absolute;
   inset: -1px;
   overflow: clip;
 }
 
+.lit-spill.is-photo {
+  inset: 0;
+}
+
+/* The strips sit on the panel's border and stop at its rounded corners (CORNER in light.ts). */
 .lit-edge {
-  padding: 1.5px;
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  position: absolute;
+  inset: 6px;
+  overflow: clip;
+}
+
+.lit-edge.is-top {
+  top: -1px;
+  bottom: auto;
+  height: 1.5px;
+}
+
+.lit-edge.is-bottom {
+  top: auto;
+  bottom: -1px;
+  height: 1.5px;
+}
+
+.lit-edge.is-left {
+  left: -1px;
+  right: auto;
+  width: 1.5px;
+}
+
+.lit-edge.is-right {
+  left: auto;
+  right: -1px;
+  width: 1.5px;
 }
 
 .lit-blob {
@@ -581,7 +686,37 @@ html:not([data-gl="on"]) .gl-only {
   background: url("/light/spill.png") 0 0 / 100% 100%;
 }
 
+/* A photo sits further from the line, so its light reaches further. */
+.lit-spill.is-photo .lit-blob {
+  top: -420px;
+  left: -1150px;
+  width: 2300px;
+  height: 840px;
+  background-image: url("/light/edge.png");
+  opacity: 0.17;
+}
+
+.lit-rule {
+  inset: -1px auto auto 0;
+  width: var(--rule-w, 100%);
+  height: 1px;
+  overflow: clip;
+}
+
+.lit-rule .lit-blob {
+  top: 0;
+  height: 1px;
+  background: url("/light/rule.png") 0 0 / 100% 100%;
+}
+
 @media (max-width: 899px) {
+  .lit-spill.is-photo .lit-blob {
+    top: -220px;
+    left: -380px;
+    width: 760px;
+    height: 440px;
+  }
+
   .lit-pool {
     --rx: 340px;
     --ry: 140px;
@@ -593,6 +728,16 @@ html:not([data-gl="on"]) .gl-only {
     width: 600px;
     height: 360px;
   }
+
+  .lit-rule .lit-blob {
+    top: 0;
+    height: 1px;
+  }
+}
+
+/* The lit copy can't follow a browser's page translation. */
+html:is(.translated-ltr, .translated-rtl) .lit-pool {
+  display: none;
 }
 
 @media print, (prefers-reduced-motion: reduce), (forced-colors: active) {

@@ -524,7 +524,7 @@ export class Engine {
     this.follow(shown);
     for (const [h, info] of updates) h.onFrame?.(info);
     // The slowest devices go without.
-    this.light?.shine(this.quality > 0 ? this.tip(shown) : null, mobile);
+    this.light?.shine(this.quality > 0 ? this.tip(shown) : null);
 
     const draw = () => this.draw(shown, heroes, W, H, t);
     if (this.glow) {

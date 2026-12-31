@@ -67,7 +67,8 @@ export function Chapter({
           </p>
           <h2
             id={headingId}
-            className="display sweep mt-10 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink"
+            data-light="text"
+            className="display mt-10 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink"
           >
             {title}
           </h2>

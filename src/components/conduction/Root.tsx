@@ -51,6 +51,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     document.querySelectorAll(".rise").forEach((el) => io.observe(el));
 
     let engine: { start(): Promise<void>; dispose(): void } | null = null;
+    let light: { dispose(): void } | null = null;
     let cancelled = false;
     const canvas = canvasRef.current;
     const line = lineRef.current;
@@ -69,10 +70,9 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       Promise.all([import("@/lib/conduction/engine"), import("@/lib/conduction/light"), painted()])
         .then(async ([{ Engine }, { Light }]) => {
           if (cancelled) return;
-          // PROTOTYPE: ?light=words shows the other version. Remove once one is chosen.
-          const version = new URLSearchParams(location.search).get("light") === "words" ? "words" : "pool";
-          const light = reduced ? null : new Light(version);
-          const started = new Engine(canvas, handles, line, reduced, light);
+          const lit = reduced ? null : new Light();
+          light = lit;
+          const started = new Engine(canvas, handles, line, reduced, lit);
           engine = started;
           await started.start();
           // Unmounted, or the context was lost, while the shaders compiled.
@@ -80,6 +80,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
           root.dataset.gl = "on";
         })
         .catch(() => {
+          light?.dispose();
           delete root.dataset.gl;
         });
     }

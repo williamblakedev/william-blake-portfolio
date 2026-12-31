@@ -1,4 +1,4 @@
-// Light from the signal, falling on the page. Any element marked `data-lit`
+// Light from the signal, falling on the page. Any element marked `data-light`
 // gets a ready-made lit layer on top. Each frame only moves or fades that
 // layer, so the browser never has to repaint the text under it.
 
@@ -9,7 +9,8 @@ type Lit = {
   el: HTMLElement;
   layer: HTMLElement;
   rect: DOMRect | null;
-  place(dx: number, dy: number, phone: boolean): void;
+  /** The signal from the element's corner, and the element's box. Only writes: positions are read in `measure`. */
+  place(dx: number, dy: number, box: DOMRect): void;
 };
 
 const span = (className: string, parent?: HTMLElement) => {
@@ -22,16 +23,8 @@ const span = (className: string, parent?: HTMLElement) => {
 /** The heading again in the light's colour. The words are CSS content, so find, copy and screen readers skip them. */
 function copyOf(el: HTMLElement, parent: HTMLElement) {
   const copy = span("lit-copy", parent);
-  const words = (el.textContent ?? "").trim().split(/\s+/);
-  return {
-    copy,
-    words: words.map((w, i) => {
-      if (i) copy.append(" ");
-      const s = span("lit-word", copy);
-      s.dataset.t = w;
-      return s;
-    }),
-  };
+  copy.dataset.t = (el.textContent ?? "").trim();
+  return copy;
 }
 
 const move = (el: HTMLElement, x: number, y: number) => {
@@ -39,60 +32,69 @@ const move = (el: HTMLElement, x: number, y: number) => {
   el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
 };
 
-/** Version 1: a soft window slides over a lit copy, which slides back by the same amount and so stays put. */
+/** A heading: a soft window slides over a lit copy, which slides back by the same amount and so stays put. */
 function pool(el: HTMLElement, layer: HTMLElement): Lit["place"] {
   const view = span("lit-pool", layer);
-  const { copy } = copyOf(el, view);
-  let width = -1;
-  return (dx, dy) => {
+  const copy = copyOf(el, view);
+  let set = -1;
+  return (dx, dy, { width }) => {
     // The copy has to wrap exactly where the heading does.
-    if (el.clientWidth !== width) {
-      width = el.clientWidth;
-      copy.style.width = `${el.getBoundingClientRect().width}px`;
+    if (width !== set) {
+      set = width;
+      copy.style.width = `${width}px`;
     }
     move(view, dx, dy);
     move(copy, -Math.round(dx), -Math.round(dy));
   };
 }
 
-/** Version 2: each word brightens on its own. */
-function words(el: HTMLElement, layer: HTMLElement): Lit["place"] {
-  const all = copyOf(el, layer).words;
-  let width = -1;
-  let at: [number, number][] = [];
-  return (dx, dy, phone) => {
-    if (el.offsetWidth !== width) {
-      width = el.offsetWidth;
-      at = all.map((w) => [w.offsetLeft + w.offsetWidth / 2, w.offsetTop + w.offsetHeight / 2]);
-    }
-    const [rx, ry] = phone ? [340, 130] : [1150, 210];
-    all.forEach((w, i) => {
-      const d = Math.min(1, Math.hypot((at[i][0] - dx) / rx, (at[i][1] - dy) / ry));
-      w.style.opacity = ((1 - d * d) ** 2).toFixed(3);
-    });
+/** A hairline: brightest beside the signal, and fading as it moves away up or down. */
+function rule(_el: HTMLElement, layer: HTMLElement): Lit["place"] {
+  layer.classList.add("lit-rule");
+  const glow = span("lit-blob", layer);
+  return (dx, dy) => {
+    move(glow, dx, 0);
+    const d = Math.min(1, Math.abs(dy) / 220);
+    glow.style.opacity = ((1 - d * d) ** 2).toFixed(3);
   };
 }
 
-/** A framed picture: the edge catches the light, and a little spills onto the picture. */
+/** A photo: light spills across it from the signal's side. */
+function photo(_el: HTMLElement, layer: HTMLElement): Lit["place"] {
+  const spill = span("lit-blob", span("lit-spill is-photo", layer));
+  return (dx, dy) => move(spill, dx, dy);
+}
+
+/** Corner radius of a lit panel: its edge light stops short of the corners. */
+const CORNER = 6;
+
+/** A framed panel: the edge catches the light, and a little spills onto the face. */
 function panel(_el: HTMLElement, layer: HTMLElement): Lit["place"] {
   const spill = span("lit-blob", span("lit-spill", layer));
-  const edge = span("lit-blob", span("lit-edge", layer));
-  return (dx, dy) => {
+  // Four thin strips rather than one masked ring, which stalls Chrome the first time it's drawn.
+  const [top, bottom, left, right] = ["is-top", "is-bottom", "is-left", "is-right"].map((side) =>
+    span("lit-blob", span(`lit-edge ${side}`, layer)),
+  );
+  return (dx, dy, { width, height }) => {
     move(spill, dx, dy);
-    move(edge, dx, dy);
+    move(top, dx - CORNER, dy);
+    move(bottom, dx - CORNER, dy - height);
+    move(left, dx, dy - CORNER);
+    move(right, dx - width, dy - CORNER);
   };
 }
+
+const KINDS = { text: pool, panel, rule, photo };
 
 export class Light {
   private lit: Lit[];
   private on = false;
 
-  constructor(version: "pool" | "words") {
-    this.lit = [...document.querySelectorAll<HTMLElement>("[data-lit]")].map((el) => {
+  constructor() {
+    this.lit = [...document.querySelectorAll<HTMLElement>("[data-light]")].map((el) => {
       const layer = span("lit-layer");
       layer.setAttribute("aria-hidden", "true");
-      const make = el.dataset.lit === "panel" ? panel : version === "words" ? words : pool;
-      const place = make(el, layer);
+      const place = KINDS[el.dataset.light as keyof typeof KINDS](el, layer);
       el.append(layer);
       return { el, layer, rect: null, place };
     });
@@ -107,21 +109,19 @@ export class Light {
   }
 
   /** Put the light where the signal is, or fade it out if there isn't one. */
-  shine(signal: Signal | null, phone: boolean) {
+  shine(signal: Signal | null) {
     if (!!signal !== this.on) {
       this.on = !!signal;
       for (const l of this.lit) l.layer.classList.toggle("is-on", this.on);
     }
-    // PROTOTYPE: lets the tracking test read the position. Remove with ?light=.
-    (window as unknown as { signalAt: Signal | null }).signalAt = signal;
     if (!signal) return;
     for (const l of this.lit) {
-      if (l.rect) l.place(signal.x - l.rect.left, signal.y - l.rect.top, phone);
+      if (l.rect) l.place(signal.x - l.rect.left, signal.y - l.rect.top, l.rect);
     }
   }
 
   dispose() {
-    this.shine(null, false);
+    this.shine(null);
     const gone = this.lit;
     this.lit = [];
     // Leave time for the fade.
