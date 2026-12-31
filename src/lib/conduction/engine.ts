@@ -279,9 +279,11 @@ export class Engine {
   private name = new NameLight();
   private broke: Break;
   /** The piece of line someone took hold of, and how far along it. Its place in the whole can shift as stages come into view. */
+  private grip: { l: Live; along: number } | null = null;
+  /** Where they took hold. Moving away lets go. */
+  private gripAt = { x: 0, y: 0 };
   /** Someone has just broken the line by holding it, so letting go isn't a click on what's underneath. */
   private pulled = false;
-  private grip: { l: Live; along: number } | null = null;
   /** The light in everything the line feeds: 1, or 0 while it's broken. */
   private power = 1;
   private powerTimer = 0;
@@ -336,7 +338,7 @@ export class Engine {
     window.addEventListener("pointercancel", this.onUp);
     // The release never arrives if the window or a menu takes over.
     window.addEventListener("blur", this.onUp);
-    window.addEventListener("contextmenu", this.onUp);
+    window.addEventListener("contextmenu", this.onMenu);
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     window.addEventListener("blur", this.onLeave);
     document.fonts.addEventListener("loadingdone", this.onFonts);
@@ -369,7 +371,7 @@ export class Engine {
     window.removeEventListener("click", this.onClick, true);
     window.removeEventListener("pointercancel", this.onUp);
     window.removeEventListener("blur", this.onUp);
-    window.removeEventListener("contextmenu", this.onUp);
+    window.removeEventListener("contextmenu", this.onMenu);
     this.onUp();
     this.broke.reset();
     clearTimeout(this.powerTimer);
@@ -411,6 +413,7 @@ export class Engine {
   }
 
   private onMove = (e: PointerEvent) => {
+    if (this.grip && Math.hypot(e.clientX - this.gripAt.x, e.clientY - this.gripAt.y) > 10) this.onUp();
     if (e.pointerType === "touch") return;
     this.mouse.x = e.clientX;
     this.mouse.y = e.clientY;
@@ -424,6 +427,13 @@ export class Engine {
 
   private onLeave = () => {
     this.mouse.target = 0;
+  };
+
+  /** Android asks for a menu half way through a long press, before the line has given. */
+  private onMenu = (e: Event) => {
+    const touch = (e as PointerEvent).pointerType === "touch";
+    if (touch && document.documentElement.classList.contains("is-holding")) e.preventDefault();
+    else this.onUp();
   };
 
   private onUp = () => {
@@ -478,7 +488,7 @@ export class Engine {
 
   private onClick = (e: MouseEvent) => {
     // A key press has no detail, and always counts.
-    if (this.pulled && e.detail > 0 && (e.target as Element | null)?.closest(".pole-pick")) e.stopPropagation();
+    if (this.pulled && e.detail > 0) e.stopPropagation();
     this.pulled = false;
   };
 
@@ -489,6 +499,8 @@ export class Engine {
     const control = (e.target as Element | null)?.closest("a, button, input, select, textarea, label");
     // The line runs down the nearest pole: a tap breaks the pole, and holding on breaks the line.
     if (control && !control.matches(".pole-pick")) return;
+    // Nor where something solid covers the line.
+    const covered = !!(e.target as Element | null)?.closest(".stage-dock, .over-line");
     for (const h of this.handles) {
       if ((h.kind !== "hero" && h.kind !== "ending") || !h.el) continue;
       const r = h.el.getBoundingClientRect();
@@ -504,9 +516,10 @@ export class Engine {
         }
       }
     }
-    const grip = e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onLine(e.clientX, e.clientY) : null;
+    const grip = !covered && e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onLine(e.clientX, e.clientY) : null;
     if (!grip || !this.broke.idle) return;
     this.grip = grip;
+    this.gripAt = { x: e.clientX, y: e.clientY };
     this.broke.press(0.4, (grip.l.base ?? 0) + grip.along);
     document.documentElement.classList.add("is-holding");
   };
@@ -725,6 +738,7 @@ export class Engine {
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
         if (h.params.trip) {
           h.params.trip = false;
+          this.grip = null;
           this.broke.trip(mobile ? 0.5 : 0.4);
         }
         const b = this.broke;

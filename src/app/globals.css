@@ -311,21 +311,6 @@ body {
   align-items: center;
 }
 
-html[data-gl="off"] [data-needs-gl] {
-  display: none;
-}
-
-/* The figures stopped part way: the rows keep their place, but there's nothing to break. */
-html[data-gl="lost"] [data-needs-gl] .link {
-  visibility: hidden;
-}
-
-@media (scripting: none) {
-  #record {
-    display: none;
-  }
-}
-
 /* A post, led by a large number. */
 .post-row {
   display: grid;
@@ -1513,7 +1498,13 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   box-shadow: 0 50px 90px -40px rgba(23, 19, 14, 0.55);
 }
 
+.film-still {
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+
 .film video {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -1570,7 +1561,8 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 
   .film.is-tall video {
-    aspect-ratio: auto;
+    /* Its own shape, before it has loaded. */
+    aspect-ratio: 780 / 1328;
   }
 
   .film.is-tall + .film-btn {
@@ -1824,16 +1816,29 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 /* ---------- The line is broken (engine.ts) ---------- */
 
 /* Everything it feeds goes down with it, once and softly: no strobing. The hero's own controls stay up to say so. */
-html[data-power] :is(header, footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
+html[data-power] :is(header:not(main *), footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
   animation: power-out 0.34s ease-out both;
 }
 
-html[data-power="back"] :is(header, footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
+html[data-power="back"] :is(header:not(main *), footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
   animation: power-back 1.1s ease-in-out both;
 }
 
+/* The hero's entrance stays in the list, or it would play again once the power is back. */
+html[data-power] [data-break] > .col-wide > .enter:not(:last-child) {
+  animation:
+    enter 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d, 0ms) both,
+    power-out 0.34s ease-out both;
+}
+
+html[data-power="back"] [data-break] > .col-wide > .enter:not(:last-child) {
+  animation:
+    enter 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d, 0ms) both,
+    power-back 1.1s ease-in-out both;
+}
+
 /* Its own backdrop would show as a pale band. */
-html[data-power="out"] header {
+html[data-power="out"] header:not(main *) {
   background: transparent;
 }
 

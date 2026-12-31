@@ -1,4 +1,4 @@
-// Breaking the line, in the hero's cable or anywhere below it: press and hold, and it strains, snaps and goes
+// Breaking the line, in the hero's cable or on the line below it, down to the last section: press and hold, and it strains, snaps and goes
 // dark all the way down. Then the fibres find a way round the gap.
 
 export type BreakState = "whole" | "broken" | "mended";

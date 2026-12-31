@@ -23,10 +23,10 @@ function Broken() {
 
   const row = reading.rows.find((r) => r.test === broken.reading);
   const items = [
-    { ...c.line, href: "#main", did: broken.line ? c.line.did : null, then: broken.line === "out" ? c.line.out : c.line.then },
-    { ...c.reading, href: "#clinx", did: row ? `${c.reading.did} ${row.test}: ${row.page} → ${row.misread}.` : null, then: row ? reading.why[row.check] : "" },
-    { ...c.cord, href: "#nerve", did: broken.cord ? `${c.cord.did} ${broken.cord}.` : null, then: c.cord.then },
-    { ...c.pole, href: "#grid", did: broken.pole ? `${c.pole.did} ${broken.pole}.` : null, then: c.pole.then },
+    { ...c.line, did: broken.line ? c.line.did : null, then: broken.line === "out" ? c.line.out : c.line.then },
+    { ...c.reading, did: row ? `${c.reading.did} ${row.test}: ${row.page} → ${row.misread}.` : null, then: row ? reading.why[row.check] : "" },
+    { ...c.cord, did: broken.cord ? `${c.cord.did} ${broken.cord}.` : null, then: c.cord.then },
+    { ...c.pole, did: broken.pole ? `${c.pole.did} ${broken.pole}.` : null, then: c.pole.then },
   ];
   const count = items.filter((i) => i.did).length;
   const marks = items.map((i) => (i.did ? 1 : 0)).join("");
