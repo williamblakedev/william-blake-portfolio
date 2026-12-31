@@ -3,6 +3,7 @@ import { Archivo, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { PageLine } from "@/components/PageLine";
 import { ViewportVars } from "@/components/ViewportVars";
 import { personId, profiles, site } from "@/content/site";
 import "./globals.css";
@@ -115,7 +116,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <ViewportVars />
         <Nav />
-        {children}
+        <div className="relative">
+          <PageLine />
+          {children}
+        </div>
         <Footer />
         <Analytics />
       </body>

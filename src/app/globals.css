@@ -148,9 +148,72 @@ body {
     text-decoration-color 0.2s ease;
 }
 
-.link:hover {
-  color: var(--signal-hot);
-  text-decoration-color: var(--signal);
+/* Hover only where there is a pointer, so nothing stays lit after a tap. */
+@media (hover: hover) {
+  .link:hover,
+  .post a:hover {
+    color: var(--signal-hot);
+    text-decoration-color: var(--signal);
+  }
+
+  .title-link:hover {
+    color: var(--signal-hot);
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+  }
+
+  .nav-link:hover::after {
+    transform: none;
+  }
+}
+
+/* A heading or a row that is a link. */
+.title-link {
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+
+/* The nav and footer: a short amber line runs in underneath, and stays on the page you're on. */
+.nav-link {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.6rem;
+  height: 1px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.nav-link[aria-current] {
+  color: var(--ink);
+}
+
+.nav-link[aria-current]::after {
+  transform: none;
+}
+
+/* Pressed: the light answers at once. */
+:is(.link, .title-link, .nav-link, .post a):active {
+  color: var(--signal);
+  transition-duration: 0s;
+}
+
+.approval-btn:active {
+  border-color: var(--signal-hot);
+  transform: scale(0.97);
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Rendered Markdown in /writing. */
@@ -175,10 +238,6 @@ body {
   text-decoration-color: var(--signal);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
-}
-
-.post a:hover {
-  color: var(--signal-hot);
 }
 
 .post ul {
@@ -223,6 +282,17 @@ body {
 .col-wide {
   margin-left: var(--cx0);
   width: var(--cw);
+}
+
+/* Pages other than home: everything stays on the near side of the line. */
+.page-col {
+  margin-left: var(--cx0);
+  width: calc(var(--line-x) - var(--cx0) - 4rem);
+}
+
+.page-top {
+  padding-top: clamp(8rem, 21vh, 13rem);
+  padding-bottom: 14vh;
 }
 
 /*
@@ -287,7 +357,8 @@ body {
 
 @media (max-width: 899px) {
   .col-text,
-  .col-wide {
+  .col-wide,
+  .page-col {
     margin-left: var(--gut);
     width: auto;
     margin-right: calc(var(--gut) + 22px);
@@ -333,6 +404,125 @@ html:not([data-gl="on"]) .stage-sticky::after {
 
 html:not([data-gl="on"]) .gl-only {
   display: none !important;
+}
+
+/* ---------- The line on every other page (PageLine.tsx) ---------- */
+
+.page-line {
+  position: absolute;
+  top: 0;
+  left: var(--line-x);
+  height: 100%;
+  width: 0;
+  pointer-events: none;
+}
+
+.page-line-base {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--rule-strong);
+}
+
+.page-line-lit {
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 15px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 46, 0.16) 35%, var(--signal) 46% 54%, rgba(255, 122, 46, 0.16) 65%, transparent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* The bright tip, with its tail above it. */
+.page-line-head {
+  position: absolute;
+  top: -180px;
+  left: -1px;
+  width: 3px;
+  height: 180px;
+  border-radius: 2px;
+  background: linear-gradient(transparent, var(--signal-hot) 88%, #fff3e4);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* It comes in below the nav, never through it. */
+.page-line-start {
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 15px;
+  height: 8rem;
+  background: linear-gradient(var(--bg) 4rem, transparent);
+}
+
+.page-line-reach {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: none;
+}
+
+.page-line-reach .is-off {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.page-line-reach .is-lit {
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+.page-line-reach [data-lit="1"] .is-lit {
+  stroke-dashoffset: 0;
+}
+
+.page-line-reach .is-frayed .is-lit {
+  stroke-width: 1.3;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  40% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  62% {
+    opacity: 0.5;
+  }
+}
+
+/* The button at the end of the line warms up when the signal gets there. */
+.approval-btn[data-line-end] {
+  transition:
+    box-shadow 0.8s ease 0.6s,
+    background-color 0.2s ease;
+}
+
+.approval-btn[data-line-end][data-lit="1"] {
+  box-shadow: 0 0 44px -6px rgba(255, 122, 46, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-line-reach .is-lit,
+  .approval-btn[data-line-end] {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .page-line {
+    display: none;
+  }
 }
 
 /* ---------- The ending ---------- */
@@ -412,18 +602,20 @@ html:not([data-gl="on"]) .gl-only {
     border-color 0.2s ease;
 }
 
-.approval-btn:hover {
-  border-color: var(--signal);
+@media (hover: hover) {
+  .approval-btn:hover {
+    border-color: var(--signal);
+  }
+
+  .approval-btn.is-yes:hover {
+    background: var(--signal-hot);
+  }
 }
 
 .approval-btn.is-yes {
   border-color: var(--signal);
   background: var(--signal);
   color: var(--bg);
-}
-
-.approval-btn.is-yes:hover {
-  background: var(--signal-hot);
 }
 
 @media (max-width: 899px) {

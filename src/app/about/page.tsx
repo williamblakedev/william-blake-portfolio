@@ -35,16 +35,17 @@ export default function AboutPage() {
   const { aboutPage: about } = site;
 
   return (
-    <main id="main" className="col-wide pt-[calc(18vh+4rem)] pb-[14vh]">
+    <main id="main" className="page-col page-top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <p className="label text-signal">{about.eyebrow}</p>
       <h1 className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">{about.title}</h1>
-      <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,40rem)_14rem] md:gap-16">
+      <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
         <p className="prose-body">{about.intro}</p>
         <Image
+          data-line="edge"
           src={site.headshot.src}
           alt={site.headshot.alt}
           width={1200}
@@ -54,11 +55,11 @@ export default function AboutPage() {
         />
       </div>
 
-      <div className="mt-20 grid border-t border-rule md:grid-cols-2">
+      <div data-line="rule" className="mt-20 grid border-t border-rule min-[1200px]:grid-cols-2">
         {about.sections.map((section, i) => (
           <section
             key={section.title}
-            className={`border-b border-rule py-10 md:pr-12 ${i % 2 === 1 ? "md:border-l md:pl-12" : ""}`}
+            className={`border-b border-rule py-10 min-[1200px]:pr-12 ${i % 2 === 1 ? "min-[1200px]:border-l min-[1200px]:pl-12" : ""}`}
           >
             <h2 className={heading}>{section.title}</h2>
             <p className={`mt-4 ${text}`}>{section.body}</p>
@@ -70,7 +71,7 @@ export default function AboutPage() {
         <h2 id="about-projects" className={heading}>
           {about.projects.title}
         </h2>
-        <ul className="mt-8 grid gap-10 md:grid-cols-2">
+        <ul className="mt-8 grid gap-10 min-[1200px]:grid-cols-2">
           {about.projects.items.map((item) => (
             <li key={item.name}>
               <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
@@ -101,7 +102,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <div className="mt-20 grid gap-10 md:grid-cols-[minmax(0,42rem)_14rem] md:gap-16">
+      <div className="mt-20 grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
         <section aria-labelledby="about-profiles">
           <h2 id="about-profiles" className={heading}>
             {about.profiles.title}
@@ -112,7 +113,7 @@ export default function AboutPage() {
               <li key={profile.href} className="border-b border-rule">
                 <a
                   href={profile.href}
-                  className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 text-ink hover:text-signal-hot"
+                  className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 title-link"
                   target="_blank"
                   rel="me noreferrer"
                 >
@@ -124,6 +125,7 @@ export default function AboutPage() {
           </ul>
         </section>
         <Image
+          data-line="edge"
           src={site.hero.photo}
           alt={site.hero.photoAlt}
           width={480}

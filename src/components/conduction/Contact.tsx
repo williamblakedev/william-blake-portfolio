@@ -36,13 +36,13 @@ export function Contact() {
         <CopyEmail className="mt-4" />
         <ul className="rise label mt-14 flex flex-wrap gap-x-8 text-ink-2">
           <li>
-            <a href={site.cv} className="inline-flex min-h-11 items-center hover:text-ink" download>
+            <a href={site.cv} className="nav-link inline-flex min-h-11 items-center" download>
               CV (PDF)
             </a>
           </li>
           {profiles.map((profile) => (
             <li key={profile.href}>
-              <a href={profile.href} className="inline-flex min-h-11 items-center hover:text-ink" target="_blank" rel="me noreferrer">
+              <a href={profile.href} className="nav-link inline-flex min-h-11 items-center" target="_blank" rel="me noreferrer">
                 {profile.label}
                 <span className="ml-2 normal-case text-ink-3">{profile.handle}</span>
               </a>

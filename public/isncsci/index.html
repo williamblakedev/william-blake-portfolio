@@ -13,7 +13,10 @@
 <meta property="og:image" content="https://williamblake.dev/isncsci/share.png">
 <meta property="og:image:alt" content="ISNCSCI classifier demo by William Blake">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/isncsci/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: Archivo; src: url(/isncsci/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/isncsci/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 :root {
   color-scheme: dark;
   --bg: #0b0a08; --raise: #13110e; --ink: #ece6da; --ink-2: #a8a195; --signal: #ff7a2e;
@@ -23,7 +26,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Archivo, system-ui, sans-serif; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 20px 72px; }
-h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.1; margin: 0 0 12px; font-weight: 760; font-stretch: 118%; letter-spacing: -.035em; text-wrap: balance; }
+.home { display: inline-flex; align-items: center; min-height: 44px; margin: -20px 0 12px; font-size: .75rem; font-weight: 600; font-stretch: 108%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.home:hover { color: #ffc89a; }
 h2 { font-size: 1.125rem; margin: 0 0 8px; }
 p { margin: 0 0 12px; max-width: 65ch; color: var(--ink-2); }
 a { color: var(--ink); text-decoration-color: var(--signal); text-underline-offset: 3px; }
@@ -88,6 +93,7 @@ footer p { font-size: .875rem; }
 <body>
 <div class="wrap">
   <header>
+    <a class="home" href="/">William Blake</a>
     <h1>ISNCSCI spinal cord injury classifier</h1>
     <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
     <p class="warning"><strong>For education and software testing only.</strong> This is not a medical device. Don't use it for clinical decisions. Scores stay in your browser.</p>
