@@ -1372,13 +1372,14 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
   z-index: 45;
   width: 100%;
   height: 100%;
-  visibility: hidden;
+  /* Out of the page until it's needed: an idle full-screen layer slowed a phone's first load. */
+  display: none;
   pointer-events: none;
   fill: none;
 }
 
 .carry[data-on] {
-  visibility: visible;
+  display: block;
 }
 
 .carry path {

@@ -63,6 +63,8 @@ export function Carry() {
       if (to.path === location.pathname || window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
       const line = document.querySelector(".page-line") ?? document.getElementById("line-ref");
       if (!line) return;
+      // Shown first: a hidden path has no length to measure.
+      svg.dataset.on = "run";
       const paths = [...svg.querySelectorAll("path")];
       const d = route(to.link.getBoundingClientRect(), line.getBoundingClientRect().left, to.rest);
       for (const p of paths) p.setAttribute("d", d);
@@ -72,7 +74,6 @@ export function Carry() {
         p.style.strokeDasharray = `${TAIL} ${length + TAIL}`;
         return p.animate([{ strokeDashoffset: TAIL }, { strokeDashoffset: TAIL - length }], { duration, easing: "cubic-bezier(0.25, 0.45, 0.25, 1)", fill: "forwards" }).finished;
       });
-      svg.dataset.on = "run";
       const mine = { path: to.path, run: Promise.all(runs).then(() => svg.dataset.on === "run" && (svg.dataset.on = "wait")).catch(() => {}) };
       trip.current = mine;
       giveUp = window.setTimeout(() => trip.current === mine && clear(), GIVE_UP);
