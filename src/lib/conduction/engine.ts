@@ -1,7 +1,9 @@
+import { Break, type BreakState } from "./break";
 import * as F from "./figures";
 import { link, Mesh, Program } from "./gl";
 import { Glow } from "./glow";
 import type { Light, Signal } from "./light";
+import { NameLight } from "./name";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
 export type StageKind = "hero" | "rail" | "clinx" | "spine" | "grid" | "systems" | "ending";
@@ -16,10 +18,11 @@ export type StageHandle = {
   el: HTMLElement | null;
   /** For figures that stay put on desktop: the tall section whose scroll drives them. */
   section: HTMLElement | null;
-  params: { cut: number; flight?: Flight };
+  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean };
   nodes?: readonly { id: string; slow?: boolean }[];
   onLayout?: (anchors: F.Anchors, size: { w: number; h: number }) => void;
   onFrame?: (f: FrameInfo) => void;
+  onBreak?: (state: BreakState) => void;
 };
 
 type Live = {
@@ -242,6 +245,11 @@ export class Engine {
   private fibres: number;
   private segments: number;
   private order: StageHandle[] = [];
+  private name = new NameLight();
+  private broke: Break;
+  /** The hero cable, for finding the pointer on it: points evenly spaced in t, radius, px per unit of t before the strand, and the strand's length. */
+  private wire: { pts: number[]; r: number; rate: number; len: number } | null = null;
+  private last = 0;
   private glow: Glow | null = null;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
@@ -278,7 +286,15 @@ export class Engine {
     this.segments = this.phone.matches ? 160 : 320;
     this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
     window.addEventListener("pointermove", this.onMove, { passive: true });
+    this.broke = new Break(reduced, (state) => {
+      for (const h of this.handles) if (h.kind === "hero") h.onBreak?.(state);
+    });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
+    window.addEventListener("pointerup", this.onUp);
+    window.addEventListener("pointercancel", this.onUp);
+    // The release never arrives if the window or a menu takes over.
+    window.addEventListener("blur", this.onUp);
+    window.addEventListener("contextmenu", this.onUp);
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     window.addEventListener("blur", this.onLeave);
     document.fonts.addEventListener("loadingdone", this.onFonts);
@@ -303,6 +319,13 @@ export class Engine {
     cancelAnimationFrame(this.raf);
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerdown", this.onDown);
+    window.removeEventListener("pointerup", this.onUp);
+    window.removeEventListener("pointercancel", this.onUp);
+    window.removeEventListener("blur", this.onUp);
+    window.removeEventListener("contextmenu", this.onUp);
+    this.onUp();
+    this.broke.reset();
+    this.name.dispose();
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
     document.fonts.removeEventListener("loadingdone", this.onFonts);
@@ -342,6 +365,25 @@ export class Engine {
     this.mouse.target = 0;
   };
 
+  private onUp = () => {
+    this.broke.release();
+    document.documentElement.classList.remove("is-holding");
+  };
+
+  /** Where on the hero cable this is, as t, or null if it's too far off. */
+  private onCable(x: number, y: number) {
+    if (!this.wire) return null;
+    const { pts, r } = this.wire;
+    let best = Infinity;
+    let at = 0;
+    for (let i = 0; i < pts.length; i += 2) {
+      const d = Math.hypot(pts[i] - x, pts[i + 1] - y);
+      if (d < best) [best, at] = [d, i / (pts.length - 2)];
+    }
+    // Only where there are still fibres to part.
+    return best < Math.max(r * 1.5, 44) ? Math.min(0.56, Math.max(0.14, at)) : null;
+  }
+
   private onDown = (e: PointerEvent) => {
     // With time frozen the ring would never expand or fade; skip it.
     if (this.reduced) return;
@@ -352,6 +394,12 @@ export class Engine {
       const r = h.el.getBoundingClientRect();
       if (e.clientY >= r.top && e.clientY <= r.bottom) {
         this.click = { x: e.clientX, y: e.clientY, t: this.now() };
+        const at = h.kind === "hero" && e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
+        if (at !== null) {
+          this.broke.press(at);
+          // Holding would otherwise select the words nearby.
+          document.documentElement.classList.add("is-holding");
+        }
       }
     }
   };
@@ -370,7 +418,7 @@ export class Engine {
     if (h.kind === "hero") {
       const points = F.hero(w, hgt, lx, mobile);
       points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
-      l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
+      l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), Math.max(84, w * 0.044));
       const lead = strand(along(points, steps(STRAND, 1, 120)));
       l.path = measured(lead.pts);
       l.len = l.path.at[l.path.at.length - 1];
@@ -382,6 +430,11 @@ export class Engine {
       // On phones the cable starts behind the words, so it comes up slowly and is bright once past them.
       l.uniforms.uDawn = mobile ? 0.5 : 0.06;
       l.uniforms.uFront = -1;
+      const pts = along(points, steps(0, 1, 100));
+      const { at } = measured(pts);
+      const r = l.uniforms.uR;
+      this.wire = { pts, r, rate: at[STRAND * 100] / STRAND, len: l.len };
+      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68);
       return;
     }
     if (h.kind === "ending") {
@@ -511,6 +564,9 @@ export class Engine {
     const mobile = this.phone.matches;
     const t = this.now();
     const lineX = this.lineRef.getBoundingClientRect().left;
+    const clock = performance.now();
+    this.broke.step(Math.min(0.1, (clock - this.last) / 1000));
+    this.last = clock;
     this.mouse.on += (this.mouse.target - this.mouse.on) * 0.08;
 
     for (const [h, l] of this.live) {
@@ -543,6 +599,17 @@ export class Engine {
         const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
         u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
         u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
+        // It arrives soft and sharpens. Then the focus runs down the bend ahead of you as you scroll.
+        const gone = clamp01(-r.top / (r.height * 0.7));
+        u.uSoft = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.5) / 2.3));
+        u.uFocus = this.reduced ? 0.5 : 0.5 + 0.5 * smooth(gone);
+        if (h.params.trip) {
+          h.params.trip = false;
+          this.broke.trip(mobile ? 0.5 : 0.4);
+        }
+        const b = this.broke;
+        u.uBreak = [b.at, b.cut, b.splay, (u.uR as number) * (mobile ? 0.72 : 1)];
+        this.name.shine(!(b.dark > 0 && b.relit <= 0));
         l.signal = 1;
         l.head = l.len + HERO_LEAD;
         heroes.add(l);
@@ -620,7 +687,7 @@ export class Engine {
     this.follow(shown);
     for (const [h, info] of updates) h.onFrame?.(info);
     // The slowest devices go without.
-    this.light?.shine(this.quality > 0 ? this.tip(shown) : null);
+    this.light?.shine(this.quality > 0 && this.broke.dark <= this.broke.relit ? this.tip(shown) : null);
 
     const draw = () => this.draw(shown, cables, W, H, t);
     if (this.glow) {
@@ -636,25 +703,39 @@ export class Engine {
 
   private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
     const shared = { uRes: [W, H], uTime: t };
+    const { at, relit, dark } = this.broke;
+    // The dark runs in px from the break: first along the fibres, then the strand, then the page.
+    const { rate, len } = this.wire ?? { rate: 1, len: 1 };
+    const fibres = (STRAND - at) * rate;
+    const cableAt = (px: number) => (px < fibres ? at + px / rate : STRAND + ((px - fibres) / len) * (1 - STRAND));
+    const out = dark > relit;
     for (const l of shown) {
       if (!cables.has(l)) continue;
       this.cable.use({
         ...COLOURS,
         ...shared,
+        uSoft: 0,
+        uFocus: 0.5,
+        uBreak: [0, 0, 0, 0],
         ...l.uniforms,
+        // The ending goes out whole, once the dark has run down to it.
+        ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
+        uOut: out && l.uniforms.uFlow === 1 ? [cableAt(relit), cableAt(dark)] : [0, 0],
         uMouse: [this.mouse.x, this.mouse.y],
         uMouseOn: this.mouse.on,
         uClickPos: [this.click.x, this.click.y],
         uClickT: this.click.t,
         uSeg: this.segments,
         uConv: 5 / this.fibres,
+        // The slowest devices stay sharp: soft fibres are wider, so they cost more to draw.
+        uBlur: this.quality > 1 && this.glow ? (this.phone.matches ? 5 : 7) : 0,
       });
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
     for (const l of shown) {
-      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0 });
+      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();
     }
   }
