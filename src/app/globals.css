@@ -965,7 +965,7 @@ html:not([data-gl="on"]) .gl-only {
   position: absolute;
   inset: 0;
   white-space: pre;
-  color: #ffa869;
+  color: var(--signal);
   opacity: 0;
   pointer-events: none;
   user-select: none;

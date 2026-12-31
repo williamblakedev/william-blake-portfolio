@@ -247,7 +247,7 @@ export class Engine {
   private order: StageHandle[] = [];
   private name = new NameLight();
   private broke: Break;
-  /** The hero cable, for finding the pointer on it: points, t of each, radius, and px before the strand per unit of t. */
+  /** The hero cable, for finding the pointer on it: points evenly spaced in t, radius, px per unit of t before the strand, and the strand's length. */
   private wire: { pts: number[]; r: number; rate: number; len: number } | null = null;
   private last = 0;
   private glow: Glow | null = null;
@@ -428,7 +428,7 @@ export class Engine {
       const { at } = measured(pts);
       const r = l.uniforms.uR;
       this.wire = { pts, r, rate: at[STRAND * 100] / STRAND, len: l.len };
-      this.name.place(h.el!, pts, r * (mobile ? 1 : 1.25), mobile ? 0.3 : 0.62);
+      this.name.place(h.el!, pts, r * (mobile ? 1.6 : 2.1), mobile ? 0.5 : 0.68);
       return;
     }
     if (h.kind === "ending") {
