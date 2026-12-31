@@ -8,13 +8,13 @@ export function LatestWriting() {
     <section id="writing" aria-labelledby="writing-title" className="relative py-[12vh]">
       <Rail />
       <div className="col-wide">
-        <h2 id="writing-title" className="display rise sweep text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
+        <h2 id="writing-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
           Latest writing
         </h2>
         <ol className="mt-12">
           {posts.slice(0, 3).map((post) => (
             <li key={post.slug} className="rise">
-              <article className="ledger">
+              <article data-light="rule" className="ledger">
                 <p className="readout pt-1 text-ink-3">
                   <time dateTime={post.published}>{formatDate(post.published)}</time>
                 </p>

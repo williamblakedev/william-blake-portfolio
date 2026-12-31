@@ -51,6 +51,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     document.querySelectorAll(".rise").forEach((el) => io.observe(el));
 
     let engine: { start(): Promise<void>; dispose(): void } | null = null;
+    let light: { dispose(): void } | null = null;
     let cancelled = false;
     const canvas = canvasRef.current;
     const line = lineRef.current;
@@ -66,10 +67,12 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       canvas.addEventListener("webglcontextlost", onLost);
       // Fetch the engine now, but let the words appear first: opening WebGL can hold up the page.
-      Promise.all([import("@/lib/conduction/engine"), painted()])
-        .then(async ([{ Engine }]) => {
+      Promise.all([import("@/lib/conduction/engine"), import("@/lib/conduction/light"), painted()])
+        .then(async ([{ Engine }, { Light }]) => {
           if (cancelled) return;
-          const started = new Engine(canvas, handles, line, reduced);
+          const lit = reduced ? null : new Light();
+          light = lit;
+          const started = new Engine(canvas, handles, line, reduced, lit);
           engine = started;
           await started.start();
           // Unmounted, or the context was lost, while the shaders compiled.
@@ -77,6 +80,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
           root.dataset.gl = "on";
         })
         .catch(() => {
+          light?.dispose();
           delete root.dataset.gl;
         });
     }

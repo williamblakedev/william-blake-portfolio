@@ -10,13 +10,13 @@ export function MoreWork() {
     <section id="more" aria-labelledby="more-title" className="relative py-[12vh]">
       <Rail />
       <div className="col-wide">
-        <h2 id="more-title" className="display rise sweep text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
+        <h2 id="more-title" data-light="text" className="display rise text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
           {site.conduction.more.title}
         </h2>
         <ol className="mt-12">
           {projects.map((p) => (
             <li key={p.name} className="rise">
-              <article className="ledger">
+              <article data-light="rule" className="ledger">
                 <div>
                   <p className="readout text-ink-3">{p.year}</p>
                   <h3 className="mt-2 font-display text-[1.6rem] leading-tight font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
