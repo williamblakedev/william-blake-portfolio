@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ViewTransition } from "react";
+import { PostRow } from "@/components/PostRow";
 import { site } from "@/content/site";
-import { formatDate, posts } from "@/content/writing";
+import { posts } from "@/content/writing";
 
 const title = `Writing — ${site.name}, software engineer in Auckland`;
 const description =
@@ -29,22 +28,7 @@ export default function WritingPage() {
       <ul className="mt-16">
         {posts.map((post) => (
           <li key={post.slug}>
-            <article data-line="rule" className="ledger">
-              <p className="readout pt-1 text-ink-3">
-                <time dateTime={post.published}>{formatDate(post.published)}</time>
-              </p>
-              <div>
-                <h2 className="font-display text-2xl leading-tight font-bold tracking-tight [font-variation-settings:'wdth'_112]">
-                  <Link href={`/writing/${post.slug}`} className="title-link">
-                    <ViewTransition name={`post-${post.slug}`} share="title" default="none">
-                      <span className="inline-block">{post.title}</span>
-                    </ViewTransition>
-                  </Link>
-                </h2>
-                <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-2">{post.description}</p>
-              </div>
-              <p className="ledger-meta readout pt-1 leading-relaxed text-ink-3">{post.tags.join(" / ")}</p>
-            </article>
+            <PostRow post={post} level={2} />
           </li>
         ))}
       </ul>

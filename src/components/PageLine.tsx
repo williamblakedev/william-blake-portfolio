@@ -81,6 +81,8 @@ export function PageLine() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box);
+    // Opening one question closes another, which can move rows and leave the page the same height.
+    for (const row of box.querySelectorAll("[data-line]")) ro.observe(row);
     // Late fonts can move rows without changing the page's height.
     document.fonts.addEventListener("loadingdone", measure);
     return () => {

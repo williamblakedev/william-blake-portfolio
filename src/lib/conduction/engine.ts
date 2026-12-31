@@ -18,7 +18,7 @@ export type StageHandle = {
   el: HTMLElement | null;
   /** For figures that stay put on desktop: the tall section whose scroll drives them. */
   section: HTMLElement | null;
-  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean };
+  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean; /** The grid: which pole is broken, once someone has picked. */ pole?: number };
   nodes?: readonly { id: string; slow?: boolean }[];
   onLayout?: (anchors: F.Anchors, size: { w: number; h: number }) => void;
   onFrame?: (f: FrameInfo) => void;
@@ -44,6 +44,8 @@ type Live = {
   ts?: number[];
   head: number;
   base: number | null;
+  /** The grid only: the picked pole this was built for. */
+  pole?: number;
 };
 
 const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
@@ -298,6 +300,8 @@ export class Engine {
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     window.addEventListener("blur", this.onLeave);
     document.fonts.addEventListener("loadingdone", this.onFonts);
+    // Something a line reaches for has moved without its stage changing size.
+    window.addEventListener("conduction:moved", this.onFonts);
   }
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
@@ -329,6 +333,7 @@ export class Engine {
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
     document.fonts.removeEventListener("loadingdone", this.onFonts);
+    window.removeEventListener("conduction:moved", this.onFonts);
     for (const l of this.live.values()) l.mesh?.dispose();
     this.live.clear();
     this.fibreMesh.dispose();
@@ -466,7 +471,8 @@ export class Engine {
         fig = F.spine(w, hgt, lx);
         break;
       case "grid":
-        fig = F.grid(w, hgt, lx);
+        fig = F.grid(w, hgt, lx, h.params.pole);
+        l.pole = h.params.pole;
         break;
       case "systems":
         fig = F.systems(w, hgt, lx, h.nodes ?? []);
@@ -589,7 +595,7 @@ export class Engine {
         continue;
       }
       const lx = lineX - r.left;
-      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5) {
+      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5 || h.params.pole !== l.pole) {
         this.build(h, l, r.width, r.height, lx, W - r.left, mobile);
       }
       const u = l.uniforms;
@@ -679,7 +685,8 @@ export class Engine {
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];
-      if (fig.faultU !== undefined) u.uFault = clamp01((l.signal - fig.faultU) * 40);
+      // A pole someone picked shows its fault at once, wherever the signal is.
+      if (fig.faultU !== undefined) u.uFault = h.params.pole !== undefined ? 1 : clamp01((l.signal - fig.faultU) * 40);
       shown.push(l);
       updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }

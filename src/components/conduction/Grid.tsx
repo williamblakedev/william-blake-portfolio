@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import type { Pole } from "@/lib/conduction/figures";
 import type { FrameInfo } from "@/lib/conduction/engine";
@@ -16,20 +16,30 @@ export function Grid() {
   const verdictRef = useRef<HTMLSpanElement>(null);
   const marksRef = useRef<HTMLDivElement>(null);
   const shown = useRef(-2);
+  const passed = useRef(-2);
   const widthRef = useRef(0);
+  /** The pole someone last broke or mended. The scan stays there until the signal reaches another. */
+  const picked = useRef<{ pole: number; from: number } | null>(null);
+  const [touched, setTouched] = useState(false);
 
   const onFrame = useCallback((f: FrameInfo) => {
     const poles = polesRef.current;
     const scan = scanRef.current;
     if (!f.visible || !poles.length || !scan || !tagRef.current) return;
-    let at = -1;
-    for (let i = 0; i < poles.length; i++) if (poles[i].u <= f.signal + 1e-4) at = i;
-    if (at === shown.current) return;
-    shown.current = at;
+    let reached = -1;
+    for (let i = 0; i < poles.length; i++) if (poles[i].u <= f.signal + 1e-4) reached = i;
+    if (picked.current && picked.current.from === -2) picked.current.from = reached;
+    if (picked.current && picked.current.from !== reached) picked.current = null;
+    const at = picked.current?.pole ?? reached;
+    if (at === shown.current && reached === passed.current) return;
+    passed.current = reached;
     // Every pole the signal has passed keeps its result.
     for (const m of marksRef.current?.children ?? []) {
-      (m as HTMLElement).dataset.done = Number((m as HTMLElement).dataset.i) <= at ? "1" : "0";
+      const i = Number((m as HTMLElement).dataset.i);
+      (m as HTMLElement).dataset.done = i <= reached || i === at ? "1" : "0";
     }
+    if (at === shown.current) return;
+    shown.current = at;
     if (at < 0) {
       scan.style.opacity = "0";
       if (poleRef.current) poleRef.current.textContent = "";
@@ -37,6 +47,7 @@ export function Grid() {
       return;
     }
     const p = poles[at];
+    if (!p) return;
     scan.style.opacity = "1";
     // Keep the frame and its label inside the stage at the last pole.
     const x = Math.min(p.x - 40, widthRef.current - 84);
@@ -60,23 +71,35 @@ export function Grid() {
     tagRef.current.textContent = `Pole ${String(at + 1).padStart(2, "0")} · ${p.fault ? "split crossarm" : "clear"}`;
   }, []);
 
-  const { elRef, sectionRef, layout } = useStage("grid", { onFrame });
+  const { elRef, sectionRef, handleRef, layout } = useStage("grid", { onFrame });
   const poles = layout?.anchors.poles;
 
   useEffect(() => {
     polesRef.current = poles ?? [];
     widthRef.current = layout?.w ?? 0;
     shown.current = -2;
+    passed.current = -2;
+    // A phone has fewer poles than a wide screen, so a picked one may be gone.
+    if (picked.current && picked.current.pole >= polesRef.current.length) picked.current = null;
   }, [poles, layout]);
 
+  const pick = (i: number) => {
+    const next = poles?.[i].fault ? -1 : i;
+    picked.current = { pole: i, from: -2 };
+    setTouched(true);
+    if (handleRef.current) handleRef.current.params.pole = next;
+  };
+
+  const fault = poles?.findIndex((p) => p.fault) ?? -1;
   const height = poles?.length ? poles[0].base - poles[0].top + 46 : 0;
 
   const overlay = poles?.length ? (
+    <>
     <div className="gl-only pointer-events-none absolute inset-0" aria-hidden="true">
       <div
         ref={scanRef}
         data-fault="0"
-        className="group absolute top-0 left-0 w-20 opacity-0 transition-[transform,opacity] duration-500 ease-out"
+        className="group absolute top-0 left-0 w-[80px] opacity-0 transition-[transform,opacity] duration-500 ease-out"
         style={{ height }}
       >
         <span className="absolute top-0 left-0 h-3 w-3 border-t border-l border-ink-2 group-data-[fault=1]:border-signal" />
@@ -86,7 +109,7 @@ export function Grid() {
         <span className="scan-beam" />
         <span
           ref={tagRef}
-          className="readout absolute -top-6 left-0 whitespace-nowrap max-[899px]:hidden text-ink-2 group-data-[first=1]:left-15 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
+          className="readout absolute -top-7 left-0 rounded-sm bg-bg/80 px-1.5 whitespace-nowrap max-[899px]:hidden text-ink-2 group-data-[first=1]:left-15 group-data-[end=1]:right-0 group-data-[end=1]:left-auto group-data-[fault=1]:text-signal"
         />
       </div>
       <div ref={marksRef}>
@@ -113,6 +136,22 @@ export function Grid() {
         {c.caption}
       </p>
     </div>
+    <div className="gl-only pointer-events-none absolute inset-0" role="group" aria-label={c.tryIt}>
+      {poles.map((p, i) => (
+        <button
+          key={i}
+          type="button"
+          className="pole-pick"
+          style={{ left: p.x, top: p.top - 34, height, width: Math.min(88, poles[1].x - poles[0].x - 4) }}
+          aria-label={`${p.fault ? c.mendPole : c.breakPole} ${i + 1}`}
+          onClick={() => pick(i)}
+        />
+      ))}
+      <span className="sr-only" role="status">
+        {!touched ? "" : fault < 0 ? "Every pole is clear." : `Pole ${fault + 1}: split crossarm found.`}
+      </span>
+    </div>
+    </>
   ) : null;
 
   return (
@@ -135,6 +174,7 @@ export function Grid() {
         <span className="display text-[clamp(3rem,2rem+3vw,5rem)] text-signal">95%</span>
         <span className="max-w-[16rem] text-base leading-snug text-ink-2">accuracy and recall on pole-imagery fault detection</span>
       </p>
+      <p className="rise gl-room mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">{c.tryIt}</p>
       <Stack items={c.stack} />
     </Chapter>
   );

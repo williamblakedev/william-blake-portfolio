@@ -32,6 +32,7 @@ export const site = {
       role: "Graduate Software Engineer",
       org: "Dimension Software",
       dates: "Sep 2026 — Present",
+      proof: { value: "A yes", label: "is needed before anything on the live platform changes." },
       summary:
         "Applied AI on a live platform: the tools, limits and evaluations that let an AI agent read from and act on real systems, plus full-stack feature work.",
       points: [
@@ -51,6 +52,7 @@ export const site = {
       imageAlt:
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
+      proof: { value: "28", label: "spinal levels in the exam, in a tool now used in production." },
       summary:
         "Led a team of five building the ISNCSCI Assessment Tool, used in production at Health New Zealand, as my degree's capstone project.",
       points: [
@@ -68,6 +70,7 @@ export const site = {
       image: "/images/top-energy.png",
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
+      proof: { value: "95%", label: "accuracy and recall finding faults in photos of power poles." },
       summary:
         "Built cloud data and ML workflows on Azure against real infrastructure — including a production fault-detection model on pole imagery.",
       points: [
@@ -85,6 +88,7 @@ export const site = {
       imageAlt:
         "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate",
       imagePosition: "center center",
+      proof: { value: "3 years", label: "of study, finished while leading the Health New Zealand project." },
       summary:
         "Software engineering across Python, Java, SQL and TypeScript — building working systems, not just completing labs.",
       points: [
@@ -180,6 +184,9 @@ export const site = {
         "Around it, I built cloud data workflows and integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy. I also supported the company's Copilot rollout with guides on using it well.",
       ],
       caption: "Illustration. Each pole is checked as the signal reaches it.",
+      tryIt: "Pick any pole to break it. The check goes to look.",
+      breakPole: "Break pole",
+      mendPole: "Mend pole",
       stack: ["Azure", "Python", "Machine learning", "FME", "SharePoint", "Entra"],
     },
     systems: {
@@ -266,12 +273,22 @@ export const site = {
       reading: {
         columns: ["Test", "Page", "Scan"],
         rows: [
-          { test: "Platelets", page: "148", read: "148" },
-          { test: "Haemoglobin", page: "144", read: "144" },
-          { test: "Urea", page: "4.5", read: "45", flag: "Check first", why: "Two readings of this scan disagree about this row." },
-          { test: "White cell count", page: "7.2", read: "7.2" },
-          { test: "Creatinine", page: "189", read: "189" },
+          // `misread` is each number with its decimal point lost or gained, and `check` is the one in Clinx that catches it.
+          { test: "Platelets", page: "148", misread: "14.8", check: "range" },
+          { test: "Haemoglobin", page: "144", misread: "14.4", check: "range" },
+          { test: "Urea", page: "4.5", misread: "45", check: "twice" },
+          { test: "White cell count", page: "7.2", misread: "72", check: "range" },
+          { test: "Creatinine", page: "189", misread: "18.9", check: "range" },
         ],
+        flag: "Check first",
+        why: {
+          twice: "Two readings of this scan disagree about this row.",
+          range: "The decimal places don't match the printed range.",
+        },
+        fix: "Use the page's",
+        misreadLabel: "Misread this number",
+        tryIt: "Pick a number to misread it.",
+        clear: "Nothing left to check. Misread another.",
         caption: "Part of a sample report. Fictional patient.",
         link: "Check it yourself",
       },
@@ -288,6 +305,11 @@ export const site = {
     answers: {
       title: "Quick answers",
       items: [
+        {
+          question: "Is this the William Blake who wrote The Tyger?",
+          answer:
+            "I get this a lot at 22 in New Zealand. He died in 1827, so he's slow to reply on LinkedIn. My form of poetry is melodramatic code...",
+        },
         {
           question: "What stack does William use?",
           answer:
@@ -309,13 +331,8 @@ export const site = {
             "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you're working on and we can talk about how I can help.",
           links: [
             { label: "Email", href: "mailto:william.blake021@gmail.com" },
-            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev" },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev", me: true },
           ],
-        },
-        {
-          question: "Is this the William Blake who wrote The Tyger?",
-          answer:
-            "I get this a lot at 22 in New Zealand. He died in 1827, so he's slow to reply on LinkedIn. My form of poetry is melodramatic code...",
         },
       ],
     },
@@ -329,16 +346,11 @@ export const site = {
     title: "William Blake, software engineer in Auckland.",
     intro:
       "I'm a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I'm williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
-    sections: [
-      {
-        title: "What I work on",
-        body: "At Dimension Software I built an MCP plugin that lets Claude read and change a live platform, now in use beyond the engineering team. Every change is previewed, approved, logged and reversible. I also build the data pipelines, dashboards and full-stack features around it.",
-      },
-      {
-        title: "Before that",
-        body: "I led a five-person AUT capstone team building a spinal cord injury assessment tool that's used in production at Health New Zealand, and built a fault-detection model on Azure at Top Energy.",
-      },
-    ],
+    path: { title: "How I got here" },
+    outside: {
+      title: "Outside work",
+      body: "I'm a big gamer. I love open world adventure and strategy games. Otherwise I read, explore the outdoors, spend time with my girlfriend and friends, and keep fit.",
+    },
     projects: {
       title: "Open source and writing",
       items: [
@@ -385,6 +397,7 @@ export const site = {
         description:
           "Connect Claude or ChatGPT to the tools you already use, like Xero, Shopify, Google Sheets or your database, through custom MCP servers. It can look things up and take action for you: read-only by default, approval before any change, and a record of what was done.",
         examples: ["MCP servers", "Claude", "OpenAI API", "Python"],
+        proof: { value: "Five", label: "MCP servers let Claude look after my own machines, with no shell. The code is open.", link: { label: "How I built them", href: "/writing/homelab-mcp-allowlists" } },
         link: { label: "More about MCP servers", href: "/services/mcp-servers" },
       },
       {
@@ -392,18 +405,21 @@ export const site = {
         description:
           "Turn your processes, checklists and house style into Claude Skills, so the assistant quotes, writes up jobs or answers customers the way you would, every time. Tested with evaluations so it stays reliable as things change.",
         examples: ["Claude Skills", "Agent workflows", "Prompt & tool design", "Evals"],
+        proof: { value: "Tested", label: "At Dimension Software I write the skills and the evaluation harness that catches them getting worse." },
       },
       {
         name: "Structure: AI-ready data",
         description:
           "Pull scattered spreadsheets, documents and exports into one clean, structured source the assistant can rely on, with a live dashboard on top if you want one.",
         examples: ["Data structuring", "Knowledge base", "SQL", "PostgreSQL", "Dashboards"],
+        proof: { value: "In use", label: "I ran the database and built the dashboard for an assessment tool in production at Health New Zealand." },
       },
       {
         name: "Read: document AI that knows when to ask",
         description:
           "Turn PDFs, scans and forms into data you can use. Every value links back to its place on the page, and anything doubtful goes to a person instead of slipping through. I measure how often it's wrong on your own documents before you rely on it.",
         examples: ["Claude", "OCR", "Human review", "Evals", "Python"],
+        proof: { value: "Measured", label: "On 300 made-up scans, no row that Clinx let through was wrong. I haven't tested it on real ones.", link: { label: "How I measured it", href: "/writing/ocr-88-percent-sure-wrong-by-ten" } },
         link: { label: "Try Clinx on a sample or anonymised report", href: "/clinx" },
       },
       {
@@ -411,6 +427,7 @@ export const site = {
         description:
           "Replace manual, repetitive work with something that runs on its own, like syncing orders, chasing invoices or sending reports, and connect systems that don't talk to each other, with alerts when something upstream breaks.",
         examples: ["Workflow automation", "Xero", "Shopify", "REST APIs", "Webhooks"],
+        proof: { value: "Days", label: "of manual checking replaced at Top Energy by a model that finds faults in photos of power poles.", link: { label: "See the grid", href: "/#grid" } },
       },
     ],
     process: [

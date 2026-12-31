@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Questions } from "@/components/Questions";
 import { StartProject } from "@/components/StartProject";
+import { TryApproval } from "@/components/TryApproval";
 import { personId, site } from "@/content/site";
 
 const path = "/services/mcp-servers";
@@ -29,22 +31,28 @@ const jsonLd = {
 
 const heading =
   "font-display text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]";
-const text = "text-[1.05rem] leading-relaxed text-ink-2";
+const big = "display text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink";
+const text = "text-[1.125rem] leading-relaxed text-ink-2";
 
 export default function McpServersPage() {
   const { mcpServers } = site;
 
   return (
-    <main id="main" className="page-col page-top">
+    <main id="main" className="col-wide page-top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      <div className="over-grid">
+      <div>
       <p className="label text-signal">{mcpServers.eyebrow}</p>
-      <h1 className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.6rem+3.4vw,5rem)] text-ink">{mcpServers.title}</h1>
-      <p className="prose-body mt-8 max-w-[40rem]">{mcpServers.intro}</p>
+      <h1 className="display mt-6 text-[clamp(2.4rem,1.4rem+3.2vw,4.6rem)] text-ink">{mcpServers.title}</h1>
+      <p className="prose-body mt-8">{mcpServers.intro}</p>
+      </div>
+      <TryApproval />
+      </div>
 
-      <div data-line="rule" className="mt-20 grid border-t border-rule min-[1200px]:grid-cols-2">
+      <div data-line="rule" className="near-text mt-24 grid border-t border-rule min-[1200px]:grid-cols-2">
         {mcpServers.sections.map((section, i) => (
           <section
             key={section.title}
@@ -62,25 +70,28 @@ export default function McpServersPage() {
       </div>
 
       <section aria-labelledby="mcp-work" className="mt-20">
-        <h2 id="mcp-work" className={heading}>
+        <h2 id="mcp-work" className={big}>
           {mcpServers.work.title}
         </h2>
         <p className={`mt-4 max-w-[40rem] ${text}`}>{mcpServers.work.intro}</p>
-        <ul className="mt-8 grid gap-10 min-[1200px]:grid-cols-2">
+        <ul className="mt-10">
           {mcpServers.work.items.map((item) => (
-            <li key={item.name}>
-              <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.name}</h3>
-              <p className={`mt-3 ${text}`}>{item.description}</p>
-              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base">
-                <a href={item.href} className="link" target="_blank" rel="noreferrer">
-                  Code<span className="sr-only"> for {item.name}</span>
-                </a>
-                <Link href={item.post} className="link">
+            <li key={item.name} data-line="rule" className="far-row">
+              <div>
+                <h3 className="display text-[clamp(2.2rem,1.2rem+3.6vw,4.4rem)] text-ink">{item.name}</h3>
+                <p className={`mt-5 max-w-[38rem] ${text}`}>{item.description}</p>
+              </div>
+              <p className="past-line flex flex-col items-start gap-1 text-[1.0625rem]">
+                <Link href={item.post} className="link inline-flex min-h-11 items-center">
                   How I built it<span className="sr-only">: {item.name}</span>
                 </Link>
+                <a href={item.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                  Code<span className="sr-only"> for {item.name}</span>
+                </a>
                 {item.listings.map((listing) => (
-                  <a key={listing.href} href={listing.href} className="link" target="_blank" rel="noreferrer">
-                    {listing.label}<span className="sr-only">: {item.name}</span>
+                  <a key={listing.href} href={listing.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                    {listing.label}
+                    <span className="sr-only">: {item.name}</span>
                   </a>
                 ))}
               </p>
@@ -90,16 +101,11 @@ export default function McpServersPage() {
       </section>
 
       <section aria-labelledby="mcp-questions" className="mt-20">
-        <h2 id="mcp-questions" className={heading}>
+        <h2 id="mcp-questions" className={big}>
           {mcpServers.questions.title}
         </h2>
-        <div className="mt-8">
-          {mcpServers.questions.items.map((item) => (
-            <div key={item.question} data-line="rule" className="border-t border-rule py-7">
-              <h3 className="font-display text-xl font-bold tracking-tight text-ink">{item.question}</h3>
-              <p className={`mt-3 ${text}`}>{item.answer}</p>
-            </div>
-          ))}
+        <div className="near-text mt-8">
+          <Questions name="mcp" level={3} items={mcpServers.questions.items} />
         </div>
       </section>
 
