@@ -88,14 +88,14 @@ export function Nerve() {
 
   const overlay = levels.length ? (
     <div className="gl-only absolute inset-0">
-      <p className="readout absolute top-[var(--readout-top)] -translate-x-full text-right whitespace-nowrap text-signal max-[899px]:hidden min-[900px]:top-[max(var(--readout-top),4.5rem)]"
-        style={{ left: cx - head - 20, "--readout-top": `${top - 58}px` } as React.CSSProperties}
+      <p className="readout absolute top-[var(--readout-top)] w-max -translate-x-full text-right text-signal max-[899px]:hidden min-[900px]:top-[max(var(--readout-top),4.5rem)]"
+        style={{ left: cx - head - 20, maxWidth: cx - head - 20, "--readout-top": `${top - 58}px` } as React.CSSProperties}
       >
         <span ref={readoutRef}>Signal · waiting</span>
       </p>
 
       {/* Phones: the level the signal has reached, large, in the clear space beside the head. */}
-      <p className="absolute top-[166px] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
+      <p className="absolute top-[10.4rem] left-[var(--gut)] max-w-[6.5rem] min-[900px]:hidden" aria-hidden="true">
         <span ref={bigRef} className="display block min-h-[1em] text-[2.25rem] whitespace-nowrap text-signal" />
         <span ref={captionRef} className="readout mt-2 block min-h-[1.4em] leading-snug text-ink-2" />
       </p>

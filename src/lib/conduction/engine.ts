@@ -492,7 +492,7 @@ export class Engine {
     let fig: F.Figure;
     switch (h.kind) {
       case "spine":
-        fig = F.spine(w, hgt, lx);
+        fig = F.spine(w, hgt, lx, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
         break;
       case "grid":
         fig = F.grid(w, hgt, lx, h.params.pole);

@@ -337,7 +337,8 @@ function nerves(i: number, y: number): Spot[][] {
     case "C2":
       return [skull(1, 0.76, -0.16, -1), skull(0.72, 0.78, -0.12, -1), skull(0.36, 0.8, -0.1, -1)];
     case "C3":
-      return [skull(1, 0.94, 0.62, 1), skull(0.62, 0.95, 0.5, 1), [[0.026, 0.03, 0.006], [0.031, 0.05, 0.016], [0.028, 0.068, 0.03]]];
+      // Only as far as the jaw. The face is felt through a nerve of the head, not the cord.
+      return [skull(1, 0.94, 0.72, 1), skull(0.62, 0.95, 0.8, 1), [[0.026, 0.03, 0.006], [0.031, 0.05, 0.016], [0.028, 0.068, 0.03]]];
     case "C4":
       return [
         [[0.028, 0.045, 0], [0.066, 0.064, 0], [0.108, 0.078, 0], [0.132, 0.102, 0.004]],
@@ -384,7 +385,8 @@ function nerves(i: number, y: number): Spot[][] {
   }
 }
 
-export function spine(w: number, h: number, lx: number): Figure {
+/** `text` is how much larger than usual the reader has set their text. */
+export function spine(w: number, h: number, lx: number, text = 1): Figure {
   const cx = w * 0.5;
   const gathers = joined(w, lx);
   // The person's height. They stand past the bottom of the stage, so the legs fade out at about the knee.
@@ -393,8 +395,8 @@ export function spine(w: number, h: number, lx: number): Figure {
   if (!gathers) {
     // On phones the controls sit in the space above. The head stays clear of them, and the hands stay on the stage.
     const crown = HEAD.ry - HEAD.y;
-    tall = Math.min(tall, (h - CONTROLS - 10) / (crown + 0.53));
-    yTop = Math.max(h * 0.3, CONTROLS + crown * tall);
+    tall = Math.min(tall, (h - CONTROLS * text - 10) / (crown + 0.53));
+    yTop = Math.max(h * 0.3, CONTROLS * text + crown * tall);
   }
   const main = new Path();
   if (gathers) enter(main, lx, cx, yTop - 18);
@@ -457,12 +459,12 @@ export function spine(w: number, h: number, lx: number): Figure {
         // Slow enough to see it travel, but all the way out before the signal leaves the figure.
         polys.push({ pts, z, turn: true, kind: KIND.nerve, width: n ? 0.9 : 1.15, trig: u, speed: Math.max(11, 1.15 / (1 - u)) });
       });
-      if (gathers && i >= 26) {
+      if (gathers && i === 27) {
         // The last roots draw in to the two strands that leave with the line.
         const strand = new Path().move(cx + side * 1.5, y);
         strand.cubic(cx + side * 4, y + (h - y) * 0.4, cx + side * JOIN, y + (h - y) * 0.5, cx + side * JOIN, h);
         // In step with the line, so all the tips reach the join together.
-        if (i === 27) polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
+        polys.push({ pts: strand.pts, kind: KIND.strand, width: 1, trig: u, speed: 1 / (1 - u) });
       }
     }
 
