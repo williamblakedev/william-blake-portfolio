@@ -1815,42 +1815,47 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 
 /* ---------- The line is broken (engine.ts) ---------- */
 
-/* Everything it feeds goes down with it, once and softly: no strobing. The hero's own controls stay up to say so. */
-html[data-power] :is(header:not(main *), footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
-  animation: power-out 0.34s ease-out both;
+/* The colour goes out of everything at once, and the blacks and whites fade to greys. Two sheets over the page do it: the first takes the colour, the second washes out what's left. Not backdrop-filter, which didn't show in Firefox or WebKit. */
+html[data-power]::before,
+html[data-power]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  animation: colour-out 0.4s ease-out both;
 }
 
-html[data-power="back"] :is(header:not(main *), footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
-  animation: power-back 1.1s ease-in-out both;
+html[data-power]::before {
+  background: #808080;
+  mix-blend-mode: saturation;
 }
 
-/* The hero's entrance stays in the list, or it would play again once the power is back. */
-html[data-power] [data-break] > .col-wide > .enter:not(:last-child) {
-  animation:
-    enter 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d, 0ms) both,
-    power-out 0.34s ease-out both;
+html[data-power]::after {
+  background: rgba(160, 160, 160, 0.3);
 }
 
-html[data-power="back"] [data-break] > .col-wide > .enter:not(:last-child) {
-  animation:
-    enter 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d, 0ms) both,
-    power-back 1.1s ease-in-out both;
+html[data-power="back"]::before,
+html[data-power="back"]::after {
+  animation: colour-back 1.4s ease-in-out both;
 }
 
-/* Its own backdrop would show as a pale band. */
-html[data-power="out"] header:not(main *) {
-  background: transparent;
-}
-
-@keyframes power-out {
-  to {
-    opacity: 0.09;
+@media print, (forced-colors: active) {
+  html[data-power]::before,
+  html[data-power]::after {
+    content: none;
   }
 }
 
-@keyframes power-back {
+@keyframes colour-out {
   from {
-    opacity: 0.09;
+    opacity: 0;
+  }
+}
+
+@keyframes colour-back {
+  to {
+    opacity: 0;
   }
 }
 

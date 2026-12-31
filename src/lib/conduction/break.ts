@@ -8,8 +8,8 @@ const smooth = (v: number) => v * v * (3 - 2 * v);
 
 /** Seconds of holding before it snaps, how long it stays broken, and how long it takes to mend. */
 const SNAP = 0.85;
-const REST = 1.7;
-const HELD = 3;
+const REST = 3.4;
+const HELD = 4.4;
 const MEND = 4.4;
 /** A click is not a hold. */
 const CLICK = 0.18;

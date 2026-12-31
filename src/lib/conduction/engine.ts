@@ -284,8 +284,6 @@ export class Engine {
   private gripAt = { x: 0, y: 0 };
   /** Someone has just broken the line by holding it, so letting go isn't a click on what's underneath. */
   private pulled = false;
-  /** The light in everything the line feeds: 1, or 0 while it's broken. */
-  private power = 1;
   private powerTimer = 0;
   /** The hero cable, for finding the pointer on it: points evenly spaced in t, radius, px per unit of t before the strand, and the strand's length. */
   private wire: { pts: number[]; r: number; rate: number; len: number } | null = null;
@@ -477,13 +475,13 @@ export class Engine {
     return found;
   }
 
-  /** The page's words and pictures go down with the line (globals.css). */
+  /** The page loses its colour with the line (globals.css). */
   private setPower(on: boolean) {
     const { dataset } = document.documentElement;
     if (on === (dataset.power !== "out")) return;
     clearTimeout(this.powerTimer);
     dataset.power = on ? "back" : "out";
-    if (on) this.powerTimer = window.setTimeout(() => delete dataset.power, 1100);
+    if (on) this.powerTimer = window.setTimeout(() => delete dataset.power, 1400);
   }
 
   private onClick = (e: MouseEvent) => {
@@ -697,10 +695,8 @@ export class Engine {
     const dt = Math.min(0.1, (clock - this.last) / 1000);
     this.broke.step(dt);
     this.last = clock;
-    // With reduced motion the line stays broken until asked, so the page has to stay lit.
-    const out = !this.reduced && this.broke.out;
-    this.setPower(!out);
-    this.power += ((out ? 0 : 1) - this.power) * (1 - Math.exp(-dt * (out ? 13 : 3.4)));
+    // With reduced motion the line stays broken until asked, so the page keeps its colour.
+    this.setPower(this.reduced || !this.broke.out);
     this.mouse.on += (this.mouse.target - this.mouse.on) * 0.08;
 
     for (const [h, l] of this.live) {
@@ -845,10 +841,10 @@ export class Engine {
     if (this.glow) gl.clearColor(0, 0, 0, 1);
     else gl.clearColor(...PAGE, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE, this.power);
+    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper, this.power);
+    if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper);
     else draw();
   }
 
