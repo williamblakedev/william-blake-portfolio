@@ -54,6 +54,7 @@ type Live = {
   scars?: string;
   /** The hero only: its words, which the loose fibres dim behind. */
   words?: number[][];
+  name?: number[];
 };
 
 const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
@@ -68,8 +69,8 @@ const HERO_LEAD = 64;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-/** The hero's loose fibres: what share of them, how many times each crosses the screen, and the size of their curls. */
-const TANGLE = { desk: { share: 0.5, turns: 1.5, curl: 60 }, phone: { share: 0.4, turns: 1.1, curl: 30 } };
+/** The hero's loose fibres: what share of them, how many times each crosses the screen, the size of their curls, and how long they hold out against the pull. */
+const TANGLE = { desk: { share: 0.35, turns: 1.4, curl: 60, hold: 1.5 }, phone: { share: 0.4, turns: 1.1, curl: 30, hold: 2.3 } };
 /** They're all in the line by the time this much of the hero has scrolled away. */
 const PULLED = 0.95;
 
@@ -113,8 +114,8 @@ function placed(rail: HTMLElement, el: HTMLElement) {
 }
 
 /** The hero's words, as left, top, right, bottom in its own px. Whichever set isn't showing at this width is left out. */
-function wordsIn(hero: HTMLElement): number[][] {
-  return [...hero.querySelectorAll<HTMLElement>("[data-words]")]
+function wordsIn(hero: HTMLElement, which: string): number[][] {
+  return [...hero.querySelectorAll<HTMLElement>(which)]
     .filter((el) => el.offsetWidth > 0)
     .map((el) => {
       let x = 0;
@@ -570,7 +571,8 @@ export class Engine {
       // On phones the cable starts behind the words, so it comes up slowly and is bright once past them.
       l.uniforms.uDawn = mobile ? 0.5 : 0.06;
       l.uniforms.uFront = -1;
-      l.words = wordsIn(h.el!);
+      l.words = wordsIn(h.el!, "[data-words]");
+      l.name = wordsIn(h.el!, ".display-name")[0];
       const pts = along(points, steps(0, 1, 100));
       const { at } = measured(pts);
       const r = l.uniforms.uR;
@@ -759,9 +761,12 @@ export class Engine {
           // They spring out of the cable as the page opens, then scrolling reels them in.
           const k = mobile ? TANGLE.phone : TANGLE.desk;
           const gone = clamp01(-r.top / (r.height * PULLED));
-          u.uTangle = [k.share, Math.max(gone ** 1.4, bloom), k.turns, k.curl];
+          u.uTangle = [k.share, Math.max(gone ** k.hold, bloom), k.turns, k.curl];
           // The tangle lags behind the page, so it's still on screen while it comes undone.
-          u.uField = [W / 2, r.height * 0.52 + r.top * 0.25, W * 0.5, r.height * 0.42];
+          // It hangs low and to the right, clear of the name, and settles round the line.
+          u.uField = [W * 0.6, r.height * 0.64 + r.top * 0.35, W * 0.46, r.height * 0.34];
+          const [nx, ny, nr, nb] = l.name ?? [0, 0, 0, 0];
+          u.uName = [r.left + nx, r.top + ny, r.left + nr, r.top + nb];
           u.uReel = [smooth(clamp01((-r.top / r.height - 0.2) / 0.4)), lineX, Math.max(H * HEAD_AT, r.bottom + HERO_LEAD), 0];
           "ABC".split("").forEach((id, i) => {
             const [x0, y0, x1, y1] = l.words?.[i] ?? [0, 0, 0, 0];

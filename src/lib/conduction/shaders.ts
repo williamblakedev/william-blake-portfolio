@@ -246,6 +246,7 @@ uniform vec4 uReel; // how far their place has moved from the cable to the line 
 uniform vec4 uWordsA;
 uniform vec4 uWordsB;
 uniform vec4 uWordsC;
+uniform vec4 uName; // the name, which they only quieten behind
 
 varying float vSide;
 varying float vHw;
@@ -256,6 +257,7 @@ varying float vNear;
 varying float vRing;
 varying float vLoose;
 varying float vDim;
+varying float vClose;
 varying vec4 vSeed;
 
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -353,6 +355,10 @@ void main() {
 
   float zn = clamp(f.z / max(uR, 1.0), -1.0, 1.0);
   float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
+  // Out in the tangle a few fibres are close, and most are far off.
+  vLoose = loose(t);
+  vClose = pow(hash(aSeed.y * 3.0 + aSeed.z + 13.0), 2.5);
+  core += 0.5 * vClose * vLoose;
   float hw = core + 3.5;
   vec2 s = f.xy + n * side * hw;
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
@@ -363,9 +369,8 @@ void main() {
   float ring = length(f.xy - uClickPos) - age * 720.0;
   vRing = exp(-ring * ring / 500.0) * exp(-age * 1.4) * step(0.0, age);
 
-  vLoose = loose(t);
   float words = max(over(uWordsA, f.xy), max(over(uWordsB, f.xy), over(uWordsC, f.xy)));
-  vDim = 1.0 - 0.88 * words * smoothstep(0.0, 0.3, vLoose);
+  vDim = 1.0 - max(0.88 * words, 0.6 * over(uName, f.xy)) * smoothstep(0.0, 0.3, vLoose);
   // A fibre that has gone into the line is the line: only what's still off it shows.
   if (hash(aSeed.x + aSeed.w * 3.0) < uTangle.x) vDim *= mix(1.0, smoothstep(0.0, 0.12, vLoose), min(uReel.x * 4.0, 1.0));
 
@@ -400,6 +405,7 @@ varying float vNear;
 varying float vRing;
 varying float vLoose;
 varying float vDim;
+varying float vClose;
 varying vec4 vSeed;
 
 void main() {
@@ -420,14 +426,14 @@ void main() {
   fadeIn *= mix(1.0, 0.25 + 0.75 * fadeIn, step(0.1, uDawn));
   // Out in the tangle it's the words' own place that dims a fibre, not how far along it is.
   fadeIn = max(fadeIn, vLoose);
-  // Alone in the dark a fibre needs more light than it does among the others.
-  vec3 col = uInk * (0.035 + 0.075 * depth) * (1.0 + 1.1 * vLoose) * (core + 0.25 * glow);
+  vec3 col = uInk * (0.035 + 0.075 * depth) * mix(1.0, 0.7 + 3.2 * vClose, vLoose) * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
   float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));
   float lit = smoothstep(-0.012, 0.012, past);
   col *= mix(0.45 - 0.3 * smoothstep(0.55, 0.85, vT), 1.0, lit);
   col += uAmber * pulse * lit * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
+  col *= mix(1.0, 0.65 + 0.5 * vClose, vLoose);
   // The signal runs out along every fibre at once.
   col += (uAmber * 0.3 * exp(-max(past, 0.0) * 9.0) + uHot * 0.4 * exp(-max(past, 0.0) * 60.0)) * lit * smoothstep(0.0, 0.18, uFront) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
   col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
