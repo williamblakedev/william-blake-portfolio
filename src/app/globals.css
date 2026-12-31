@@ -305,12 +305,23 @@ body {
 
 /* The record at the end of the home page. Tall enough for the line to go round a break. */
 .record-row {
-  min-height: 11rem;
+  min-height: max(13.5rem, 216px);
   align-items: center;
 }
 
-html[data-gl="off"] .needs-gl {
+html[data-gl="off"] [data-needs-gl] {
   display: none;
+}
+
+/* The figures stopped part way: the rows keep their place, but there's nothing to break. */
+html[data-gl="lost"] [data-needs-gl] .link {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  #record {
+    display: none;
+  }
 }
 
 /* A post, led by a large number. */

@@ -342,7 +342,7 @@ export const site = {
       none: "Some of this page is made to be broken. Start anywhere.",
       some: "Here's what happened each time.",
       tryIt: "Break it",
-      line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out. You can mend it at the top." },
+      line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It's still out." },
       reading: { name: "The lab report", did: "You misread" },
       cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That's how the exam finds the level." },
       pole: { name: "The power line", did: "You split the crossarm on pole", then: "The check went to look, and found it." },
