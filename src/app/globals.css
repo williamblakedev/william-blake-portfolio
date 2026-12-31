@@ -311,8 +311,7 @@ body {
   align-items: center;
 }
 
-html[data-gl="off"] [data-needs-gl],
-html:not([data-gl="off"]) [data-without-gl] {
+html[data-gl="off"] [data-needs-gl] {
   display: none;
 }
 
@@ -777,7 +776,7 @@ html:not([data-gl="on"]) .gl-room {
   inset-inline: 0;
   bottom: clamp(16px, 4vh, 40px);
   margin-inline: auto;
-  width: min(100% - 2 * var(--gut), 28rem);
+  width: min(100% - 2 * var(--gut), 35rem);
 }
 
 .approval {
@@ -786,6 +785,19 @@ html:not([data-gl="on"]) .gl-room {
   background: var(--bg-raise);
   padding: 1.1rem 1.25rem 1.25rem;
   box-shadow: 0 0 60px -20px rgba(255, 122, 46, 0.35);
+}
+
+/* The question is the biggest thing on the panel: it's the visitor's to answer. */
+.approval-ask {
+  margin-top: 0.9rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: clamp(1.3rem, 0.95rem + 0.95vw, 1.95rem);
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ink);
 }
 
 .approval-btn {
@@ -1179,7 +1191,7 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   }
 
   .toy-ask {
-    min-height: 11rem;
+    min-height: 0;
   }
 }
 
@@ -1550,6 +1562,20 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
     object-fit: cover;
     object-position: 100% 50%;
   }
+
+  /* Filmed at phone size: shown whole, like a phone on the page. */
+  .film.is-tall {
+    margin-inline: 0;
+    border-radius: 18px;
+  }
+
+  .film.is-tall video {
+    aspect-ratio: auto;
+  }
+
+  .film.is-tall + .film-btn {
+    margin-right: 0;
+  }
 }
 
 /* ---------- Dusk: the power line ---------- */
@@ -1792,6 +1818,34 @@ html:is(.translated-ltr, .translated-rtl) .name-light {
 @media print, (forced-colors: active) {
   .name-light {
     display: none;
+  }
+}
+
+/* ---------- The line is broken (engine.ts) ---------- */
+
+/* Everything it feeds goes down with it, once and softly: no strobing. The hero's own controls stay up to say so. */
+html[data-power] :is(header, footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
+  animation: power-out 0.34s ease-out both;
+}
+
+html[data-power="back"] :is(header, footer, main > section:not([data-break]), main > [data-break] > .col-wide > :not(:last-child)) {
+  animation: power-back 1.1s ease-in-out both;
+}
+
+/* Its own backdrop would show as a pale band. */
+html[data-power="out"] header {
+  background: transparent;
+}
+
+@keyframes power-out {
+  to {
+    opacity: 0.09;
+  }
+}
+
+@keyframes power-back {
+  from {
+    opacity: 0.09;
   }
 }
 

@@ -278,6 +278,13 @@ export class Engine {
   private order: StageHandle[] = [];
   private name = new NameLight();
   private broke: Break;
+  /** The piece of line someone took hold of, and how far along it. Its place in the whole can shift as stages come into view. */
+  /** Someone has just broken the line by holding it, so letting go isn't a click on what's underneath. */
+  private pulled = false;
+  private grip: { l: Live; along: number } | null = null;
+  /** The light in everything the line feeds: 1, or 0 while it's broken. */
+  private power = 1;
+  private powerTimer = 0;
   /** The hero cable, for finding the pointer on it: points evenly spaced in t, radius, px per unit of t before the strand, and the strand's length. */
   private wire: { pts: number[]; r: number; rate: number; len: number } | null = null;
   private last = 0;
@@ -320,10 +327,12 @@ export class Engine {
     this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
     window.addEventListener("pointermove", this.onMove, { passive: true });
     this.broke = new Break(reduced, (state) => {
+      if (state === "broken" && this.grip) this.pulled = true;
       for (const h of this.handles) if (h.kind === "hero") h.onBreak?.(state);
     });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     window.addEventListener("pointerup", this.onUp);
+    window.addEventListener("click", this.onClick, true);
     window.addEventListener("pointercancel", this.onUp);
     // The release never arrives if the window or a menu takes over.
     window.addEventListener("blur", this.onUp);
@@ -357,11 +366,14 @@ export class Engine {
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerdown", this.onDown);
     window.removeEventListener("pointerup", this.onUp);
+    window.removeEventListener("click", this.onClick, true);
     window.removeEventListener("pointercancel", this.onUp);
     window.removeEventListener("blur", this.onUp);
     window.removeEventListener("contextmenu", this.onUp);
     this.onUp();
     this.broke.reset();
+    clearTimeout(this.powerTimer);
+    delete document.documentElement.dataset.power;
     this.name.dispose();
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     window.removeEventListener("blur", this.onLeave);
@@ -433,11 +445,50 @@ export class Engine {
     return best < Math.max(r * 1.5, 44) ? Math.min(0.56, Math.max(0.14, at)) : null;
   }
 
+  /** The line below the hero, if this is on a stretch the signal has reached. */
+  private onLine(x: number, y: number) {
+    let best = this.phone.matches ? 18 : 24;
+    let found: { l: Live; along: number } | null = null;
+    for (const [h, l] of this.live) {
+      if (h.kind === "hero" || h.kind === "ending" || !l.path || !h.el) continue;
+      const r = h.el.getBoundingClientRect();
+      if (y < r.top || y > r.bottom) continue;
+      const { pts, at } = l.path;
+      const [px, py] = [x - r.left, y - r.top];
+      for (let i = 0; i < at.length - 1; i++) {
+        const [ax, ay] = [pts[i * 2], pts[i * 2 + 1]];
+        const [bx, by] = [pts[i * 2 + 2] - ax, pts[i * 2 + 3] - ay];
+        const k = clamp01(((px - ax) * bx + (py - ay) * by) / (bx * bx + by * by || 1));
+        const d = Math.hypot(px - ax - bx * k, py - ay - by * k);
+        const along = at[i] + (at[i + 1] - at[i]) * k;
+        if (d < best && along < l.head) [best, found] = [d, { l, along }];
+      }
+    }
+    return found;
+  }
+
+  /** The page's words and pictures go down with the line (globals.css). */
+  private setPower(on: boolean) {
+    const { dataset } = document.documentElement;
+    if (on === (dataset.power !== "out")) return;
+    clearTimeout(this.powerTimer);
+    dataset.power = on ? "back" : "out";
+    if (on) this.powerTimer = window.setTimeout(() => delete dataset.power, 1100);
+  }
+
+  private onClick = (e: MouseEvent) => {
+    // A key press has no detail, and always counts.
+    if (this.pulled && e.detail > 0 && (e.target as Element | null)?.closest(".pole-pick")) e.stopPropagation();
+    this.pulled = false;
+  };
+
   private onDown = (e: PointerEvent) => {
     // With time frozen the ring would never expand or fade; skip it.
     if (this.reduced) return;
-    const target = e.target as Element | null;
-    if (target?.closest("a, button, input, select, textarea, label")) return;
+    this.pulled = false;
+    const control = (e.target as Element | null)?.closest("a, button, input, select, textarea, label");
+    // The line runs down the nearest pole: a tap breaks the pole, and holding on breaks the line.
+    if (control && !control.matches(".pole-pick")) return;
     for (const h of this.handles) {
       if ((h.kind !== "hero" && h.kind !== "ending") || !h.el) continue;
       const r = h.el.getBoundingClientRect();
@@ -448,9 +499,16 @@ export class Engine {
           this.broke.press(at);
           // Holding would otherwise select the words nearby.
           document.documentElement.classList.add("is-holding");
+          this.grip = null;
+          return;
         }
       }
     }
+    const grip = e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onLine(e.clientX, e.clientY) : null;
+    if (!grip || !this.broke.idle) return;
+    this.grip = grip;
+    this.broke.press(0.4, (grip.l.base ?? 0) + grip.along);
+    document.documentElement.classList.add("is-holding");
   };
 
   private create(h: StageHandle): Live {
@@ -623,8 +681,13 @@ export class Engine {
     const t = this.now();
     const lineX = this.lineRef.getBoundingClientRect().left;
     const clock = performance.now();
-    this.broke.step(Math.min(0.1, (clock - this.last) / 1000));
+    const dt = Math.min(0.1, (clock - this.last) / 1000);
+    this.broke.step(dt);
     this.last = clock;
+    // With reduced motion the line stays broken until asked, so the page has to stay lit.
+    const out = !this.reduced && this.broke.out;
+    this.setPower(!out);
+    this.power += ((out ? 0 : 1) - this.power) * (1 - Math.exp(-dt * (out ? 13 : 3.4)));
     this.mouse.on += (this.mouse.target - this.mouse.on) * 0.08;
 
     for (const [h, l] of this.live) {
@@ -665,7 +728,7 @@ export class Engine {
           this.broke.trip(mobile ? 0.5 : 0.4);
         }
         const b = this.broke;
-        u.uBreak = [b.at, b.cut, b.splay, (u.uR as number) * (mobile ? 0.72 : 1)];
+        u.uBreak = [b.at, b.px === null ? b.cut : 0, b.px === null ? b.splay : 0, (u.uR as number) * (mobile ? 0.72 : 1)];
         this.name.shine(!(b.dark > 0 && b.relit <= 0));
         l.signal = 1;
         l.head = l.len + HERO_LEAD;
@@ -757,9 +820,10 @@ export class Engine {
     }
     this.light?.measure(H);
     this.follow(shown);
+    if (this.broke.px !== null && this.grip) this.broke.px = (this.grip.l.base ?? 0) + this.grip.along;
     for (const [h, info] of updates) h.onFrame?.(info);
     // The slowest devices go without.
-    this.light?.shine(this.quality > 0 && this.broke.dark <= this.broke.relit ? this.tip(shown) : null);
+    this.light?.shine(this.quality > 0 && !this.broke.out ? this.tip(shown) : null);
 
     const draw = () => this.draw(shown, cables, W, H, t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -767,19 +831,19 @@ export class Engine {
     if (this.glow) gl.clearColor(0, 0, 0, 1);
     else gl.clearColor(...PAGE, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
+    if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE, this.power);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper);
+    if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper, this.power);
     else draw();
   }
 
   private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
     const shared = { uRes: [W, H], uTime: t };
-    const { at, relit, dark } = this.broke;
+    const { at, px, relit, dark, cut, splay } = this.broke;
     // The dark runs in px from the break: first along the fibres, then the strand, then the page.
     const { rate, len } = this.wire ?? { rate: 1, len: 1 };
-    const fibres = (STRAND - at) * rate;
+    const fibres = px === null ? (STRAND - at) * rate : -px;
     const cableAt = (px: number) => (px < fibres ? at + px / rate : STRAND + ((px - fibres) / len) * (1 - STRAND));
     const out = dark > relit;
     for (const l of shown) {
@@ -791,7 +855,7 @@ export class Engine {
         ...l.uniforms,
         // The ending goes out whole, once the dark has run down to it.
         ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
-        uOut: out && l.uniforms.uFlow === 1 ? [cableAt(relit), cableAt(dark)] : [0, 0],
+        uOut: out && px === null && l.uniforms.uFlow === 1 ? [cableAt(relit), cableAt(dark)] : [0, 0],
         uMouse: [this.mouse.x, this.mouse.y],
         uMouseOn: this.mouse.on,
         uClickPos: [this.click.x, this.click.y],
@@ -802,7 +866,7 @@ export class Engine {
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0] };
+    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0], uSnap: px === null ? [0, 0, 0] : [px, cut * 13, splay] };
     for (const l of shown) {
       this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();

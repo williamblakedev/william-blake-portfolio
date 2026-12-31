@@ -22,7 +22,13 @@ export function Clinx() {
         </div>
         <Reading />
         <div className="col-wide over-line rise mt-[11vh]">
-          <Film name="clinx" title="Clinx" label={clinx.film} />
+          <div className="max-[899px]:hidden">
+            <Film name="clinx" title="Clinx" label={clinx.film} />
+          </div>
+          {/* Its own phone layout, so it can be read on one. */}
+          <div className="min-[900px]:hidden">
+            <Film name="clinx-phone" title="Clinx" label={clinx.film} w={780} h={1328} />
+          </div>
           <div className="film-notes">
             <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">{clinx.body}</p>
             <div>

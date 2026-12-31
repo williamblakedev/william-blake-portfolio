@@ -23,6 +23,7 @@ uniform float uHorizon; // px from the stage's top
 uniform vec2 uSun;      // where the light is strongest, px
 uniform float uNight;   // 0 dusk, 1 dark
 uniform float uTime;
+uniform float uPower; // 0 while the line is broken
 uniform vec3 uFloor; // the page's black, unless the glow is about to add it
 varying vec2 vAt;
 
@@ -65,7 +66,7 @@ void main() {
   c = mix(c, vec3(0.34, 0.075, 0.025) * (1.0 - 0.78 * uNight), smoothstep(-1.0, 1.0, vAt.y - far));
   c *= 1.0 - smoothstep(-0.7, 0.7, vAt.y - near);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 71.0) - 0.5) * 0.028 * smoothstep(0.02, 0.2, c.r);
-  gl_FragColor = vec4(max(c, 0.0) + uFloor, 1.0);
+  gl_FragColor = vec4(max(c, 0.0) * mix(0.05, 1.0, uPower) + uFloor, 1.0);
 }
 `;
 
@@ -130,11 +131,11 @@ export class Dusk {
     return [this.sky, this.bar];
   }
 
-  draw(s: Scene, res: readonly number[], time: number, floor: readonly number[]) {
+  draw(s: Scene, res: readonly number[], time: number, floor: readonly number[], power: number) {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
-    this.sky.use({ uRes: res, uOff: s.off, uSize: s.size, uHorizon: s.horizon, uSun: s.sun, uNight: s.night, uTime: time, uFloor: floor });
+    this.sky.use({ uRes: res, uOff: s.off, uSize: s.size, uHorizon: s.horizon, uSun: s.sun, uNight: s.night, uTime: time, uFloor: floor, uPower: power });
     this.quad.draw();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

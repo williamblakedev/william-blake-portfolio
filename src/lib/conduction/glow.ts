@@ -51,6 +51,7 @@ uniform sampler2D uGlow;
 uniform float uTick;
 uniform vec4 uPaper; // top, bottom, the line's x and the flare's height, in device px from the top left
 uniform float uOpen;
+uniform float uPower; // 0 while the line is broken
 uniform vec3 uScreen; // width, height, device px per CSS px
 varying vec2 vUv;
 
@@ -92,16 +93,17 @@ void main() {
     // Px inside the edge, measured across it.
     float d = (half_ - abs(at.x - uPaper.z)) / sqrt(1.0 + slope * slope);
     float in_ = f > 0.0 ? clamp(d + 0.5, 0.0, 1.0) : 0.0;
-    vec3 paper = vec3(0.945, 0.922, 0.875);
+    // Paper is only as bright as the light on it.
+    vec3 paper = vec3(0.945, 0.922, 0.875) * mix(0.06, 1.0, uPower);
     // The line runs on as ink.
     paper = mix(paper, vec3(0.91, 0.33, 0.04), clamp(light.r * 1.15, 0.0, 1.0));
     // It's still light at the edge.
     float hot = exp(-max(d, 0.0) / (26.0 * px));
-    paper = mix(paper, vec3(1.0, 0.66, 0.36), hot * 0.85);
+    paper = mix(paper, vec3(1.0, 0.66, 0.36), hot * 0.85 * uPower);
     // The glow outside comes up along the line, so it has no edge of its own.
     float rise = smoothstep(0.0, 0.5, min((at.y - uPaper.x) / uPaper.w * sqrt(uOpen), (uPaper.y - at.y) / uPaper.w));
     float near = rise * (exp(min(d, 0.0) / (46.0 * px)) + 0.6 * exp(min(d, 0.0) / (9.0 * px)));
-    c += vec3(1.0, 0.42, 0.13) * near * 0.5 * (1.0 - in_);
+    c += vec3(1.0, 0.42, 0.13) * near * 0.5 * uPower * (1.0 - in_);
     c = mix(c, paper, in_);
     sheet = in_;
   }
@@ -156,7 +158,7 @@ export class Glow {
   }
 
   /** `draw` paints the lines. Only light goes in the buffer; it's added to what's on screen at the end, with the page colour. */
-  render(draw: () => void, tick: number, width: number, height: number, dpr: number, paper: Paper | null) {
+  render(draw: () => void, tick: number, width: number, height: number, dpr: number, paper: Paper | null, power: number) {
     const { gl, base, mips } = this;
     base.bind();
     gl.clearColor(0, 0, 0, 1);
@@ -174,7 +176,7 @@ export class Glow {
     // Light adds to the sky behind it. Paper covers it.
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const p = paper ?? { top: 0, bottom: 0, line: 0, flare: 1, open: 0 };
-    this.out.use({ uTick: tick, uPaper: [p.top, p.bottom, p.line, p.flare].map((v) => v * dpr), uOpen: p.open, uScreen: [width, height, dpr] });
+    this.out.use({ uTick: tick, uPaper: [p.top, p.bottom, p.line, p.flare].map((v) => v * dpr), uOpen: p.open, uPower: power, uScreen: [width, height, dpr] });
     this.out.texture("uTex", 0, base.texture);
     this.out.texture("uGlow", 1, mips[0].texture);
     this.tri.draw();

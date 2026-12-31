@@ -35,7 +35,7 @@ export function Film({ name, label, title, w = 1440, h = 900 }: { name: string; 
 
   return (
     <div>
-      <div className="film">
+      <div className={`film ${h > w ? "is-tall" : ""}`}>
       <video
         ref={video}
         width={w}
