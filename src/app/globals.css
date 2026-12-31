@@ -402,6 +402,8 @@ html:not([data-gl="on"]) .gl-only {
 
 /* ---------- The line on every other page (PageLine.tsx) ---------- */
 
+/* Soft shapes are images here too: as CSS gradients they blocked a phone's first paint for up to 0.7 s. */
+
 .page-line {
   position: absolute;
   top: 0;
@@ -425,7 +427,7 @@ html:not([data-gl="on"]) .gl-only {
   width: 15px;
   /* LIT in PageLine.tsx */
   height: 1000px;
-  background: linear-gradient(90deg, transparent, rgba(255, 122, 46, 0.16) 35%, var(--signal) 46% 54%, rgba(255, 122, 46, 0.16) 65%, transparent);
+  background: url("/light/line-lit.png") 0 0 / 100% 100%;
   transform: scaleY(0);
   transform-origin: top;
 }
@@ -438,7 +440,7 @@ html:not([data-gl="on"]) .gl-only {
   width: 3px;
   height: 180px;
   border-radius: 2px;
-  background: linear-gradient(transparent, var(--signal-hot) 88%, #fff3e4);
+  background: url("/light/line-head.png") 0 0 / 100% 100%;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
@@ -450,7 +452,7 @@ html:not([data-gl="on"]) .gl-only {
   left: -7px;
   width: 15px;
   height: 8rem;
-  background: linear-gradient(var(--bg) 4rem, transparent);
+  background: url("/light/line-start.png") 0 0 / 100% 100%;
 }
 
 .page-line-reach {
