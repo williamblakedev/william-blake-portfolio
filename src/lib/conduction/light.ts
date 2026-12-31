@@ -65,8 +65,8 @@ function photo(_el: HTMLElement, layer: HTMLElement): Lit["place"] {
   return (dx, dy) => move(spill, dx, dy);
 }
 
-/** Corner radius of a lit panel: its edge light stops short of the corners. */
-const CORNER = 6;
+/** Corner radius of a lit panel (.lit-edge's inset). Panels are square, so the light runs right into the corners. */
+const CORNER = 0;
 
 /** A framed panel: the edge catches the light, and a little spills onto the face. */
 function panel(_el: HTMLElement, layer: HTMLElement): Lit["place"] {

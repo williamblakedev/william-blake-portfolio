@@ -13,7 +13,7 @@ export function Tool() {
         <div className="film-notes">
           <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">{tool.body}</p>
           <p className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            <a href="/isncsci" className="approval-btn is-yes inline-flex items-center">
+            <a href="/isncsci" className="go">
               {tool.cta}
             </a>
             <a href={site.conduction.nerve.href} className="link inline-flex min-h-11 items-center text-base" target="_blank" rel="noreferrer">

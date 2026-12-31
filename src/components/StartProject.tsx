@@ -19,7 +19,7 @@ export function StartProject({ steps = false }: { steps?: boolean }) {
         </ol>
       ) : null}
       {/* Where the line ends. */}
-      <a href={mailto} data-line-end="button" className="approval-btn is-yes mt-10 inline-flex items-center">
+      <a href={mailto} data-line-end="link" className="go mt-10">
         {services.cta.label}
       </a>
       <CopyEmail className="mt-5" withAddress />

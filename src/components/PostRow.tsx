@@ -22,10 +22,10 @@ export function PostRow({ post, level }: { post: Post; level: 2 | 3 }) {
         <p className="mt-4 text-[1.125rem] leading-relaxed text-ink-2">{post.description}</p>
       </div>
       <div className="past-line readout leading-relaxed text-ink-3">
-        <p>
+        <p className="text-ink-2">
           <time dateTime={post.published}>{formatDate(post.published)}</time>
         </p>
-        <p className="mt-2">{post.tags.join(" / ")}</p>
+        <p className="mt-2">{post.tags.join(", ")}</p>
       </div>
     </article>
   );

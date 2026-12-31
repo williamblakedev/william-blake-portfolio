@@ -9,7 +9,7 @@ export function Services() {
   return (
     <section id="services" aria-labelledby="services-title">
         <div className="near-text">
-        <p className="label text-signal">{services.eyebrow}</p>
+        <p className="label text-ink-2">{services.eyebrow}</p>
         <h1 id="services-title" className="display mt-6 max-w-[18ch] text-[clamp(2.4rem,1.4rem+3.4vw,5rem)] text-ink">
           {services.title}
         </h1>
@@ -28,7 +28,7 @@ export function Services() {
                     <span className="mt-4 block font-display text-[1.375rem] font-semibold tracking-tight text-ink first-letter:uppercase [font-variation-settings:'wdth'_108]">{rest}</span>
                   </h2>
                   <p className="mt-4 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{offer.description}</p>
-                  <p className="readout mt-5 text-ink-3">{offer.examples.join("  /  ")}</p>
+                  <p className="readout mt-5 text-ink-3">{offer.examples.join(", ")}</p>
                   {"link" in offer && (
                     <p className="mt-5 text-[1.0625rem]">
                       <Link href={offer.link.href} className="link">

@@ -27,19 +27,19 @@ export function Quiz() {
   };
 
   return (
-    <div className="toy" data-light="panel" role="group" aria-label={quiz.title}>
-      <p className="label flex justify-between gap-4 text-ink-2">
+    <div className="toy" role="group" aria-label={quiz.title}>
+      <p className="label flex justify-between gap-4 text-ink">
         <span>{quiz.title}</span>
-        <span className="readout">{`${done ? quiz.questions.length : at + 1}/${quiz.questions.length}`}</span>
+        <span className="text-ink-2">{`${done ? quiz.questions.length : at + 1} of ${quiz.questions.length}`}</span>
       </p>
       <div key={at} className="toy-in toy-ask mt-4">
         <p ref={line} tabIndex={-1} className="outline-none font-display text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] leading-[1.15] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
           {done ? <span key="end">{quiz.ends[score]}</span> : <span key="ask">{q.ask}</span>}
         </p>
         {done ? null : (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1">
             {q.answers.map((a, i) => (
-              <button key={a} type="button" className="toy-pick" aria-disabled={picked !== null} data-mark={picked === null ? undefined : i === q.right ? "right" : i === picked ? "wrong" : "off"} onClick={() => pick(i)}>
+              <button key={a} type="button" className="pick is-large" aria-disabled={picked !== null} data-mark={picked === null ? undefined : i === q.right ? "right" : i === picked ? "wrong" : "off"} onClick={() => pick(i)}>
                 {a}
               </button>
             ))}

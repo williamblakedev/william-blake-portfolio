@@ -6,7 +6,7 @@ export const alt = "William Blake — Software Engineer, Applied AI";
 
 export default function OpenGraphImage() {
   return shareImage({
-    kicker: "Software Engineer · Applied AI · Auckland",
+    kicker: "Software engineer, applied AI, Auckland",
     title: site.name,
     line: "Building LLM agents, apps and data pipelines.",
     photo: site.headshot.src.replace("/images/", ""),

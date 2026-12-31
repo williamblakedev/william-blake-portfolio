@@ -46,7 +46,7 @@ export function Grid() {
     scan.style.height = `${box.h}px`;
     scan.dataset.fault = p.fault ? "1" : "0";
     scan.dataset.side = f.mobile && at > 1 ? "left" : "right";
-    tagRef.current.textContent = `Pole ${at + 1} · ${p.fault ? "split crossarm" : "clear"}`;
+    tagRef.current.textContent = `Pole ${at + 1}: ${p.fault ? "split crossarm" : "clear"}`;
   }, []);
 
   const { elRef, sectionRef, handleRef, layout } = useStage("grid", { onFrame });
@@ -70,13 +70,10 @@ export function Grid() {
   const fault = poles?.findIndex((p) => p.fault) ?? -1;
 
   return (
-    <section id="grid" ref={sectionRef} aria-labelledby="grid-title" data-chapter={`${c.index} ${c.name}`} className="dusk relative">
+    <section id="grid" ref={sectionRef} aria-labelledby="grid-title" data-chapter={c.org} className="dusk relative">
       <div ref={elRef} className="dusk-stage">
         <div className="col-wide dusk-head">
-          <p className="label flex items-baseline gap-3 text-signal">
-            <span className="readout">{c.index}</span>
-            <span>{c.name}</span>
-          </p>
+          <p className="org">{c.org}</p>
           <h2 id="grid-title" className="display mt-5 text-[clamp(2.1rem,1.2rem+3.2vw,4.8rem)] text-ink">
             {c.title}
           </h2>
@@ -125,7 +122,7 @@ export function Grid() {
           <div className="max-w-[31rem]">
             <p className="text-base leading-normal text-ink min-[900px]:text-[1.1875rem]">{c.body}</p>
             <p className="mt-3 text-[0.95rem] text-ink-2">
-              {c.org} <span className="text-ink-3">·</span> {c.role} <span className="text-ink-3">·</span> <span className="whitespace-nowrap">{c.dates}</span>
+              {c.role}, <span className="whitespace-nowrap">{c.dates}</span>
             </p>
             <p className="readout gl-room mt-3 text-ink-2">{c.tryIt}</p>
           </div>

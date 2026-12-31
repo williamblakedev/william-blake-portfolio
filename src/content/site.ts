@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2026-12-31", about: "2026-12-31", services: "2026-12-31", mcpServers: "2026-12-30", isncsci: "2026-12-30", clinx: "2026-12-31" },
+  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2026-12-30", clinx: "2026-12-31" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
@@ -31,7 +31,7 @@ export const site = {
       kind: "work",
       role: "Graduate Software Engineer",
       org: "Dimension Software",
-      dates: "Sep 2026 — Present",
+      dates: "Sep 2026 to now",
       proof: { value: "A yes", label: "is needed before anything on the live platform changes." },
       summary:
         "Applied AI on a live platform: the tools, limits and evaluations that let an AI agent read from and act on real systems, plus full-stack feature work.",
@@ -47,7 +47,7 @@ export const site = {
       kind: "work",
       role: "R&D Lead Engineer (AUT Capstone)",
       org: "Health New Zealand / Te Whatu Ora · final-year capstone, alongside study",
-      dates: "Jul 2025 — Jun 2026",
+      dates: "Jul 2025 to Jun 2026",
       image: "/images/health-nz.jpg",
       imageAlt:
         "William Blake with the Health New Zealand spinal cord injury assessment team",
@@ -66,13 +66,13 @@ export const site = {
       kind: "work",
       role: "Digital Systems Engineer (Summer Internship)",
       org: "Top Energy Ltd",
-      dates: "Nov 2025 — Feb 2026",
+      dates: "Nov 2025 to Feb 2026",
       image: "/images/top-energy.png",
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
       proof: { value: "95%", label: "accuracy and recall finding faults in photos of power poles." },
       summary:
-        "Built cloud data and ML workflows on Azure against real infrastructure — including a production fault-detection model on pole imagery.",
+        "Built cloud data and ML workflows on Azure against real infrastructure, including a production fault-detection model on pole imagery.",
       points: [
         "Shipped a pole-imagery fault-detection model at 95% accuracy and recall, replacing days of manual work.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
@@ -83,14 +83,14 @@ export const site = {
       kind: "education",
       role: "Bachelor of Computer and Information Sciences",
       org: "Auckland University of Technology",
-      dates: "Jul 2023 — Jun 2026",
+      dates: "Jul 2023 to Jun 2026",
       image: "/images/william-grad.jpg",
       imageAlt:
         "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate",
       imagePosition: "center center",
       proof: { value: "3 years", label: "of study, finished while leading the Health New Zealand project." },
       summary:
-        "Software engineering across Python, Java, SQL and TypeScript — building working systems, not just completing labs.",
+        "Software engineering across Python, Java, SQL and TypeScript: building working systems, not just completing labs.",
       points: [
         "Advanced courses in AI and ML, data science and project management.",
         "Member of the AUT Computer Science & Engineering Association.",
@@ -106,7 +106,7 @@ export const site = {
       description:
         "A full-stack pub quiz that writes its questions live with OpenAI, with scoring, saved games and multi-user flows.",
       stack: ["React", "TypeScript", "Tailwind", "Supabase", "OpenAI API"],
-      role: "Team of 4 — I designed the frontend, including the dashboard and button interactions.",
+      role: "Team of 4. I designed the frontend, including the dashboard and button interactions.",
       href: "https://github.com/rafaelmarcoo/trivia-on-tap",
     },
     {
@@ -116,7 +116,7 @@ export const site = {
       description:
         "An MCP server that classifies spinal cord injury exams. An AI assistant passes in the scores and a tested algorithm works out the result, so the model never does the maths. Missing or invalid scores come back as errors, not guesses. For education and software testing, not clinical use.",
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
-      role: "Solo — the MCP interface and input checks, around the Praxis Spinal Cord Institute's algorithm.",
+      role: "Solo. The MCP interface and input checks, around the Praxis Spinal Cord Institute's algorithm.",
       href: "https://github.com/williamblakedev/isncsci-mcp",
       demo: "/isncsci",
     },
@@ -127,7 +127,7 @@ export const site = {
       description:
         "Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Upload your own anonymised report, or try a sample. Tested on synthetic reports only.",
       stack: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Claude API", "MCP"],
-      role: "Solo — architecture, pipeline, review screens and evaluation.",
+      role: "Solo. Architecture, pipeline, review screens and evaluation.",
       href: "https://github.com/williamblakedev/Clinx",
       demo: "/clinx",
     },
@@ -135,7 +135,7 @@ export const site = {
   // The home page: one line of light that becomes each piece of work.
   conduction: {
     hero: {
-      kicker: "Software engineer · Applied AI · Auckland",
+      kicker: "Software engineer, applied AI, Auckland",
       line: "I build AI, then try to break it.",
       now: "LLM agents, apps and data pipelines, in use at Dimension Software and Health New Zealand.",
       hint: "Click to send a pulse. Hold to",
@@ -149,11 +149,9 @@ export const site = {
       line: "I turn something messy into software people can use.",
     },
     nerve: {
-      index: "02",
-      name: "The nerve",
-      org: "Health New Zealand · Te Whatu Ora",
+      org: "Health New Zealand / Te Whatu Ora",
       role: "R&D Lead Engineer, AUT capstone",
-      dates: "Jul 2025 — Jun 2026",
+      dates: "Jul 2025 to Jun 2026",
       title: "Twenty-eight levels. No room to be roughly right.",
       body: [
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
@@ -163,7 +161,7 @@ export const site = {
         title: "The exam sheet in use",
         film: "Recording: choosing example scores on the exam sheet, and the injury level and body chart changing to match",
         body: "The exam as a working page: change a score, and the level, the grade and the body follow. Made-up scores, for education only.",
-        cta: "Try the exam sheet",
+        cta: "Try the exam",
       },
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That's the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
@@ -173,11 +171,9 @@ export const site = {
       photoCaption: "With the Health NZ spinal cord injury assessment team.",
     },
     grid: {
-      index: "03",
-      name: "The grid",
       org: "Top Energy",
       role: "Digital Systems Engineer, summer internship",
-      dates: "Nov 2025 — Feb 2026",
+      dates: "Nov 2025 to Feb 2026",
       title: "Reading faults off a photo of a pole.",
       body: "Top Energy runs the lines across Northland. Checking photos of its poles for faults was days of manual work, so I built a model on Azure that does it.",
       stat: "accuracy and recall on pole-imagery fault detection",
@@ -186,11 +182,9 @@ export const site = {
       mendPole: "Mend pole",
     },
     systems: {
-      index: "01",
-      name: "The interface",
       org: "Dimension Software",
       role: "Graduate Software Engineer",
-      dates: "Sep 2026 — now",
+      dates: "Sep 2026 to now",
       title: "Giving AI the keys, carefully.",
       body: [
         "At Dimension I built an MCP plugin that lets Claude change a live platform. Every change is previewed, needs a yes and can be rolled back. It's now in use beyond the engineering team.",
@@ -202,6 +196,8 @@ export const site = {
       demo: {
         label: "Demo: approve or reject what Claude asks to do",
         asks: "Claude is asking you",
+        answered: "Your answer",
+        stopped: "Stopped by the server",
         logTitle: "Your log",
         // Under the demo on the services page.
         note: "A demo with made-up requests. The pattern is the one I build at work: nothing changes without a yes.",
@@ -258,7 +254,7 @@ export const site = {
       ],
     },
     clinx: {
-      label: "Clinx · Open source · Live demo",
+      label: "Clinx, open source with a live demo",
       title: ["Lab report in,", "data out."],
       cta: "Try Clinx",
       body: "Clinx shows where every value came from, and asks a person when one might be wrong.",
@@ -369,7 +365,6 @@ export const site = {
     },
   },
   aboutPage: {
-    eyebrow: "About",
     title: "William Blake, software engineer in Auckland.",
     intro:
       "I'm a software engineer in Auckland, New Zealand, working across applied AI and full-stack development. Online I'm williamblakedev. I like taking something messy, like a scanned lab report, a photo of a power pole or a paper form, and turning it into software people can use.",
@@ -410,7 +405,7 @@ export const site = {
     },
   },
   services: {
-    eyebrow: "Freelance · AI systems & automation",
+    eyebrow: "Freelance AI systems and automation",
     title: "AI that knows your business and works in your tools.",
     intro:
       "I set up the AI layer for small teams: Claude connected to your systems through MCP servers, skills that teach it how you work, and data structured so it can use it. Safe by default: nothing changes without your approval.",
@@ -477,7 +472,6 @@ export const site = {
     },
   },
   mcpServers: {
-    eyebrow: "Freelance · MCP servers",
     title: "Custom MCP servers for New Zealand businesses.",
     intro:
       "An MCP server is the piece that lets an AI assistant like Claude or ChatGPT use your own systems: look up an order, check a job, draft an update. I'm a software engineer in Auckland and I build them for small teams, with limits on what the assistant can touch.",

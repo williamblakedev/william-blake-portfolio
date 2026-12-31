@@ -31,10 +31,10 @@ export function Nerve() {
       for (let i = 0; i < levels.length; i++) if (levels[i].u <= limit + 1e-4) at = i;
       const text =
         cut !== null
-          ? `Cut below ${levels[cut].label} · no signal past it`
+          ? `Cut below ${levels[cut].label}, no signal past it`
           : at < 0
             ? ""
-            : `Signal · ${levels[at].label}`;
+            : `Signal at ${levels[at].label}`;
       if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
       const big = at < 0 ? "" : levels[at].label;
       if (bigRef.current && bigRef.current.textContent !== big) bigRef.current.textContent = big;
@@ -109,7 +109,7 @@ export function Nerve() {
             <span
               key={l.label}
               data-i={i}
-              className="readout tick rounded-sm bg-bg/75 pl-1 absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
+              className="readout tick bg-bg/75 pl-1 absolute -translate-x-full -translate-y-1/2 pr-1 text-ink-3 transition-colors duration-300 data-[lit=1]:text-ink-2"
               style={{ left: cx - 16, top: l.y }}
             >
               {l.label}
@@ -132,7 +132,7 @@ export function Nerve() {
       />
       {hover !== null ? (
         <span
-          className="readout pointer-events-none absolute -translate-y-1/2 rounded-sm bg-bg/80 px-2 py-1 text-ink"
+          className="readout pointer-events-none absolute -translate-y-1/2 bg-bg/80 px-2 py-1 text-ink"
           style={{ left: cx + 18, top: (levels[hover].y + levels[hover + 1].y) / 2 }}
         >
           {cut === hover ? "Click to heal" : `Cut below ${levels[hover].label}`}
@@ -149,24 +149,24 @@ export function Nerve() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="readout h-11 w-11 rounded-full min-[900px]:h-8 min-[900px]:w-8 border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 cursor-pointer disabled:cursor-default disabled:opacity-30"
             aria-label="Move the injury up one level"
             disabled={cut === 0}
             onClick={() => applyCut(cut === null ? 11 : Math.max(0, cut - 1))}
           >
-            ↑
+            Up
           </button>
-          <span className="readout min-w-[4.75rem] text-center min-[1100px]:min-w-[7.5rem] text-ink" aria-live="polite">
+          <span className="readout min-w-[5.25rem] text-center text-ink" aria-live="polite">
             {cut === null ? "None" : `Below ${levels[cut].label}`}
           </span>
           <button
             type="button"
-            className="readout h-11 w-11 rounded-full min-[900px]:h-8 min-[900px]:w-8 border border-rule-strong text-ink transition-colors hover:border-signal disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 cursor-pointer disabled:cursor-default disabled:opacity-30"
             aria-label="Move the injury down one level"
             disabled={cut === levels.length - 2}
             onClick={() => applyCut(cut === null ? 11 : Math.min(levels.length - 2, cut + 1))}
           >
-            ↓
+            Down
           </button>
         </div>
         {cut !== null ? (
@@ -181,8 +181,6 @@ export function Nerve() {
   return (
     <Chapter
       id="nerve"
-      index={c.index}
-      name={c.name}
       org={c.org}
       role={c.role}
       dates={c.dates}
@@ -193,7 +191,7 @@ export function Nerve() {
       overlay={overlay}
       pin
     >
-      <p className="rise gl-only mt-10 max-w-[34rem] border-l border-signal pl-5 text-base leading-relaxed text-ink">
+      <p className="rise gl-only mt-10 max-w-[34rem] text-[1.125rem] leading-relaxed text-ink">
         {c.tryIt}
       </p>
       <Stack items={c.stack} />

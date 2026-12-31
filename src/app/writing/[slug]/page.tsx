@@ -61,13 +61,11 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <article>
-        <p className="readout text-ink-3">
+        <p className="readout flex flex-wrap gap-x-6 gap-y-1 text-ink-2">
           <Link href="/writing" className="text-signal hover:text-signal-hot">
             Writing
           </Link>
-          {" · "}
           <time dateTime={post.published}>{formatDate(post.published)}</time>
-          {" · "}
           <Link href="/about" rel="author" className="hover:text-ink">
             By {site.name}
           </Link>
@@ -84,7 +82,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
       </article>
       {more.length > 0 ? (
         <aside aria-labelledby="more-writing" data-line="rule" className="mt-20 max-w-[42rem] border-t border-rule pt-10">
-          <h2 id="more-writing" className="label text-ink-2">
+          <h2 id="more-writing" className="label text-ink">
             More writing
           </h2>
           <ul className="mt-6 space-y-6">

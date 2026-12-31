@@ -13,5 +13,5 @@ export function generateStaticParams() {
 export default async function PostImage({ params }: { params: Promise<{ slug: string }> }) {
   const post = getPost((await params).slug);
   if (!post) notFound();
-  return shareImage({ kicker: `Writing · ${formatDate(post.published)}`, title: post.title, line: `${site.name} · williamblake.dev` });
+  return shareImage({ kicker: `Writing, ${formatDate(post.published)}`, title: post.title, line: `${site.name}, williamblake.dev` });
 }

@@ -9,7 +9,7 @@ import { useStage } from "./Root";
 function HeroLink() {
   const { demo } = site.conduction.hero;
   return (
-    <a href={demo.href} className="link mt-3 inline-flex min-h-11 items-center text-base">
+    <a href={demo.href} className="link is-quiet mt-3 inline-flex min-h-11 items-center text-base">
       {demo.label}
     </a>
   );
@@ -76,14 +76,14 @@ export function Hero() {
         </div>
 
         <div
-          className="enter absolute bottom-[6%] left-0 flex items-center gap-x-4 max-[899px]:flex-col max-[899px]:items-start"
+          className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
-          <a href="#work" className="label group flex min-h-11 items-center gap-3 text-ink-2 transition-colors hover:text-ink">
-            <span className="block h-px w-10 bg-signal transition-all group-hover:w-16" aria-hidden="true" />
+          <a href="#work" className="hero-go group">
             Follow the line
+            <span className="hero-go-line" aria-hidden="true" />
           </a>
-          <span className="readout gl-room flex min-h-11 items-center gap-[0.6em] text-ink-3">
+          <span className="readout gl-room flex min-h-11 items-center gap-[0.3em] text-ink-3">
             {state === "whole" ? <span className="hidden motion-safe:[@media(hover:hover)]:inline">{hero.hint}</span> : null}
             <span className="sr-only" role="status">
               {state === "broken" ? hero.broken : state === "mended" ? hero.mended : ""}

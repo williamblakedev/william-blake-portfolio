@@ -30,7 +30,7 @@ export function LatestWriting() {
                       </ViewTransition>
                     </Link>
                   </h3>
-                  <p className="readout mt-4 text-ink-3">
+                  <p className="readout mt-4 text-ink-2">
                     <time dateTime={post.published}>{formatDate(post.published)}</time>
                   </p>
                 </div>
