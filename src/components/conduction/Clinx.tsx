@@ -10,7 +10,7 @@ export function Clinx() {
       <Rail />
       <div className="col-text">
         <p className="label rise text-signal">{clinx.label}</p>
-        <h2 id="clinx-title" className="display rise sweep mt-6 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
+        <h2 id="clinx-title" data-lit="text" className="display rise mt-6 text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink">
           {clinx.title}
         </h2>
         <p className="rise prose-body mt-8">{project.description}</p>
@@ -26,7 +26,7 @@ export function Clinx() {
       </div>
       {/* Opaque, so the line runs in behind the screenshot and out below it. */}
       <figure className="col-wide relative mt-14">
-        <a href="/clinx#/reports/scan" className="rise block border border-rule-strong bg-bg transition-colors hover:border-signal">
+        <a href="/clinx#/reports/scan" data-lit="panel" className="rise block border border-rule-strong bg-bg transition-colors hover:border-signal">
           <Image
             src={clinx.image}
             alt={clinx.imageAlt}

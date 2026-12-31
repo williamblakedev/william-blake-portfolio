@@ -1,6 +1,7 @@
 import * as F from "./figures";
 import { link, Mesh, Program } from "./gl";
 import { Glow } from "./glow";
+import type { Light, Signal } from "./light";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
 
 export type StageKind = "hero" | "rail" | "spine" | "grid" | "systems" | "terminal";
@@ -33,6 +34,8 @@ type Live = {
   signal: number;
   /** Length of the main line, where the signal is along it, and how much line came before, in px. */
   len: number;
+  /** The main line's points, and how far along it each one is. */
+  path: { pts: number[]; at: Float32Array } | null;
   head: number;
   base: number | null;
 };
@@ -49,10 +52,25 @@ const HERO_LEAD = 64;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-function pathLength(pts: number[]) {
-  let total = 0;
-  for (let i = 2; i < pts.length; i += 2) total += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-  return total;
+function measured(pts: number[]) {
+  const at = new Float32Array(pts.length / 2);
+  for (let i = 1; i < at.length; i++) {
+    at[i] = at[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]);
+  }
+  return { pts, at };
+}
+
+/** The point `d` px along a measured line. */
+function pointAt({ pts, at }: { pts: number[]; at: Float32Array }, d: number): [number, number] {
+  let lo = 0;
+  let hi = at.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (at[mid] <= d) lo = mid;
+    else hi = mid;
+  }
+  const k = clamp01((d - at[lo]) / (at[hi] - at[lo] || 1));
+  return [pts[lo * 2] + (pts[hi * 2] - pts[lo * 2]) * k, pts[lo * 2 + 1] + (pts[hi * 2 + 1] - pts[lo * 2 + 1]) * k];
 }
 
 function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
@@ -199,6 +217,7 @@ export class Engine {
     private handles: Set<StageHandle>,
     private lineRef: HTMLElement,
     private reduced: boolean,
+    private light: Light | null,
   ) {
     const gl = canvas.getContext("webgl2", {
       alpha: false,
@@ -249,6 +268,8 @@ export class Engine {
     window.removeEventListener("blur", this.onLeave);
     for (const l of this.live.values()) this.drop(l);
     this.live.clear();
+    this.light?.dispose();
+    this.light = null;
     this.glow?.dispose();
     this.glow = null;
     this.lines.dispose();
@@ -295,7 +316,7 @@ export class Engine {
   };
 
   private create(h: StageHandle): Live {
-    const l: Live = { mesh: null, strand: null, uniforms: {}, w: -1, h: -1, lx: -1, signal: 0, len: 0, head: 0, base: null };
+    const l: Live = { mesh: null, strand: null, uniforms: {}, w: -1, h: -1, lx: -1, signal: 0, len: 0, path: null, head: 0, base: null };
     if (h.kind === "hero") l.mesh = heroMesh(this.gl, this.fibres, this.segments);
     this.live.set(h, l);
     return l;
@@ -312,7 +333,8 @@ export class Engine {
       points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
       l.uniforms.uR = Math.min(hgt * (mobile ? 0.07 : 0.085), 84);
       const strand = strandPoly(points);
-      l.len = pathLength(strand.pts);
+      l.path = measured(strand.pts);
+      l.len = l.path.at[l.path.at.length - 1];
       l.strand?.dispose();
       l.strand = lineMesh(this.gl, [strand]);
       return;
@@ -335,7 +357,8 @@ export class Engine {
         fig = F.rail(w, hgt, lx);
     }
     l.fig = fig;
-    l.len = pathLength(fig.polys.find((p) => p.kind === F.KIND.main)!.pts);
+    l.path = measured(fig.polys.find((p) => p.kind === F.KIND.main)!.pts);
+    l.len = l.path.at[l.path.at.length - 1];
     l.mesh?.dispose();
     l.mesh = lineMesh(this.gl, fig.polys);
     h.onLayout?.(fig.anchors, { w, h: hgt });
@@ -386,6 +409,20 @@ export class Engine {
       if (prev && prev.base !== null) l.base = prev.base + prev.len;
       l.base ??= 0;
     });
+  }
+
+  /** Where the bright tip is on screen: on the last stage it has reached. */
+  private tip(stages: readonly Live[]): Signal | null {
+    for (let i = stages.length - 1; i >= 0; i--) {
+      const { path, head, len, uniforms } = stages[i];
+      if (!path || head <= 0) continue;
+      // A cut line stops the signal just short of the gap, as in the shader.
+      const cut = (uniforms.uCut as number | undefined) ?? 1;
+      const [x, y] = pointAt(path, Math.min(head, len, cut < 0.999 ? cut * len - 8 : len));
+      const [left, top] = uniforms.uOff as number[];
+      return { x: left + x, y: top + y };
+    }
+    return null;
   }
 
   private frame() {
@@ -483,8 +520,11 @@ export class Engine {
       shown.push(l);
       updates.push([h, { signal: l.signal, visible: true, mobile }]);
     }
+    this.light?.measure(H);
     this.follow(shown);
     for (const [h, info] of updates) h.onFrame?.(info);
+    // The slowest devices go without.
+    this.light?.shine(this.quality > 0 ? this.tip(shown) : null, mobile);
 
     const draw = () => this.draw(shown, heroes, W, H, t);
     if (this.glow) {

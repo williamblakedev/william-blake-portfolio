@@ -483,6 +483,124 @@ html:not([data-gl="on"]) .gl-only {
   }
 }
 
+/*
+  Light from the signal (light.ts). The layers sit on finished text and
+  pictures, and only their position or opacity changes. The soft shapes are
+  images because Chrome stalls for about 0.1 s the first time it draws one as
+  a CSS gradient.
+*/
+[data-lit] {
+  position: relative;
+}
+
+.lit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.lit-layer.is-on {
+  opacity: 1;
+}
+
+.lit-layer span {
+  display: block;
+}
+
+.lit-copy {
+  position: absolute;
+  inset: 0;
+  color: var(--signal);
+}
+
+.lit-layer .lit-word {
+  display: inline;
+}
+
+.lit-word::before {
+  content: attr(data-t);
+}
+
+.lit-layer > .lit-copy .lit-word {
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* The window starts on the heading's corner, and its mask is centred there. */
+.lit-pool {
+  --rx: 1150px;
+  --ry: 210px;
+  position: absolute;
+  top: calc(-1 * var(--ry));
+  left: calc(-1 * var(--rx));
+  width: calc(2 * var(--rx));
+  height: calc(2 * var(--ry));
+  overflow: clip;
+  -webkit-mask: url("/light/mask.png") 0 0 / 100% 100%;
+  mask: url("/light/mask.png") 0 0 / 100% 100%;
+  will-change: transform;
+}
+
+.lit-pool > .lit-copy {
+  inset: auto;
+  top: var(--ry);
+  left: var(--rx);
+  will-change: transform;
+}
+
+.lit-edge,
+.lit-spill {
+  position: absolute;
+  inset: -1px;
+  overflow: clip;
+}
+
+.lit-edge {
+  padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.lit-blob {
+  position: absolute;
+  top: -300px;
+  left: -620px;
+  width: 1240px;
+  height: 600px;
+  will-change: transform;
+}
+
+.lit-edge .lit-blob {
+  background: url("/light/edge.png") 0 0 / 100% 100%;
+}
+
+.lit-spill .lit-blob {
+  background: url("/light/spill.png") 0 0 / 100% 100%;
+}
+
+@media (max-width: 899px) {
+  .lit-pool {
+    --rx: 340px;
+    --ry: 140px;
+  }
+
+  .lit-blob {
+    top: -180px;
+    left: -300px;
+    width: 600px;
+    height: 360px;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .lit-layer {
+    display: none;
+  }
+}
+
 /* A post's title travels from the list to the top of its page. */
 ::view-transition-group(.title) {
   animation-duration: 0.5s;
