@@ -332,8 +332,13 @@ const SIDE: Spot[] = (
   ] as [number, number][]
 ).map(([x, y]) => stand([x, y, 1.5]));
 
-/** Where T3 to T12 are tested, down the front of the chest and belly. */
-const CHEST = [23.9, 26.2, 28.4, 30.2, 32.3, 34.5, 36.9, 39.1, 41.6, 45.2];
+// Where the exam tests each level comes from ASIA's Key Sensory Points guide.
+const NIPPLES = 26.2;
+const BREASTBONE = 30.2;
+const NAVEL = 39.1;
+const GROIN = 45.2;
+/** T3 to T12, down the front of the chest and belly. T7 to T9 split the way from the foot of the breastbone to the navel in quarters. */
+const CHEST = [23.9, NIPPLES, (NIPPLES + BREASTBONE) / 2, BREASTBONE, ...[1, 2, 3].map((q) => BREASTBONE + ((NAVEL - BREASTBONE) * q) / 4), NAVEL, (NAVEL + GROIN) / 2, GROIN];
 /** Half the width of the trunk at a height, just inside its outline. */
 const trunk = (y: number) => 7 + 1.6 * Math.exp(-(((y - 27) / 5.5) ** 2)) + 0.9 * Math.exp(-(((y - 47) / 6) ** 2));
 
@@ -379,12 +384,12 @@ function nerves(i: number): Spot[][] {
       return [arm(1, [11.3, 23, 1.4], [13.4, 28, 1.5], [15.6, 33, 1.8], [18.3, 38, 2], [20.6, 42.4, 2.2], [22.6, 45.4, 2.6], [24.3, 47.1, 3])];
     case "C7":
       return [
-        arm(2, [11, 23.8, 1], [13, 29, 0.8], [14.7, 33.4, 1.4], [17.2, 38.4, 1.6], [19.7, 43.2, 2], [21.7, 47.6, 2.4], [23, 51.8, 2.8]),
+        arm(2, [11, 23.8, 1], [13, 29, 0.8], [14.7, 33.4, 1.4], [17.2, 38.4, 1.6], [19.7, 43.2, 2], [21.5, 47.6, 2.4], [22.7, 51.2, 2.8]),
         arm(2, [11.1, 23.6, 1.4], [13.2, 29, 1.4], [15.1, 33.4, 1.8], [17.7, 38.4, 2], [20.2, 43.2, 2.4], [22.6, 47.8, 2.8], [24.5, 51, 3]),
       ];
     case "C8":
       return [
-        arm(3, [10.6, 24.6, 0.8], [12.1, 29.4, 0], [13.2, 33.2, 0], [15.4, 38.4, 0.8], [18, 43.6, 1.6], [19.3, 47.6, 2], [19.9, 51.2, 2.4]),
+        arm(3, [10.6, 24.6, 0.8], [12.1, 29.4, 0], [13.2, 33.2, 0], [15.4, 38.4, 0.8], [18, 43.6, 1.6], [19.2, 47.6, 2], [19.8, 50.8, 2.4]),
         arm(3, [10.8, 24.4, 1], [12.4, 29.4, 0.6], [13.7, 33.4, 0.8], [16.1, 38.4, 1.2], [18.7, 43.4, 1.8], [20.5, 47.8, 2.2], [21.4, 51.8, 2.6]),
       ];
     case "T1":
@@ -392,9 +397,11 @@ function nerves(i: number): Spot[][] {
     case "T2":
       return [[[1.8, y + 0.2, -0.6], [5, 19.2, -0.8], [8, 22, 0.2], [10, 24.7, 1.4]]];
     case "L1":
-      return [[[1.8, y + 0.8, -0.2], [5.4, 37.4, 0], [8, 42, 1.4], [7, 46.4, 3.6], [3.8, 50.3, 4.6]]];
+      // Halfway between the points for T12 and L2.
+      return [[[1.8, y + 0.8, -0.2], [5.4, 37.4, 0], [8, 42, 1.4], [7.2, 47, 3.6], [4.1, 51.4, 4.6]]];
     case "L2":
-      return [femoral([4.2, 55, 4], [2.9, 59.2, 4]).map(stand)];
+      // Halfway from the groin to the inner knee.
+      return [femoral([4.3, 54.6, 4], [3.4, 57.5, 4]).map(stand)];
     case "L3":
       return [femoral([4.4, 57, 4], [3.4, 64, 3.6], [1.2, 69.8, 2.8]).map(stand)];
     case "L4":
@@ -402,7 +409,7 @@ function nerves(i: number): Spot[][] {
     case "L5":
       return [sciatic(4.3, [4.5, 60, -3.8], [4.4, 67, -2.8], [5.1, 72.6, -0.6], [5.1, 79, 1], [3.8, 88, 1.8], [3, 94.6, 2.2], [4.6, 98.2, 3]).map(stand)];
     case "S1":
-      return [sciatic(3.8, [3.9, 60, -4], [3.6, 68, -3.4], [3.6, 77, -3.4], [3.1, 87, -2.8], [3, 94, -2.2], [3.6, 97.6, -1.6]).map(stand)];
+      return [sciatic(3.8, [3.9, 60, -4], [3.6, 68, -3.4], [3.6, 77, -3.4], [3.1, 87, -2.8], [3.2, 94, -2.2], [4.3, 97, -1.6]).map(stand)];
     case "S2":
       return [sciatic(3.3, [3.2, 61, -4.2], [3.1, 71.2, -3.6]).map(stand)];
     case "S3":
