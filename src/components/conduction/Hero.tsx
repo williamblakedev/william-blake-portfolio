@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { site } from "@/content/site";
+import type { BreakState } from "@/lib/conduction/break";
 import { useStage } from "./Root";
 
 function HeroLink() {
@@ -13,13 +15,15 @@ function HeroLink() {
 }
 
 export function Hero() {
-  const { elRef } = useStage("hero");
+  const [state, setState] = useState<BreakState>("whole");
+  const { elRef, handleRef } = useStage("hero", { onBreak: setState });
   const { hero } = site.conduction;
 
   return (
     <section
       ref={elRef}
       aria-labelledby="hero-name"
+      data-break={state}
       className="relative min-h-[640px] overflow-hidden"
       style={{ height: "100svh" }}
     >
@@ -35,7 +39,7 @@ export function Hero() {
         >
           William
           <br />
-          Blake<span className="text-signal">.</span>
+          Blake<span className="hero-dot text-signal">.</span>
         </h1>
 
         {/* Desktop: the statement sits above the line column, where the cable is clear. */}
@@ -43,10 +47,10 @@ export function Hero() {
           className="enter absolute top-[19%] right-0 hidden w-[calc(var(--stage-w)*0.62)] min-[900px]:block"
           style={{ "--d": "700ms" } as React.CSSProperties}
         >
-          <p className="font-serif text-[clamp(1.4rem,1.1rem+0.9vw,2.1rem)] leading-[1.25] text-balance text-ink">
+          <p className="font-serif text-[clamp(1.4rem,1.1rem+0.9vw,max(2.1rem,min(1.55vw,2.75vh)))] leading-[1.25] text-balance text-ink">
             {hero.line}
           </p>
-          <p className="mt-5 text-[clamp(1.1rem,1rem+0.35vw,1.35rem)] leading-normal text-ink">{hero.now}</p>
+          <p className="mt-5 text-[clamp(1.1rem,1rem+0.35vw,max(1.35rem,min(0.95vw,1.7vh)))] leading-normal text-ink">{hero.now}</p>
           <HeroLink />
         </div>
 
@@ -60,14 +64,36 @@ export function Hero() {
         </div>
 
         <div
-          className="enter absolute bottom-[6%] left-0 flex items-center gap-4"
+          className="enter absolute bottom-[6%] left-0 flex items-center gap-x-4 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
           <a href="#work" className="label group flex items-center gap-3 text-ink-2 transition-colors hover:text-ink">
             <span className="block h-px w-10 bg-signal transition-all group-hover:w-16" aria-hidden="true" />
             Follow the line
           </a>
-          <span className="readout gl-only hidden text-ink-3 [@media(hover:hover)]:inline">{hero.hint}</span>
+          <span className="readout gl-only flex min-h-11 items-center gap-[0.6em] text-ink-3">
+            {state === "whole" ? <span className="hidden motion-safe:[@media(hover:hover)]:inline">{hero.hint}</span> : null}
+            <span className="sr-only" role="status">
+              {state === "broken" ? hero.broken : state === "mended" ? hero.mended : ""}
+            </span>
+            {/* The button says what happened, rather than hiding, so the keyboard keeps its place. With reduced motion the line stays broken until asked. */}
+            <button
+              type="button"
+              className={`link min-h-11 cursor-pointer motion-reduce:first-letter:uppercase [@media(hover:none)]:first-letter:uppercase ${state === "whole" ? "" : "motion-safe:cursor-default motion-safe:no-underline"}`}
+              onClick={() => {
+                if (handleRef.current) handleRef.current.params.trip = true;
+              }}
+            >
+              {state === "whole" ? hero.breakLabel : null}
+              {state === "broken" ? (
+                <>
+                  <span className="motion-reduce:hidden">{hero.broken}</span>
+                  <span className="motion-safe:hidden">{hero.mendLabel}</span>
+                </>
+              ) : null}
+              {state === "mended" ? hero.mended : null}
+            </button>
+          </span>
         </div>
       </div>
     </section>

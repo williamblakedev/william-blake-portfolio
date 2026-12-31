@@ -19,7 +19,8 @@
   /* Layout. --vw is the real viewport width without the scrollbar (set in JS). */
   --vw: 100vw;
   --gut: clamp(20px, 4vw, 56px);
-  --cw: min(calc(var(--vw) - 2 * var(--gut)), 1360px);
+  /* Past about 1950px the column grows with the screen, as long as there's height for it. */
+  --cw: min(calc(var(--vw) - 2 * var(--gut)), max(1360px, min(70vw, 125vh)));
   --cx0: calc((var(--vw) - var(--cw)) / 2);
   --text-w: calc(var(--cw) * 0.42);
   --stage-gap: calc(var(--cw) * 0.03);
@@ -28,7 +29,7 @@
   --line-x: calc(var(--stage-l) + var(--stage-w) / 2);
 
   /* The hero name. It stops growing with the column, so it never reaches the tagline. */
-  --name-size: clamp(3.6rem, 13.2vw, 12.6rem);
+  --name-size: clamp(3.6rem, 13.2vw, max(12.6rem, min(10.37vw, 18.5vh)));
 }
 
 @media (max-width: 899px) {
@@ -957,6 +958,48 @@ html:not([data-gl="on"]) .gl-only {
 
 .lit-spill.is-photo {
   inset: 0;
+}
+
+/* The cable's light on the hero name (name.ts). */
+.name-light {
+  position: absolute;
+  inset: 0;
+  white-space: pre;
+  color: #ffa869;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.4s ease;
+}
+
+.name-light::before {
+  content: attr(data-t);
+}
+
+html:is(.translated-ltr, .translated-rtl) .name-light {
+  display: none;
+}
+
+@media print, (forced-colors: active) {
+  .name-light {
+    display: none;
+  }
+}
+
+/* The full stop is lit by the line, so it goes out with it. */
+.hero-dot {
+  transition: color 0.5s ease;
+}
+
+[data-break="broken"] .hero-dot {
+  color: var(--ink-3);
+  transition-duration: 0.12s;
+}
+
+.is-holding {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* The strips sit on the panel's border and stop at its rounded corners (CORNER in light.ts). */

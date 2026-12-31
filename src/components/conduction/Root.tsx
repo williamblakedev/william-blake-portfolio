@@ -132,18 +132,20 @@ export type StageLayout = { anchors: Anchors; w: number; h: number };
  */
 export function useStage(
   kind: StageKind,
-  options: { nodes?: readonly { id: string; slow?: boolean }[]; onFrame?: (f: FrameInfo) => void } = {},
+  options: { nodes?: readonly { id: string; slow?: boolean }[]; onFrame?: (f: FrameInfo) => void; onBreak?: StageHandle["onBreak"] } = {},
 ) {
   const handles = useContext(StageContext);
   const elRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const handleRef = useRef<StageHandle | null>(null);
   const frameRef = useRef(options.onFrame);
+  const breakRef = useRef(options.onBreak);
   const [layout, setLayout] = useState<StageLayout | null>(null);
   const { nodes } = options;
 
   useEffect(() => {
     frameRef.current = options.onFrame;
+    breakRef.current = options.onBreak;
   });
 
   useEffect(() => {
@@ -156,6 +158,7 @@ export function useStage(
       nodes,
       onLayout: (anchors, size) => setLayout({ anchors, ...size }),
       onFrame: (f) => frameRef.current?.(f),
+      onBreak: (state) => breakRef.current?.(state),
     };
     handleRef.current = handle;
     handles.add(handle);

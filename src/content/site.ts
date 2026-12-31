@@ -134,7 +134,11 @@ export const site = {
       kicker: "Software engineer · Applied AI · Auckland",
       line: "I build AI, then try to break it.",
       now: "LLM agents, apps and data pipelines, in use at Dimension Software and Health New Zealand.",
-      hint: "Move through the line. Click to send a pulse.",
+      hint: "Click to send a pulse. Hold to",
+      breakLabel: "break the line",
+      mendLabel: "mend the line",
+      broken: "Broken.",
+      mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
     thesis: {

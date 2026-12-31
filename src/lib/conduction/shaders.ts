@@ -95,6 +95,7 @@ uniform float uHead; // px along the main line: below 0 not here yet, past the e
 uniform float uBase; // px of line before this figure, so the shimmer runs on unbroken
 uniform vec2 uLead; // where the line fades in out of a cable, or away into one
 uniform float uCut;
+uniform vec2 uOut; // px along the whole line with no light in it
 uniform float uTime;
 uniform float uOpacity;
 uniform float uFault;
@@ -172,6 +173,16 @@ void main() {
     col += uHot * heat * (1.2 * litCore + 1.0 * litGlow);
   }
 
+  if (isMain && uOut.y > uOut.x) {
+    float along = uBase + vU * vLen;
+    float back = uOut.x - along;
+    // The light comes back to a point, like the signal's own tip.
+    float tip = smoothstep(0.0, 34.0, back);
+    float shape = step(0.0, back) * mix(1.0 - smoothstep(vCore * tip, vCore * tip + 0.8, px), 1.0, tip * tip);
+    col *= 1.0 - 0.88 * (1.0 - shape) * step(along, uOut.y);
+    col += uHot * shape * exp(-max(back, 0.0) / 110.0) * (core + glow);
+  }
+
   col += uHot * pen * (core + glow) * 0.7;
 
   // One request on its way to a server, or waiting at the gate for a person.
@@ -222,8 +233,10 @@ uniform float uMouseOn;
 uniform vec2 uClickPos;
 uniform float uClickT;
 uniform float uSeg;
+uniform vec4 uBreak; // where along it, how far apart the ends are, how far the fibres spread, cable radius there
 uniform float uBlur; // px of softness for a fibre well out of focus. 0 turns depth off
-uniform float uStrand; // px: above 0 these are the few thick strands in front, this wide
+uniform float uFocus; // how far along the cable is sharpest
+uniform float uSoft; // 1 while the whole cable is still coming into focus
 
 varying float vBlur;
 varying float vSide;
@@ -264,9 +277,16 @@ vec3 fibre(float t) {
   vec2 p = uOff + c + n * r * cos(ang);
   float z = r * sin(ang);
 
+  // Round a break the fibres spread, each to the side it was on there, and leave an eye in the middle.
+  float gb = (t - uBreak.x) / 0.085;
+  float there = cos(aSeed.x * 6.2831 + uBreak.x * (4.0 + aSeed.z * 3.0) + uTime * (0.1 + 0.08 * aSeed.w));
+  float way = there / sqrt(there * there + 0.03);
+  p += n * way * uBreak.z * uBreak.w * exp(-gb * gb) * (0.45 + 1.1 * aSeed.w * aSeed.w);
+
   vec2 dm = p - uMouse;
   float dl = length(dm);
-  float push = uMouseOn * 46.0 * exp(-dl * dl / 19600.0) * smoothstep(0.0, 0.25, env);
+  // The pointer lets go of a cable that's coming apart.
+  float push = uMouseOn * max(0.0, 1.0 - 3.0 * uBreak.z) * 46.0 * exp(-dl * dl / 19600.0) * smoothstep(0.0, 0.25, env);
   p += (dl > 0.001 ? dm / dl : vec2(0.0)) * push;
   return vec3(p, z);
 }
@@ -285,12 +305,9 @@ void main() {
   float zn = clamp(f.z / max(uR, 1.0), -1.0, 1.0);
   float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
   // In focus towards the front of the bend. The back of the cable, and the end nearest the viewer, fall out of it.
-  float nearEnd = 1.0 - smoothstep(0.0, 0.42, t);
-  vBlur = uBlur * envelope(t) * clamp(0.75 * smoothstep(0.35, -1.0, zn) + 1.5 * nearEnd * nearEnd, 0.0, 2.0);
-  if (uStrand > 0.0) {
-    core = uStrand * (0.75 + 0.5 * aSeed.w) * (0.75 + 0.25 * zn) * envelope(t);
-    vBlur *= 0.6;
-  }
+  float off = smoothstep(0.0, 1.0, abs(uFocus - t) / (t < uFocus ? 0.44 : 0.7));
+  float soft = 0.75 * smoothstep(0.35, -1.0, zn) + 1.5 * off * off;
+  vBlur = uBlur * mix(envelope(t), 0.8, 0.5 * uSoft) * clamp(soft + 1.8 * uSoft, 0.0, 2.4);
   float hw = core + 3.5 + vBlur;
   vec2 s = f.xy + n * side * hw;
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
@@ -317,7 +334,8 @@ uniform float uConv;
 uniform float uFront; // the signal has passed everything above this t. Below 0 it's all live
 uniform float uDawn; // how far along the fibres reach full brightness
 uniform float uFlow; // 1 towards the line, -1 away from it
-uniform float uStrand;
+uniform vec4 uBreak;
+uniform vec2 uOut; // no light between these two, along the cable
 uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
@@ -365,20 +383,24 @@ void main() {
   col += uHot * vRing * (core + glow) * (uFlow > 0.0 ? 1.4 : 0.3);
   // Where the fibres converge they stack additively; scale them back, then let
   // them go. By the end only the strand drawn with the line's own shader is left.
-  float tail = smoothstep(0.62, 0.97, vT);
-  if (uStrand > 0.0) {
-    // A dark, solid strand: it hides the light behind it and catches some along its edges.
-    float front = smoothstep(-0.05, 0.45, vZ);
-    float gone = 1.0 - smoothstep(0.5, 0.8, vT);
-    float soft = 0.7 + vBlur;
-    float body = 1.0 - smoothstep(vCore - soft, vCore + soft, px);
-    float across = clamp(vSide * vHw / max(vCore, 0.5), -1.0, 1.0);
-    float rim = pow(abs(across), 3.0) * (across < 0.0 ? 1.0 : 0.45);
-    vec3 lightOn = uInk * 0.1 * rim + uAmber * rim * (0.34 + 1.5 * pulse * lit + 0.5 * vNear) + uHot * vRing * rim;
-    float a = body * front * gone * fadeIn * uOpacity;
-    gl_FragColor = vec4(lightOn * a, a * 0.85);
-    return;
+  if (uOut.y > uOut.x) {
+    float ahead = vT + 0.04 * ragged * step(uBreak.x + 0.05, uOut.x) * (1.0 - smoothstep(0.7, 0.95, vT));
+    float dark = step(uOut.x, ahead) * (1.0 - smoothstep(uOut.y - 0.01, uOut.y, vT));
+    col *= 1.0 - 0.86 * dark;
+    // The light coming back leads with a bright edge.
+    float back = uOut.x - ahead;
+    col += uHot * 0.5 * step(uBreak.x, vT) * step(0.0, back) * exp(-back * 26.0) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
   }
+  if (uBreak.y > 0.0) {
+    // Each fibre parts by its own amount, and joins up again in its own time.
+    float own = fract(vSeed.y * 9.1 + vSeed.z * 4.7);
+    float gap = smoothstep(own * 0.7, own * 0.7 + 0.3, uBreak.y) * (0.012 + 0.05 * fract(vSeed.x * 5.3 + vSeed.w * 8.9));
+    float far = abs(vT - uBreak.x) - gap;
+    float live = vT < uBreak.x ? 1.0 : 0.25;
+    col += (uHot * exp(-max(far, 0.0) * 170.0) + uAmber * 0.5 * exp(-max(far, 0.0) * 40.0)) * live * smoothstep(0.0, 0.02, gap) * (core + 0.7 * glow) * 0.8;
+    col *= smoothstep(-0.002, 0.001, far);
+  }
+  float tail = smoothstep(0.62, 0.97, vT);
   col *= mix(1.0, uConv, tail) * (1.0 - smoothstep(0.86, 0.985, vT));
 
   gl_FragColor = vec4(col * fadeIn * uOpacity, 1.0);
