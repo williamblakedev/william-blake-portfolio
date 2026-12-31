@@ -177,7 +177,7 @@ function lineMesh(gl: WebGL2RenderingContext, polys: F.Poly[]) {
   );
 }
 
-function cableMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
+function cableMesh(gl: WebGL2RenderingContext, fibres: number, seg: number, outer = false) {
   const verts = fibres * (seg + 1) * 2;
   const pos = new Float32Array(verts * 2);
   const seed = new Float32Array(verts * 4);
@@ -185,7 +185,8 @@ function cableMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
   let v = 0;
   let ix = 0;
   for (let f = 0; f < fibres; f++) {
-    const s = [Math.random(), Math.random(), Math.random(), Math.random()];
+    // Outer ones are spread round the outside, so whichever side faces the viewer is in front of everything.
+    const s = [outer ? (f + 0.5 * Math.random()) / fibres : Math.random(), outer ? 1 : Math.random(), Math.random(), Math.random()];
     const base = v;
     for (let i = 0; i <= seg; i++) {
       for (const side of [-1, 1]) {
@@ -211,6 +212,9 @@ function cableMesh(gl: WebGL2RenderingContext, fibres: number, seg: number) {
   );
 }
 
+/** Thick strands in front of the fibres. */
+const STRANDS = 7;
+
 /** Where a cable gives way to the plain line, as t on its curve. */
 const STRAND = 0.7;
 
@@ -232,6 +236,9 @@ export class Engine {
   private cable: Program;
   /** The fibres, shared by the hero and the ending: only their curves differ. */
   private fibreMesh: Mesh;
+  /** PROTOTYPE: ?depth=0 off, 1 focus falloff, 2 falloff and front strands. */
+  private depth = Number(new URLSearchParams(location.search).get("depth") ?? 0);
+  private strandMesh: Mesh | null = null;
   private live = new Map<StageHandle, Live>();
   private raf = 0;
   private disposed = false;
@@ -277,6 +284,7 @@ export class Engine {
     this.fibres = this.phone.matches ? 90 : 200;
     this.segments = this.phone.matches ? 160 : 320;
     this.fibreMesh = cableMesh(gl, this.fibres, this.segments);
+    if (this.depth > 1) this.strandMesh = cableMesh(gl, STRANDS, this.segments, true);
     window.addEventListener("pointermove", this.onMove, { passive: true });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onLeave);
@@ -309,6 +317,7 @@ export class Engine {
     for (const l of this.live.values()) l.mesh?.dispose();
     this.live.clear();
     this.fibreMesh.dispose();
+    this.strandMesh?.dispose();
     this.light?.dispose();
     this.light = null;
     this.glow?.dispose();
@@ -638,7 +647,8 @@ export class Engine {
     const shared = { uRes: [W, H], uTime: t };
     for (const l of shown) {
       if (!cables.has(l)) continue;
-      this.cable.use({
+      const deep = this.quality > 1 && this.glow ? this.depth : 0;
+      const values = {
         ...COLOURS,
         ...shared,
         ...l.uniforms,
@@ -648,8 +658,18 @@ export class Engine {
         uClickT: this.click.t,
         uSeg: this.segments,
         uConv: 5 / this.fibres,
-      });
+        uBlur: deep ? (this.phone.matches ? 4 : 7) : 0,
+        uStrand: 0,
+      };
+      this.cable.use(values);
       this.fibreMesh.draw();
+      if (deep > 1 && this.strandMesh) {
+        const { gl } = this;
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        this.cable.use({ ...values, uStrand: this.phone.matches ? 2.2 : 3.6 });
+        this.strandMesh.draw();
+        gl.blendFunc(gl.ONE, gl.ONE);
+      }
     }
     // Every line stage shares one program, so set all of its values each time.
     const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFault: 0, uFade: 1, uAxis: 0, uTurn: 0, uLead: [-1, 0], uFlight: [-1, 0, 0, 0] };

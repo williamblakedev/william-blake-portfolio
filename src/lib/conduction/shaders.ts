@@ -222,7 +222,10 @@ uniform float uMouseOn;
 uniform vec2 uClickPos;
 uniform float uClickT;
 uniform float uSeg;
+uniform float uBlur; // px of softness for a fibre well out of focus. 0 turns depth off
+uniform float uStrand; // px: above 0 these are the few thick strands in front, this wide
 
+varying float vBlur;
 varying float vSide;
 varying float vHw;
 varying float vCore;
@@ -281,7 +284,14 @@ void main() {
 
   float zn = clamp(f.z / max(uR, 1.0), -1.0, 1.0);
   float core = 0.32 + 0.28 * (zn * 0.5 + 0.5);
-  float hw = core + 3.5;
+  // In focus towards the front of the bend. The back of the cable, and the end nearest the viewer, fall out of it.
+  float nearEnd = 1.0 - smoothstep(0.0, 0.42, t);
+  vBlur = uBlur * envelope(t) * clamp(0.75 * smoothstep(0.35, -1.0, zn) + 1.5 * nearEnd * nearEnd, 0.0, 2.0);
+  if (uStrand > 0.0) {
+    core = uStrand * (0.75 + 0.5 * aSeed.w) * (0.75 + 0.25 * zn) * envelope(t);
+    vBlur *= 0.6;
+  }
+  float hw = core + 3.5 + vBlur;
   vec2 s = f.xy + n * side * hw;
   gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
 
@@ -307,10 +317,12 @@ uniform float uConv;
 uniform float uFront; // the signal has passed everything above this t. Below 0 it's all live
 uniform float uDawn; // how far along the fibres reach full brightness
 uniform float uFlow; // 1 towards the line, -1 away from it
+uniform float uStrand;
 uniform vec3 uInk;
 uniform vec3 uAmber;
 uniform vec3 uHot;
 
+varying float vBlur;
 varying float vSide;
 varying float vHw;
 varying float vCore;
@@ -322,9 +334,12 @@ varying vec4 vSeed;
 
 void main() {
   float px = abs(vSide) * vHw;
-  float core = 1.0 - smoothstep(vCore - 0.6, vCore + 0.6, px);
-  float glow = exp(-px * px / 7.0);
+  // Out of focus, the same light is spread over a wider ribbon.
+  float core = (1.0 - smoothstep(vCore - 0.6, vCore + 0.6 + vBlur, px)) * vCore / (vCore + 0.5 * vBlur);
+  float glow = exp(-px * px / (7.0 + vBlur * vBlur * 0.3)) / (1.0 + 0.2 * vBlur);
   float depth = 0.5 + 0.5 * vZ;
+  // Pulses keep their light when soft, like lamps out of focus. The plain fibres sink back.
+  float sunk = 1.0 / (1.0 + 0.16 * vBlur);
 
   // Pulses ride every fibre towards the page, faster on some than others.
   float sp = 0.05 + 0.07 * vSeed.z;
@@ -336,7 +351,7 @@ void main() {
   float fadeIn = smoothstep(0.0, uDawn, vT);
   // A long dawn is there to keep words readable, so it stays dim for longer.
   fadeIn *= mix(1.0, 0.25 + 0.75 * fadeIn, step(0.1, uDawn));
-  vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
+  vec3 col = uInk * (0.035 + 0.075 * depth) * sunk * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
   float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));
@@ -351,6 +366,19 @@ void main() {
   // Where the fibres converge they stack additively; scale them back, then let
   // them go. By the end only the strand drawn with the line's own shader is left.
   float tail = smoothstep(0.62, 0.97, vT);
+  if (uStrand > 0.0) {
+    // A dark, solid strand: it hides the light behind it and catches some along its edges.
+    float front = smoothstep(-0.05, 0.45, vZ);
+    float gone = 1.0 - smoothstep(0.5, 0.8, vT);
+    float soft = 0.7 + vBlur;
+    float body = 1.0 - smoothstep(vCore - soft, vCore + soft, px);
+    float across = clamp(vSide * vHw / max(vCore, 0.5), -1.0, 1.0);
+    float rim = pow(abs(across), 3.0) * (across < 0.0 ? 1.0 : 0.45);
+    vec3 lightOn = uInk * 0.1 * rim + uAmber * rim * (0.34 + 1.5 * pulse * lit + 0.5 * vNear) + uHot * vRing * rim;
+    float a = body * front * gone * fadeIn * uOpacity;
+    gl_FragColor = vec4(lightOn * a, a * 0.85);
+    return;
+  }
   col *= mix(1.0, uConv, tail) * (1.0 - smoothstep(0.86, 0.985, vT));
 
   gl_FragColor = vec4(col * fadeIn * uOpacity, 1.0);
