@@ -17,13 +17,15 @@ export function Systems() {
   const trip = useRef<{ id: number; outcome: Outcome; since: number }>({ id: -1, outcome: "waiting", since: 0 });
   const stage = useRef<ReturnType<typeof useStage>["handleRef"]["current"]>(null);
 
+  const calm = useRef<MediaQueryList | null>(null);
+
   // Move the request along its link: hover at the gate, then go, turn back or die there.
   const onFrame = useCallback(() => {
     const h = stage.current;
     if (!h) return;
     const { id, outcome, since } = trip.current;
     const s = (performance.now() - since) / 1000;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = (calm.current ??= window.matchMedia("(prefers-reduced-motion: reduce)")).matches;
     const f = (h.params.flight ??= { id: -1, at: 0, light: 0, glow: 0 });
     f.id = id;
     f.glow = 0;
@@ -71,11 +73,15 @@ export function Systems() {
           if (!data) return null;
           const open = active === n.id;
           const right = n.side > 0;
-          // Narrow stages: label sits centred under its node so it can't clip.
+          // Narrow stages: labels sit centred, above the upper nodes and below the
+          // rest, clear of the links. The lowest goes beside its node, since the
+          // main line runs down underneath it.
           const narrow = w < 560;
-          const labelStyle = narrow
-            ? { left: Math.min(Math.max(n.x, 56), w - 56), top: n.y + 26 }
-            : { left: right ? n.x + 20 : n.x - 20, top: n.y };
+          const lowest = narrow && n.y === Math.max(...nodes.map((m) => m.y));
+          const beside = !narrow || lowest;
+          const labelStyle = beside
+            ? { left: right ? (narrow ? Math.min(n.x + 20, w - 114) : n.x + 20) : n.x - 20, top: n.y }
+            : { left: Math.min(Math.max(n.x, 56), w - 56), top: n.y < hub.y ? n.y - 26 : n.y + 26 };
           // Keep the detail card inside the stage.
           const cardLeft = right ? Math.min(n.x - 120, w - 250) : Math.max(n.x - 120, 0);
           // The lowest servers open upwards, clear of the approval panel.
@@ -94,7 +100,7 @@ export function Systems() {
                   if (e.key === "Escape") setActive(null);
                 }}
                 className={`readout absolute -translate-y-1/2 rounded-sm px-1.5 py-1 whitespace-nowrap transition-colors ${
-                  narrow ? "-translate-x-1/2" : right ? "" : "-translate-x-full"
+                  !beside ? "-translate-x-1/2" : right ? "" : "-translate-x-full"
                 } ${open ? "text-signal" : "text-ink-2 hover:text-ink"}`}
                 style={labelStyle}
               >

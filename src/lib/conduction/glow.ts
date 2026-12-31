@@ -1,18 +1,4 @@
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  HalfFloatType,
-  LinearFilter,
-  Mesh,
-  NoBlending,
-  OrthographicCamera,
-  Scene,
-  ShaderMaterial,
-  Vector2,
-  WebGLRenderTarget,
-  type WebGLRenderer,
-} from "three";
+import { Mesh, Program, Target } from "./gl";
 
 // Light that spreads. The lines are drawn into a high-range buffer, blurred
 // down and back up through a chain of smaller ones, and added on top.
@@ -20,10 +6,11 @@ import {
 const LEVELS = 5;
 
 const vertex = /* glsl */ `
+attribute vec2 position;
 varying vec2 vUv;
 void main() {
-  vUv = position.xy * 0.5 + 0.5;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
+  vUv = position * 0.5 + 0.5;
+  gl_Position = vec4(position, 0.0, 1.0);
 }
 `;
 
@@ -87,105 +74,71 @@ void main() {
 `;
 
 export class Glow {
-  private scene = new Scene();
-  private camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private tri: Mesh;
-  private base: WebGLRenderTarget;
-  private mips: WebGLRenderTarget[] = [];
-  private downMat: ShaderMaterial;
-  private upMat: ShaderMaterial;
-  private outMat: ShaderMaterial;
+  private base: Target;
+  private mips: Target[];
+  private down: Program;
+  private up: Program;
+  private out: Program;
 
   /** Needs float render targets; without them the caller draws straight to screen. */
-  static supported(renderer: WebGLRenderer) {
-    return renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float");
+  static supported(gl: WebGL2RenderingContext) {
+    return !!(gl.getExtension("EXT_color_buffer_float") ?? gl.getExtension("EXT_color_buffer_half_float"));
   }
 
-  constructor(private renderer: WebGLRenderer) {
-    const target = () =>
-      new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
-    this.base = target();
-    for (let i = 0; i < LEVELS; i++) this.mips.push(target());
-    const pass = (fragmentShader: string, uniforms: ShaderMaterial["uniforms"]) =>
-      new ShaderMaterial({ vertexShader: vertex, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
-    this.downMat = pass(down, { uTex: { value: null }, uPx: { value: new Vector2() } });
-    this.upMat = pass(up, { uTex: { value: null }, uPx: { value: new Vector2() } });
-    this.upMat.blending = AdditiveBlending;
-    this.upMat.transparent = true;
-    this.outMat = pass(composite, { uTex: { value: this.base.texture }, uGlow: { value: this.mips[0].texture }, uTick: { value: 0 } });
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    this.tri = new Mesh(g, this.downMat);
-    this.tri.frustumCulled = false;
-    this.scene.add(this.tri);
+  constructor(private gl: WebGL2RenderingContext) {
+    this.base = new Target(gl);
+    this.mips = Array.from({ length: LEVELS }, () => new Target(gl));
+    this.down = new Program(gl, vertex, down, ["position"]);
+    this.up = new Program(gl, vertex, up, ["position"]);
+    this.out = new Program(gl, vertex, composite, ["position"]);
+    this.tri = new Mesh(gl, [{ data: new Float32Array([-1, -1, 3, -1, -1, 3]), size: 2 }], new Uint32Array([0, 1, 2]));
   }
 
-  /** The buffer the lines are drawn into. */
-  get target() {
-    return this.base;
-  }
-
-  /** Start compiling every pass now, for the target it will draw to. */
-  compile() {
-    const passes: [ShaderMaterial, WebGLRenderTarget | null][] = [
-      [this.downMat, this.mips[0]],
-      [this.upMat, this.mips[0]],
-      [this.outMat, null],
-    ];
-    const done = passes.map(([mat, to]) => {
-      this.tri.material = mat;
-      this.renderer.setRenderTarget(to);
-      return this.renderer.compileAsync(this.scene, this.camera);
-    });
-    this.renderer.setRenderTarget(null);
-    return Promise.all(done);
+  get programs() {
+    return [this.down, this.up, this.out];
   }
 
   resize(w: number, h: number) {
-    this.base.setSize(w, h);
+    this.base.resize(w, h);
     for (const m of this.mips) {
       w = Math.max(1, Math.round(w / 2));
       h = Math.max(1, Math.round(h / 2));
-      m.setSize(w, h);
+      m.resize(w, h);
     }
   }
 
-  private pass(mat: ShaderMaterial, to: WebGLRenderTarget | null) {
-    this.tri.material = mat;
-    this.renderer.setRenderTarget(to);
-    this.renderer.render(this.scene, this.camera);
+  private pass(program: Program, from: Target, to: Target) {
+    to.bind();
+    program.use({ uPx: [1 / from.width, 1 / from.height] });
+    program.texture("uTex", 0, from.texture);
+    this.tri.draw();
   }
 
-  render(scene: Scene, camera: OrthographicCamera, tick: number) {
-    const r = this.renderer;
-    // Only light goes in the buffer; the page colour is added at the end.
-    r.setClearColor(0x000000, 1);
-    r.setRenderTarget(this.base);
-    r.render(scene, camera);
+  /** `draw` paints the lines. Only light goes in the buffer; the page colour is added at the end. */
+  render(draw: () => void, tick: number, width: number, height: number) {
+    const { gl, base, mips } = this;
+    base.bind();
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    draw();
 
-    r.autoClear = false;
-    let from = this.base;
-    for (const m of this.mips) {
-      this.downMat.uniforms.uTex.value = from.texture;
-      this.downMat.uniforms.uPx.value.set(1 / from.width, 1 / from.height);
-      this.pass(this.downMat, m);
-      from = m;
-    }
-    for (let i = LEVELS - 1; i > 0; i--) {
-      const m = this.mips[i];
-      this.upMat.uniforms.uTex.value = m.texture;
-      this.upMat.uniforms.uPx.value.set(1 / m.width, 1 / m.height);
-      this.pass(this.upMat, this.mips[i - 1]);
-    }
-    this.outMat.uniforms.uTick.value = tick;
-    this.pass(this.outMat, null);
-    r.autoClear = true;
+    gl.disable(gl.BLEND);
+    mips.forEach((m, i) => this.pass(this.down, i ? mips[i - 1] : base, m));
+    gl.enable(gl.BLEND);
+    for (let i = LEVELS - 1; i > 0; i--) this.pass(this.up, mips[i], mips[i - 1]);
+
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, width, height);
+    this.out.use({ uTick: tick });
+    this.out.texture("uTex", 0, base.texture);
+    this.out.texture("uGlow", 1, mips[0].texture);
+    this.tri.draw();
   }
 
   dispose() {
-    this.base.dispose();
-    this.mips.forEach((m) => m.dispose());
-    this.tri.geometry.dispose();
-    [this.downMat, this.upMat, this.outMat].forEach((m) => m.dispose());
+    [this.base, ...this.mips, this.tri, ...this.programs].forEach((x) => x.dispose());
   }
 }

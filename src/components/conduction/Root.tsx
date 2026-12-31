@@ -4,6 +4,24 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Anchors } from "@/lib/conduction/figures";
 import type { FrameInfo, StageHandle, StageKind } from "@/lib/conduction/engine";
 
+/** Resolves once the page has painted, or straight away if it already has. */
+function painted() {
+  return new Promise<void>((done) => {
+    if (performance.getEntriesByName("first-contentful-paint").length) return done();
+    // Hidden tabs never paint, and some browsers never report it.
+    const timer = setTimeout(finish, 1500);
+    const seen = new PerformanceObserver((list) => {
+      if (list.getEntriesByName("first-contentful-paint").length) finish();
+    });
+    function finish() {
+      clearTimeout(timer);
+      seen.disconnect();
+      done();
+    }
+    seen.observe({ type: "paint", buffered: true });
+  });
+}
+
 const StageContext = createContext<Set<StageHandle> | null>(null);
 
 /**
@@ -47,8 +65,9 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     if (canvas && line && "WebGL2RenderingContext" in window) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       canvas.addEventListener("webglcontextlost", onLost);
-      import("@/lib/conduction/engine")
-        .then(async ({ Engine }) => {
+      // Fetch the engine now, but let the words appear first: opening WebGL can hold up the page.
+      Promise.all([import("@/lib/conduction/engine"), painted()])
+        .then(async ([{ Engine }]) => {
           if (cancelled) return;
           const started = new Engine(canvas, handles, line, reduced);
           engine = started;

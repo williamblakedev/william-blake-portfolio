@@ -75,7 +75,7 @@ export function Nav() {
       </a>
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-          open ? "bg-bg" : scrolled ? "bg-bg/90 backdrop-blur-md" : "bg-transparent"
+          open || scrolled ? "bg-bg" : "bg-transparent"
         }`}
       >
         <nav
