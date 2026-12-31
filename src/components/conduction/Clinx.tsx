@@ -5,7 +5,7 @@ export function Clinx() {
   const { clinx } = site.conduction;
   const project = site.projects.find((p) => p.name === "Clinx")!;
   return (
-    <section id="clinx" aria-labelledby="clinx-title" className="relative py-[12vh] max-[899px]:scroll-mt-16 min-[900px]:py-[18vh]">
+    <section id="clinx" aria-labelledby="clinx-title" className="relative py-[7vh] max-[899px]:scroll-mt-16 min-[900px]:py-[18vh]">
       <Rail kind="clinx" />
       <div className="relative">
         <div className="col-text">
@@ -47,8 +47,8 @@ function Reading() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.test} className={"flag" in r ? "is-flagged" : undefined}>
-              <th scope="row" data-light="rule">
+            <tr key={r.test} className={"flag" in r ? "is-flagged" : undefined} data-reach={"flag" in r ? "" : undefined}>
+              <th scope="row" data-light="rule" data-branch={"flag" in r ? "rule" : undefined}>
                 {r.test}
               </th>
               <td>{r.page}</td>

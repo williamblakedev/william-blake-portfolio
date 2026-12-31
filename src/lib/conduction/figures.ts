@@ -193,8 +193,9 @@ export function rail(_w: number, h: number, lx: number, rows: readonly Row[] = [
  * the servers, and below the table its row rules close up into the nerve's first levels.
  * `above` and `below` are the empty space either side of the table.
  */
-export function clinx(w: number, h: number, lx: number, above: number, below: number): Figure {
-  const fig = rail(w, h, lx);
+export function clinx(w: number, h: number, lx: number, above: number, below: number, rows: readonly Row[]): Figure {
+  // On phones it runs beside the table, and reaches in at the row to check.
+  const fig = rail(w, h, lx, joined(w, lx) ? [] : rows);
   if (!joined(w, lx)) return fig;
   const meet = above * 0.82;
   for (const side of passes(w, lx) ? [-1, 1] : []) {
@@ -220,6 +221,13 @@ export function clinx(w: number, h: number, lx: number, above: number, below: nu
 
 /** Half the width of the short rows that lead into the nerve. Its labels start just outside this. */
 const LEVEL_HALF = 11;
+
+/** The hero cable's curve, from its far end down into the line. */
+export function hero(w: number, h: number, lx: number, phone: boolean) {
+  // Phones: it falls from behind the name, past the right of the words, and bends through the empty middle of the screen.
+  if (phone) return [[0.95 * w, -0.05 * h], [-0.3 * w, 0.95 * h], [lx, 0.7 * h], [lx, h]];
+  return [[-0.08 * w, 0.73 * h], [0.36 * w, 0.63 * h], [lx, 0.26 * h], [lx, h]];
+}
 
 /**
  * The ending: the hero cable turned around. The curve runs from the far end,
@@ -254,10 +262,13 @@ export const LEVELS = [
 
 export function spine(w: number, h: number, lx: number): Figure {
   const cx = w * 0.5;
-  const yTop = h * 0.13;
+  const gathers = joined(w, lx);
+  // On phones the controls sit in the space above, on the side the line doesn't come in from.
+  const yTop = gathers ? h * 0.13 : Math.max(h * 0.23, 196);
   const yBot = h * 0.8;
   const main = new Path();
-  enter(main, lx, cx, yTop - 18);
+  if (gathers) enter(main, lx, cx, yTop - 18);
+  else main.move(lx, 0).cubic(lx, (yTop - 18) * 0.8, cx, (yTop - 18) * 0.7, cx, yTop - 18);
 
   const levelYs = LEVELS.map((_, i) => yTop + ((i + 0.5) / LEVELS.length) * (yBot - yTop));
   const levelLen: number[] = [];
@@ -273,7 +284,6 @@ export function spine(w: number, h: number, lx: number): Figure {
 
   const polys: Poly[] = [{ pts: main.pts, kind: KIND.main, width: MAIN_WIDTH, trig: 0, speed: 1 }];
   const reach = Math.min(w * 0.42, 340);
-  const gathers = joined(w, lx);
   const levels: Level[] = [];
 
   if (gathers) {
@@ -378,16 +388,18 @@ export function spine(w: number, h: number, lx: number): Figure {
 }
 
 // ---------------------------------------------------------------------------
-// 03 The grid: three conductors strung across five poles; one pole is faulty.
-
-export const FAULT_POLE = 3;
+// 03 The grid: three conductors strung across a row of poles; one pole is faulty.
 
 export function grid(w: number, h: number, lx: number): Figure {
-  const count = 5;
-  const x0 = w * 0.09;
-  const x1 = w * 0.91;
-  const top = h * 0.38;
-  const base = h * 0.7;
+  const crossings = joined(w, lx);
+  // Phones get three poles, big enough to see what's wrong with the middle one.
+  const count = crossings ? 5 : 3;
+  const faulty = crossings ? 3 : 1;
+  const x0 = w * (crossings ? 0.09 : 0.13);
+  const x1 = w * (crossings ? 0.91 : 0.85);
+  const top = h * (crossings ? 0.38 : 0.34);
+  // On phones the caption and the pole's number go underneath, even on a short screen.
+  const base = crossings ? h * 0.7 : Math.min(h * 0.65, h - 212);
   const xs = Array.from({ length: count }, (_, k) => x0 + ((x1 - x0) * k) / (count - 1));
   const span = xs[1] - xs[0];
   const arm = Math.min(34, span * 0.26);
@@ -411,7 +423,6 @@ export function grid(w: number, h: number, lx: number): Figure {
   }
   const exitStart = main.mark();
   const iLast = main.pts.length / 2 - 1;
-  const crossings = joined(w, lx);
   // Down-lead on the last pole, then underground back to the line column.
   const dx = xs[count - 1] + 9;
   main.line(dx, top + 26).line(dx, base);
@@ -500,7 +511,7 @@ export function grid(w: number, h: number, lx: number): Figure {
 
   const poles: Pole[] = xs.map((x, k) => {
     const u = uAt(poleLen[k]);
-    const fault = k === FAULT_POLE;
+    const fault = k === faulty;
     const kind = fault ? KIND.fault : KIND.frame;
     const drawU = Math.max(0, u - 0.08);
     polys.push({ pts: new Path().move(x, top - 4).line(x, base).pts, kind, width: 1.6, trig: drawU, speed: 9 });
@@ -542,7 +553,7 @@ export function grid(w: number, h: number, lx: number): Figure {
     uEntry: uFirst,
     uExit: uAt(exitStart),
     anchors: { poles },
-    faultU: poles[FAULT_POLE].u,
+    faultU: poles[faulty].u,
   };
 }
 
@@ -561,7 +572,8 @@ export function systems(
   const narrow = w < 560;
   const hy = h * (narrow ? 0.34 : 0.39);
   const hubR = 18;
-  const rx = Math.min(w * (narrow ? 0.34 : 0.38), 290);
+  // On tablets the servers' names sit outside them, so leave room before the screen's edge.
+  const rx = Math.min(w * (narrow ? 0.34 : 0.38), narrow || joined(w, lx) ? 290 : w / 2 - 150);
   // Keep the lowest server above the panel on short screens.
   const ry = Math.max(70, Math.min(h * (narrow ? 0.22 : 0.26), 230, h - hy - 245));
 

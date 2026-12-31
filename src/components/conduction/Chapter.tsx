@@ -19,6 +19,8 @@ type ChapterProps = {
   children?: React.ReactNode;
   /** For a chapter with less to read, so its figure doesn't outstay the words. */
   short?: boolean;
+  /** On phones, hold the figure still while the signal runs through it. */
+  pin?: boolean;
 };
 
 export function Chapter({
@@ -36,6 +38,7 @@ export function Chapter({
   dock,
   children,
   short,
+  pin,
 }: ChapterProps) {
   const headingId = `${id}-title`;
   return (
@@ -46,7 +49,7 @@ export function Chapter({
       data-chapter={`${index} ${name}`}
       className={`relative max-[899px]:scroll-mt-16 ${short ? "min-[900px]:min-h-[155vh]" : "min-[900px]:min-h-[180vh]"}`}
     >
-      <div className={dock ? "stage-col has-dock" : "stage-col"}>
+      <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""} ${short ? "is-short" : ""}`}>
         <div ref={elRef} className="stage-sticky">
           {overlay}
           {dock ? <div className="stage-dock">{dock}</div> : null}
@@ -56,7 +59,7 @@ export function Chapter({
       <div className="max-[899px]:relative">
         {/* On phones the figure sits above the text, so a rail carries the line past the words. */}
         <Rail className="min-[900px]:hidden" />
-      <div className="col-text pt-10 pb-[12vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
+      <div className="col-text pt-10 pb-[7vh] min-[900px]:pt-[20vh] min-[900px]:pb-[16vh]">
         <header className="rise">
           <p className="label flex items-baseline gap-3 text-signal">
             <span className="readout text-signal">{index}</span>
