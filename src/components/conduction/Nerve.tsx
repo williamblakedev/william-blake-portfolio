@@ -149,7 +149,7 @@ export function Nerve() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="link readout min-h-11 min-w-11 cursor-pointer disabled:cursor-default disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 text-left cursor-pointer disabled:cursor-default disabled:opacity-30"
             aria-label="Move the injury up one level"
             disabled={cut === 0}
             onClick={() => applyCut(cut === null ? 11 : Math.max(0, cut - 1))}
@@ -161,7 +161,7 @@ export function Nerve() {
           </span>
           <button
             type="button"
-            className="link readout min-h-11 min-w-11 cursor-pointer disabled:cursor-default disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 min-[900px]:text-right cursor-pointer disabled:cursor-default disabled:opacity-30"
             aria-label="Move the injury down one level"
             disabled={cut === levels.length - 2}
             onClick={() => applyCut(cut === null ? 11 : Math.min(levels.length - 2, cut + 1))}
