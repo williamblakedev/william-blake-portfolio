@@ -499,27 +499,21 @@ export const site = {
     title: "Custom MCP servers for New Zealand businesses.",
     intro:
       "An MCP server is the piece that lets an AI assistant like Claude or ChatGPT use your own systems: look up an order, check a job, draft an update. I'm a software engineer in Auckland and I build them for small teams, with limits on what the assistant can touch.",
-    sections: [
-      {
-        title: "What it's good for",
-        body: "MCP (Model Context Protocol) is an open standard for connecting AI assistants to other software. A custom server is worth building when the answer lives in your systems and people keep copying it into a chat window by hand.",
-        points: [
-          "Asking questions of a database or spreadsheet in plain English.",
-          "Looking things up across tools like Xero, Shopify or Google Sheets in one conversation.",
-          "Letting the assistant prepare a change, such as a draft invoice or a record update, for someone to approve.",
-        ],
-      },
-      {
-        title: "How I keep it safe",
-        body: "The model shouldn't be the thing that decides what it's allowed to do. Those limits go in the code behind each tool.",
-        points: [
-          "Read-only by default. It can only change what you've agreed it can.",
-          "Changes are previewed, and nothing happens without a yes.",
-          "Every change is logged, so you can see what was done.",
-          "Tested with evaluations, including attempts to trick the assistant into misusing its tools.",
-        ],
-      },
-    ],
+    // The questions are made up. Each stands for a kind of job.
+    uses: {
+      title: "What you could ask.",
+      body: "MCP (Model Context Protocol) is an open standard for connecting AI assistants to other software. A custom server is worth building when the answer lives in your systems and people keep copying it into a chat window by hand.",
+      items: [
+        { ask: "Which jobs are waiting on parts?", does: "It looks in your own database or spreadsheet, and answers in plain English." },
+        { ask: "What did Harbour Cafe order last, and have they paid?", does: "It checks tools like Shopify and Xero in one conversation." },
+        { ask: "Draft the invoice for Thursday's job.", does: "It prepares the change, then waits for someone to approve it." },
+      ],
+    },
+    limits: {
+      title: "How I keep it safe.",
+      lead: "The model shouldn't be the thing that decides what it's allowed to do. Those limits go in the code behind each tool.",
+      body: "It's read-only by default, and can only change what you've agreed it can. You see each change first, and nothing happens without a yes. Every change is logged, so you can see what was done. I test it with evaluations, including attempts to trick the assistant into misusing its tools.",
+    },
     work: {
       title: "MCP servers I've built",
       intro: "Both are open source, so you can read the code before you talk to me.",

@@ -2,8 +2,9 @@
 
 import { useCallback, useRef } from "react";
 import type { FrameInfo } from "@/lib/conduction/engine";
-import { profiles, site } from "@/content/site";
+import { site } from "@/content/site";
 import { CopyEmail } from "@/components/CopyEmail";
+import { FindMe } from "@/components/FindMe";
 import { useStage } from "./Root";
 
 export function Contact() {
@@ -34,21 +35,7 @@ export function Contact() {
           </a>
         </p>
         <CopyEmail className="mt-4" />
-        <ul className="rise label mt-14 flex flex-wrap gap-x-8 text-ink-2">
-          <li>
-            <a href={site.cv} className="nav-link inline-flex min-h-11 items-center" download>
-              CV (PDF)
-            </a>
-          </li>
-          {profiles.map((profile) => (
-            <li key={profile.href}>
-              <a href={profile.href} className="nav-link inline-flex min-h-11 items-center" target="_blank" rel="me noreferrer">
-                {profile.label}
-                <span className="ml-2 normal-case text-ink-3">{profile.handle}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <FindMe className="rise find-me mt-14 max-w-[31rem] text-[1.1875rem] text-ink-2" />
       </div>
     </section>
   );

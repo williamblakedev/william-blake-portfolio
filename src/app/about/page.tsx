@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { FindMe } from "@/components/FindMe";
 import { Path } from "@/components/Path";
 import { Questions } from "@/components/Questions";
-import { personId, profiles, site } from "@/content/site";
+import { personId, site } from "@/content/site";
 
 const path = "/about";
 const title = `About ${site.name} (${site.handle}) — ${site.title} · Auckland`;
@@ -69,10 +70,11 @@ export default function AboutPage() {
           {about.projects.items.map((item) => (
             <li key={item.name} data-line="rule" className="far-row">
               <div>
-                <h3 className="font-display text-[clamp(1.7rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_115]">{item.name}</h3>
-                <p className={`mt-4 max-w-[40rem] ${text}`}>{item.description}</p>
+                <h3 className="display text-[clamp(2.4rem,1rem+5.4vw,6.4rem)] text-ink">{item.name}</h3>
               </div>
-              <p className="past-line flex flex-wrap items-start gap-x-6 text-[1.0625rem]">
+              <div className="past-line">
+                <p className={text}>{item.description}</p>
+                <p className="mt-4 flex flex-wrap items-start gap-x-6 text-[1.0625rem]">
                 <Link href={item.more.href} className="link inline-flex min-h-11 items-center">
                   {item.more.label}
                   <span className="sr-only">: {item.name}</span>
@@ -87,7 +89,8 @@ export default function AboutPage() {
                       <span className="sr-only">: {item.name}</span>
                     </a>
                   ))}
-              </p>
+                </p>
+              </div>
             </li>
           ))}
         </ul>
@@ -112,21 +115,7 @@ export default function AboutPage() {
           <h2 id="about-profiles" className={heading}>
             {about.profiles.title}
           </h2>
-          <ul className="mt-8 border-t border-rule">
-            {profiles.map((profile) => (
-              <li key={profile.href} className="border-b border-rule">
-                <a
-                  href={profile.href}
-                  className="title-link flex min-h-16 flex-wrap items-center justify-between gap-x-6 text-[1.125rem]"
-                  target="_blank"
-                  rel="me noreferrer"
-                >
-                  <span>{profile.label}</span>
-                  <span className="text-ink-2">{profile.handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <FindMe className="process find-me" />
         </div>
         <div className="past-line">
           <Image

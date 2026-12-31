@@ -2690,3 +2690,156 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
     object-position: 100% 20%;
   }
 }
+
+/* Links in a sentence, far enough apart to tap. */
+.find-me {
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* ---------- MCP servers: things you could ask ---------- */
+
+.ask-line {
+  max-width: 22em;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 3.1rem);
+  font-style: italic;
+  line-height: 1.14;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* ---------- Phone menu: the line comes down the side and out to each page ---------- */
+
+.phone-menu {
+  --menu-line: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100dvh - 4rem);
+  margin-inline: calc(-1 * var(--gut));
+  padding: 0.5rem var(--gut) max(1.25rem, env(safe-area-inset-bottom));
+  overflow: clip auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  transition:
+    opacity 0.18s ease-out,
+    display 0.18s allow-discrete;
+}
+
+.phone-menu[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .phone-menu {
+    display: none;
+    transition: none;
+  }
+}
+
+.phone-menu-line {
+  position: absolute;
+  top: 0;
+  right: var(--menu-line);
+  width: 1.5px;
+  height: calc(100% - 5.5rem);
+  min-height: 24rem;
+  background: linear-gradient(transparent, var(--signal) 12%, var(--signal) 70%, transparent);
+  transform-origin: top;
+}
+
+.phone-menu-row {
+  position: relative;
+}
+
+/* The branch: off the line, round the bend and out under the name. */
+.phone-menu-row::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--menu-line) - var(--gut));
+  bottom: 0;
+  left: 0;
+  height: 40px;
+  border: solid var(--signal);
+  border-width: 0 1.5px 1px 0;
+  border-bottom-right-radius: 40px;
+  mask: linear-gradient(to left, #000 30%, rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+
+.phone-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: max(3.5rem, min(6.4rem, 12.5svh));
+  font-size: max(1.75rem, min(11.5vw, 7.4svh, 4rem));
+  color: var(--ink);
+}
+
+.phone-menu-link:is(:active, [aria-current]) {
+  color: var(--signal);
+}
+
+.phone-menu-more {
+  display: flex;
+  gap: 1.75rem;
+  padding-top: 1.25rem;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-menu:not([hidden]) .phone-menu-line {
+    animation: menu-line 0.5s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+
+  .phone-menu:not([hidden]) .phone-menu-row::after {
+    animation: menu-branch 0.42s ease-out calc(60ms + var(--i) * 55ms) both;
+  }
+
+  .phone-menu:not([hidden]) :is(.phone-menu-link, .phone-menu-more) {
+    animation: menu-name 0.42s cubic-bezier(0.2, 0.7, 0.1, 1) calc(40ms + var(--i) * 55ms) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-menu {
+    transition: none;
+  }
+}
+
+@keyframes menu-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes menu-branch {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes menu-name {
+  from {
+    opacity: 0;
+    color: var(--signal);
+    transform: translateY(16px);
+  }
+}
+
+/* On a tall narrow phone the sheet has opened by about half a screen, so the words can start sooner. */
+@media (max-width: 599px) and (max-aspect-ratio: 3/5) {
+  .paper-body {
+    padding-top: 60vh;
+    padding-bottom: 42vh;
+  }
+
+  .paper-core {
+    inset: 53vh 0 38vh;
+  }
+}

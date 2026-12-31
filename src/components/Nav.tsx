@@ -133,30 +133,35 @@ export function Nav() {
               {open ? "Close" : "Menu"}
             </button>
           </div>
-          <ul id="phone-menu" hidden={!open} className="h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-rule pt-2 pb-6 md:hidden">
-            {site.nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={current(item.href)}
-                  onClick={choose}
-                  className="display flex min-h-14 items-center text-[1.75rem] text-ink hover:text-signal-hot"
-                >
-                  {item.label}
-                </Link>
+          <div id="phone-menu" hidden={!open} className="phone-menu">
+            <div className="phone-menu-line" aria-hidden="true" />
+            <ul>
+              {site.nav.map((item, i) => (
+                <li key={item.href} className="phone-menu-row" style={{ "--i": i } as React.CSSProperties}>
+                  <Link href={item.href} aria-current={current(item.href)} onClick={choose} className="display phone-menu-link">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="phone-menu-more label" style={{ "--i": site.nav.length } as React.CSSProperties}>
+              {[
+                { label: "About", href: "/about" },
+                { label: "Freelance", href: "/services" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={choose} className="nav-link inline-flex min-h-11 items-center">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href={site.cv} onClick={choose} className="-mx-2 inline-flex min-h-11 items-center px-2 text-signal" download>
+                  CV
+                </a>
               </li>
-            ))}
-            <li>
-              <a
-                href={site.cv}
-                onClick={choose}
-                className="display flex min-h-14 items-center text-[1.75rem] text-signal hover:text-signal-hot"
-                download
-              >
-                CV
-              </a>
-            </li>
-          </ul>
+            </ul>
+          </div>
         </nav>
       </header>
     </>
