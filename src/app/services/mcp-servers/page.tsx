@@ -4,11 +4,12 @@ import { Questions } from "@/components/Questions";
 import { StartProject } from "@/components/StartProject";
 import { TryApproval } from "@/components/TryApproval";
 import { personId, site } from "@/content/site";
+import { breadcrumbs } from "@/lib/breadcrumbs";
 
 const path = "/services/mcp-servers";
 const title = `MCP server development in New Zealand — ${site.name}`;
 const description =
-  "Custom MCP servers that connect Claude or ChatGPT to your business systems, built by a software engineer in Auckland. Read-only by default, with approval before any change.";
+  "Custom MCP servers that connect Claude or ChatGPT to your business systems, built in Auckland. Read-only by default, with your approval before any change.";
 
 export const metadata: Metadata = {
   title,
@@ -18,8 +19,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const service = {
   "@type": "Service",
   name: "MCP server development",
   serviceType: "MCP server development",
@@ -27,6 +27,11 @@ const jsonLd = {
   url: `${site.url}${path}`,
   areaServed: { "@type": "Country", name: "New Zealand" },
   provider: { "@type": "Person", "@id": personId, name: site.name, url: site.url },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [service, breadcrumbs(["Freelance", "/services"], ["MCP servers", path])],
 };
 
 const big = "display text-[clamp(2.3rem,1.6rem+2.8vw,4.4rem)] text-ink";

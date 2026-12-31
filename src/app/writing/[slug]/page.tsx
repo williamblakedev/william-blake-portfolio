@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { personId, site } from "@/content/site";
+import { breadcrumbs } from "@/lib/breadcrumbs";
 import { formatDate, getPost, posts, renderPost } from "@/content/writing";
 
 export const dynamicParams = false;
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/writing/[slug]">)
   const { title, description, published } = post;
   const url = `/writing/${post.slug}`;
   return {
-    title: `${title} — ${site.name}`,
+    // The name is left off: Google shows the site name anyway, and cuts titles at about 60 characters.
+    title: post.search || title,
     description,
     keywords: [...post.tags],
     alternates: { canonical: url, types: { "application/rss+xml": "/rss.xml" } },
@@ -40,8 +42,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
 
   const more = posts.filter((other) => other.slug !== post.slug).slice(0, 2);
   const url = `${site.url}/writing/${post.slug}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
+  const article = {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
@@ -52,6 +53,10 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
     mainEntityOfPage: url,
     image: `${url}/opengraph-image`,
     author: { "@type": "Person", "@id": personId, name: site.name, url: site.url },
+  };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [article, breadcrumbs(["Writing", "/writing"], [post.title, `/writing/${post.slug}`])],
   };
 
   return (

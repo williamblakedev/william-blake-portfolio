@@ -5,10 +5,11 @@
 //   description: One specific sentence for search results, 70 to 160 characters.
 //   published: 2026-12-20
 //   tags: MCP, TypeScript
+//   search: What people type  Optional. The title for search results, up to 60 characters. The page keeps `title`.
 //   figure: 132              Optional. The number or word the post turns on, set large in lists.
 //   ---
 
-const KEYS = ["title", "description", "published", "tags", "figure"];
+const KEYS = ["title", "description", "published", "tags", "figure", "search"];
 
 /** @param {string} text @param {string} name File name, for error messages. */
 export function parsePost(text, name) {
@@ -39,6 +40,7 @@ export function parsePost(text, name) {
     published: fields.published,
     tags: fields.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
     figure: fields.figure ?? "",
+    search: fields.search ?? "",
     body: match[2].trim(),
   };
 }

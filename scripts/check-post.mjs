@@ -29,13 +29,14 @@ try {
 } catch (error) {
   fail([error.message]);
 }
-const { title, description, published, tags, figure, body } = post;
+const { title, description, published, tags, figure, search, body } = post;
 
 // Header
 check(title.length <= 70, `title is ${title.length} characters, the limit is 70`);
 check(description.length >= 70 && description.length <= 160, `description is ${description.length} characters, it should be 70 to 160`);
 check(tags.length >= 2 && tags.length <= 5, "use 2 to 5 tags");
 check(figure.length <= 8, `figure is ${figure.length} characters, the limit is 8`);
+check(search.length <= 60, `search is ${search.length} characters, the limit is 60`);
 const nzDay = (time) => new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland" }).format(time);
 check(
   [nzDay(Date.now()), nzDay(Date.now() - 864e5)].includes(published),
@@ -63,7 +64,7 @@ const rendered = marked
   .replace(/<[^>]*>/g, "")
   .replace(/&nbsp;|&#160;|&#xa0;/gi, " ");
 const message = git("log", "--format=%B", `origin/main..${ref}`);
-const everything = [path, title, description, tags.join(" "), figure, body, rendered, message].join("\n").replace(/\s+/g, " ");
+const everything = [path, title, description, tags.join(" "), figure, search, body, rendered, message].join("\n").replace(/\s+/g, " ");
 const BLOCKED = [
   [/\bdimension\W*software\b|\bdimension\s+ltd\b/i, "the employer"],
   [/\b[Aa]t Dimension\b(?!\s*\d)/, "the employer"],
@@ -76,7 +77,7 @@ for (const [pattern, what] of BLOCKED) {
   const hit = pattern.exec(everything);
   if (hit) problems.push(`mentions ${what}: "${hit[0].slice(0, 12)}..."`);
 }
-const emails = [title, description, figure, body].join("\n").match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi) ?? [];
+const emails = [title, description, figure, search, body].join("\n").match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi) ?? [];
 check(emails.every((email) => /^git@|@example\.(?:com|org|net)$/i.test(email)), "contains an email address");
 const filler = /\b(?:in today's (?:fast-paced|digital|ever)|ever-evolving|game.?changer|delve|in conclusion|unlock the (?:power|potential)|let's dive in)\b/i.exec(everything);
 if (filler) problems.push(`filler phrase: "${filler[0]}"`);

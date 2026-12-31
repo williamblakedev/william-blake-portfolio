@@ -39,6 +39,10 @@ export function Background() {
               <Link href="/services" className="link">
                 What I can build for you
               </Link>
+              , including{" "}
+              <Link href="/services/mcp-servers" className="link">
+                custom MCP servers
+              </Link>
             </p>
             <p className="mt-5 text-[1.0625rem]">
               <Link href="/about" className="link">

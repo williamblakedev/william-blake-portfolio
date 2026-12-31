@@ -4,6 +4,7 @@ description: Claude Opus 5.6 and Sonnet 5.6 can stop with schema_enforcement_fai
 published: 2026-12-25
 tags: LLM APIs, Structured outputs, Python
 figure: Failed
+search: schema_enforcement_failed: handling it in the Claude API
 ---
 
 On Claude Opus 5.6 and Sonnet 5.6, the API no longer guarantees that a response matches your schema. Anthropic [calls it a breaking change](https://claude.com/changelog/structured-outputs-v2), and it covers both JSON outputs and strict tool use.

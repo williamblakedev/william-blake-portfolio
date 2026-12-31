@@ -26,7 +26,7 @@ export const posts = readdirSync(dir)
   .filter((file) => file.endsWith(".md"))
   .map((file) => {
     const post = parsePost(readFileSync(join(dir, file), "utf8"), file);
-    return { slug: file.slice(0, -3), ...post, title: curl(post.title), description: curl(post.description) };
+    return { slug: file.slice(0, -3), ...post, title: curl(post.title), description: curl(post.description), search: curl(post.search) };
   })
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 

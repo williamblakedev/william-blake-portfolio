@@ -4,6 +4,7 @@ description: Why I measure how often a document reader is wrong without saying s
 published: 2026-12-29
 tags: AI, OCR, Testing
 figure: 88%
+search: Why OCR confidence scores don't catch wrong numbers
 ---
 
 A scanned lab report says urea is 4.5. The OCR read 45 and gave it a score of 88%.

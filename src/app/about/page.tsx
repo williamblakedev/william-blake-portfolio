@@ -7,7 +7,7 @@ import { Questions } from "@/components/Questions";
 import { personId, site } from "@/content/site";
 
 const path = "/about";
-const title = `About ${site.name} (${site.handle}) — ${site.title} · Auckland`;
+const title = `About ${site.name} — Software Engineer in Auckland`;
 const description =
   "William Blake (williamblakedev) is a software engineer in Auckland, New Zealand, building LLM agents, apps and data pipelines. Projects, writing and official profiles.";
 
