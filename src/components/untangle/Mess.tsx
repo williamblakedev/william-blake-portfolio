@@ -112,14 +112,14 @@ export function Mess() {
       <p className="mess-borrow">
         {copy.borrow}{" "}
         {messes.map((m, n) => (
-          <span key={m.name}>
+          <span key={m.name} className={n === messes.length - 1 ? "whitespace-nowrap" : ""}>
             {n === 0 ? "" : n === messes.length - 1 ? " or " : ", "}
             <button type="button" className="link cursor-pointer" onClick={() => pour(m.mess)}>
               {m.name}
             </button>
+            {n === messes.length - 1 ? "." : ""}
           </span>
         ))}
-        .
       </p>
       <div className="mess-end">
         <button type="submit" className={`go cursor-pointer ${text.trim() ? "" : "is-waiting"}`}>

@@ -238,6 +238,8 @@ body {
 .snap {
   --tilt: 0deg;
   position: relative;
+  font-size: 1.0625rem;
+  font-weight: 600;
   color: var(--ink);
   transition: color 0.2s ease;
 }
@@ -248,7 +250,7 @@ body {
   position: absolute;
   top: calc(50% + 0.78em);
   width: 50%;
-  height: 1.5px;
+  height: 2px;
   background: var(--signal);
   transition: transform 0.45s var(--glide);
 }
@@ -256,13 +258,13 @@ body {
 .snap::before {
   left: 0;
   transform-origin: left;
-  transform: rotate(var(--tilt)) scaleX(calc(1 - var(--part, 0.05)));
+  transform: rotate(var(--tilt)) scaleX(calc(1 - var(--part, 0.07)));
 }
 
 .snap::after {
   right: 0;
   transform-origin: right;
-  transform: rotate(calc(-1 * var(--tilt))) scaleX(calc(1 - var(--part, 0.05)));
+  transform: rotate(calc(-1 * var(--tilt))) scaleX(calc(1 - var(--part, 0.07)));
 }
 
 .snap[data-line="broken"] {
@@ -3547,10 +3549,36 @@ main :is(h1, h2, h3) {
   }
 }
 
-/* Laptops with little height. */
-@media (min-width: 900px) and (max-height: 760px) {
+/* The beam comes over just below the way in, and must never touch it: the less height there is, the shorter the page to write on. */
+@media (min-width: 900px) and (max-height: 1000px) {
+  .mess-box {
+    --lines: 7;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 800px) {
   .mess-box {
     --lines: 5;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 680px) {
+  .mess-box {
+    --lines: 4;
+  }
+}
+
+/* Just small enough to keep the examples on one line. */
+@media (min-width: 1200px) and (max-width: 1365px) {
+  .mess-borrow {
+    font-size: 0.875rem;
+  }
+}
+
+/* The examples take two lines here. */
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 1000px) {
+  .mess-box {
+    --lines: 4;
   }
 }
 
