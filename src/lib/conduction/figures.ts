@@ -509,6 +509,24 @@ export function spine(w: number, h: number, lx: number, text = 1): Figure {
   };
 }
 
+/** The main nerve to each tested point on the right arm, C5 to T1, from the cord outwards. For the hand-over to the case study (lib/handoff.ts). */
+export function arm(w: number, h: number, lx: number, text: number, turn: number): number[][] {
+  const { polys, anchors, axis = 0 } = spine(w, h, lx, text);
+  return anchors.levels!.slice(3, 8).map(({ u }) => {
+    // The body faces the reader, so its right arm is on the left.
+    const line = polys.find((p) => p.trig === u && p.ringFrom && p.pts[p.pts.length - 2] < w / 2)!;
+    const out: number[] = [];
+    // As the shader turns it: `placed` in shaders.ts.
+    for (let i = 0; i < line.ringFrom!; i++) {
+      const dx = line.pts[2 * i] - axis;
+      const near = line.z?.[i] ?? 0;
+      const z = near * Math.cos(turn) - dx * Math.sin(turn);
+      out.push(axis + (dx * Math.cos(turn) + near * Math.sin(turn)) / (1 - z / 1500), line.pts[2 * i + 1] + z * 0.2);
+    }
+    return out;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 03 The grid: a line of poles running away to the horizon at dusk. The page's
 // own line comes down the nearest one, and the signal goes off along the wires.

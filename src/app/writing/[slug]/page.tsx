@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { FavouriteLink } from "@/components/FavouriteLink";
 import { personId, site } from "@/content/site";
@@ -77,10 +76,10 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           </Link>
         </p>
         <h1 className="display mt-6 max-w-[20ch] text-[clamp(2.2rem,1.5rem+2.8vw,4.25rem)] text-ink">
-<ViewTransition name={`post-${post.slug}`} share="title" default="none">
-<span className="inline-block">{post.title}</span>
-</ViewTransition>
-</h1>
+          <span data-post={post.slug} className="inline-block">
+            {post.title}
+          </span>
+        </h1>
         <div
           className="prose-body post mt-12 max-w-[42rem]"
           // Long code scrolls sideways, so the keyboard has to be able to reach it.
@@ -102,7 +101,7 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
                   href={`/writing/${other.slug}`}
                   className="font-display text-xl font-bold tracking-tight [font-variation-settings:'wdth'_112] title-link"
                 >
-                  {/* No shared name here: coming from the list, these titles would fly across the page too. */}
+                  {/* No data-post here: only the title at the top travels (lib/handoff.ts). */}
                   {other.title}
                 </Link>
                 <p className="readout mt-2 text-ink-3">

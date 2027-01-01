@@ -1,4 +1,4 @@
-import { Mesh, Program } from "./gl";
+import { Mesh, program, type Program } from "./gl";
 import type { Bar } from "./figures";
 
 // The power line's sky, and the poles that stand black against it. Drawn
@@ -121,8 +121,8 @@ export class Dusk {
   private quad: Mesh;
 
   constructor(private gl: WebGL2RenderingContext) {
-    this.sky = new Program(gl, skyVertex, skyFragment, ["position"]);
-    this.bar = new Program(gl, barVertex, barFragment, ["position", "aBar"]);
+    this.sky = program(gl, skyVertex, skyFragment, ["position"]);
+    this.bar = program(gl, barVertex, barFragment, ["position", "aBar"]);
     this.quad = new Mesh(gl, [{ data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 }], new Uint32Array([0, 1, 2, 1, 3, 2]));
   }
 
@@ -144,6 +144,6 @@ export class Dusk {
   }
 
   dispose() {
-    [this.sky, this.bar, this.quad].forEach((x) => x.dispose());
+    this.quad.dispose();
   }
 }

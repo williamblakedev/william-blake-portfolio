@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Anchors } from "@/lib/conduction/figures";
 import type { FrameInfo, StageHandle, StageKind } from "@/lib/conduction/engine";
+import { hasCanvas, leaveCanvas, takeCanvas } from "@/lib/conduction/canvas";
 
 /** Resolves once the page has painted, or straight away if it already has. */
 function painted() {
@@ -22,6 +23,9 @@ function painted() {
   });
 }
 
+/** The first time here from another page, opening WebGL would freeze the page change, so it waits until nothing is moving. */
+const settled = () => new Promise<void>((done) => setTimeout(done, document.documentElement.dataset.arrive && !hasCanvas() ? 620 : 0));
+
 const StageContext = createContext<Set<StageHandle> | null>(null);
 
 /**
@@ -30,7 +34,7 @@ const StageContext = createContext<Set<StageHandle> | null>(null);
  */
 export function ConductionRoot({ children }: { children: React.ReactNode }) {
   const [handles] = useState(() => new Set<StageHandle>());
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,15 +52,20 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       },
       { rootMargin: "0px 0px -12% 0px" },
     );
-    document.querySelectorAll(".rise").forEach((el) => io.observe(el));
+    document.querySelectorAll(".rise").forEach((el) => {
+      // Back to a page already read: nothing is left to reveal.
+      if (root.dataset.arrive === "back") el.classList.remove("rise");
+      else io.observe(el);
+    });
 
     let engine: { start(): Promise<void>; dispose(): void } | null = null;
     let light: { dispose(): void } | null = null;
     let cancelled = false;
-    const canvas = canvasRef.current;
+    const holder = holderRef.current;
+    let canvas: HTMLCanvasElement | null = null;
     const line = lineRef.current;
-    const onLost = (e: Event) => {
-      e.preventDefault();
+    // Left lost, so the next visit gets a new canvas: a restored one would come back without its shaders.
+    const onLost = () => {
       engine?.dispose();
       engine = null;
       // Not "off": that closes up the figures' space, which would move the page under the reader.
@@ -64,15 +73,17 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
     };
 
     // No test context here: making one blocks the page. If WebGL fails, the engine throws and the CSS rail stays.
-    if (canvas && line && "WebGL2RenderingContext" in window) {
+    if (holder && line && "WebGL2RenderingContext" in window) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      canvas.addEventListener("webglcontextlost", onLost);
       // Fetch the engine now, but let the words appear first: opening WebGL can hold up the page.
-      Promise.all([import("@/lib/conduction/engine"), import("@/lib/conduction/light"), painted()])
+      Promise.all([import("@/lib/conduction/engine"), import("@/lib/conduction/light"), painted(), settled()])
         .then(async ([{ Engine }, { Light }]) => {
           if (cancelled) return;
           const lit = reduced ? null : new Light();
           light = lit;
+          canvas = takeCanvas();
+          canvas.addEventListener("webglcontextlost", onLost);
+          holder.append(canvas);
           const started = new Engine(canvas, handles, line, reduced, lit);
           engine = started;
           await started.start();
@@ -95,17 +106,14 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       io.disconnect();
       canvas?.removeEventListener("webglcontextlost", onLost);
       engine?.dispose();
+      if (canvas) leaveCanvas(canvas);
       delete root.dataset.gl;
     };
   }, [handles]);
 
   return (
     <StageContext.Provider value={handles}>
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-      />
+      <div ref={holderRef} aria-hidden="true" />
       <div id="line-ref" ref={lineRef} aria-hidden="true" />
       <div className="relative z-10">{children}</div>
     </StageContext.Provider>

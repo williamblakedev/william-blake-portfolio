@@ -71,6 +71,11 @@ html {
   background: var(--bg);
 }
 
+/* The browser's Back and Forward (Carry.tsx). */
+html[data-back] {
+  scroll-behavior: auto;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -2449,6 +2454,11 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
   stroke-width: 2;
 }
 
+.carry .is-nerve {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
 /* The page is slow: the light waits where the signal rests. */
 .carry[data-on="wait"] {
   animation: breathe 1.4s ease-in-out infinite;
@@ -2464,18 +2474,48 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
 
 /* The new page opens outward from the line as the light passes. Only clipped, never moved: PageLine.tsx measures its rows as they arrive. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-arrive="page"] main {
+  html:is([data-arrive="page"], [data-arrive="nerve"], [data-arrive="home"]) main {
     animation: open 0.75s var(--glide) both;
   }
 
-  html[data-arrive="page"] main h1 {
+  /* Done before the canvas starts (Root.tsx). */
+  html[data-arrive="home"] main {
+    animation-duration: 0.6s;
+  }
+
+  html:is([data-arrive="page"], [data-arrive="nerve"], [data-arrive="title"]) main h1 {
     animation: warm 1.1s ease-out both;
   }
 
-  /* The home page's opening is paced for a first visit. */
-  html[data-arrive="home"] .enter {
-    animation-duration: 0.7s;
-    animation-delay: calc(var(--d, 0ms) * 0.3);
+  /* The title is already on screen and moving, so the rest comes up around it. */
+  html[data-arrive="title"] main article > :not(h1) {
+    animation: come 0.45s ease-out both;
+  }
+
+  /* The home page's own opening is for a first visit. Finished at once, not switched off: it would play when this rule goes. */
+  html:is([data-arrive="home"], [data-arrive="back"]) .enter {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  /* Each score is written as its nerve arrives (lib/handoff.ts). */
+  html[data-arrive="nerve"] .worksheet-score {
+    animation: come 0.3s ease-out both;
+    animation-delay: calc(0.4s + var(--n, 0) * 0.04s);
+  }
+}
+
+/* Back to a page that was already read: all of it is there at once. */
+html[data-arrive="back"] .rise {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  transition: none;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
   }
 }
 
@@ -2503,26 +2543,6 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
   from,
   25% {
     color: var(--signal);
-  }
-}
-
-/* A post's title travels from the list to the top of its page. */
-::view-transition-group(.title) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
-}
-
-::view-transition-old(.title),
-::view-transition-new(.title) {
-  width: auto;
-  height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 

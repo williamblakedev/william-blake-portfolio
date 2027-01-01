@@ -1,7 +1,8 @@
+import { open, pose } from "./canvas";
 import { Break, type BreakState } from "./break";
 import { barMesh, Dusk, type Scene } from "./dusk";
 import * as F from "./figures";
-import { link, Mesh, Program } from "./gl";
+import { link, Mesh, program, type Program } from "./gl";
 import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
@@ -305,13 +306,7 @@ export class Engine {
     private reduced: boolean,
     private light: Light | null,
   ) {
-    const gl = canvas.getContext("webgl2", {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      powerPreference: "high-performance",
-    });
+    const gl = open(canvas);
     if (!gl) throw new Error("WebGL2 is not available");
     this.gl = gl;
     // Show the page colour, not black, until the shaders are ready.
@@ -320,8 +315,8 @@ export class Engine {
     gl.blendFunc(gl.ONE, gl.ONE);
     // Ask before compiling: this waits for the graphics process, which would otherwise be busy with shaders.
     const glows = Glow.supported(gl);
-    this.lines = new Program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
-    this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
+    this.lines = program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
+    this.cable = program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
     this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
@@ -396,8 +391,6 @@ export class Engine {
     this.glow = null;
     this.setPaper();
     this.dusk.dispose();
-    this.lines.dispose();
-    this.cable.dispose();
   }
 
   /** The glow's last pass draws the paper. Without it, the page gives the section a plain background. */
@@ -838,6 +831,7 @@ export class Engine {
         // The figure turns as you scroll through it, and leans a little towards the pointer.
         const lean = this.mouse.on * (this.mouse.x / W - 0.5) * 0.3;
         u.uTurn = this.reduced ? 0.35 : (l.signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
+        pose.turn = u.uTurn;
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];

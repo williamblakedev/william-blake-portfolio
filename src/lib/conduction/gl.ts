@@ -44,9 +44,10 @@ export class Program {
     return !parallel || this.gl.isContextLost() || !!this.gl.getProgramParameter(this.handle, parallel.COMPLETION_STATUS_KHR);
   }
 
-  /** Call once, after `ready`. */
+  /** Call after `ready`. */
   finish() {
     const { gl, handle } = this;
+    if (this.uniforms) return;
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
       throw new Error(`Shader failed: ${gl.getProgramInfoLog(handle)} ${this.shaders.map((s) => gl.getShaderInfoLog(s)).join(" ")}`);
     }
@@ -83,10 +84,18 @@ export class Program {
     gl.uniform1i(this.uniforms?.get(name) ?? null, unit);
   }
 
-  dispose() {
-    this.shaders.forEach((s) => this.gl.deleteShader(s));
-    this.gl.deleteProgram(this.handle);
-  }
+}
+
+const compiled = new WeakMap<WebGL2RenderingContext, Map<string, Program>>();
+
+/** A program, compiled once for as long as the canvas is kept (canvas.ts), so coming back to the home page doesn't wait for it again. */
+export function program(gl: WebGL2RenderingContext, vertex: string, fragment: string, attributes: readonly string[]) {
+  let all = compiled.get(gl);
+  if (!all) compiled.set(gl, (all = new Map()));
+  const key = vertex + fragment;
+  let p = all.get(key);
+  if (!p) all.set(key, (p = new Program(gl, vertex, fragment, attributes)));
+  return p;
 }
 
 export class Mesh {
@@ -168,7 +177,7 @@ export class Target {
   }
 }
 
-/** Wait for programs to link without blocking the page. Gives up quietly once `cancelled`, as deleted programs never report ready. */
+/** Wait for programs to link without blocking the page. Gives up quietly once `cancelled`. */
 export async function link(gl: WebGL2RenderingContext, programs: readonly Program[], cancelled: () => boolean) {
   const parallel = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
   while (!cancelled() && !programs.every((p) => p.ready(parallel))) await new Promise((r) => setTimeout(r, 10));

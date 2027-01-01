@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { formatDate, type Post } from "@/content/writing";
 
 /** One post in a list, led by the number or word it turns on. */
@@ -14,9 +13,9 @@ export function PostRow({ post, level }: { post: Post; level: 2 | 3 }) {
       <div>
         <Title className="font-display text-[clamp(1.45rem,1.2rem+0.8vw,1.95rem)] leading-[1.12] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_112]">
           <Link href={`/writing/${post.slug}`} className="title-link">
-            <ViewTransition name={`post-${post.slug}`} share="title" default="none">
-              <span className="inline-block">{post.title}</span>
-            </ViewTransition>
+            <span data-post={post.slug} className="inline-block">
+              {post.title}
+            </span>
           </Link>
         </Title>
         <p className="mt-4 text-[1.125rem] leading-relaxed text-ink-2">{post.description}</p>

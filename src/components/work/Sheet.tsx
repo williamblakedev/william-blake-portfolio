@@ -25,6 +25,7 @@ export function Sheet() {
               <button
                 type="button"
                 className="worksheet-score"
+                style={{ "--n": n } as React.CSSProperties}
                 aria-label={`${r.level}, ${r.muscle}: ${scores[n]} out of 5. Change it`}
                 onClick={() => {
                   setScores((s) => s.map((v, i) => (i === n ? (v + 1) % 6 : v)));
