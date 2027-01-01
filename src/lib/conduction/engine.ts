@@ -832,6 +832,9 @@ export class Engine {
         const lean = this.mouse.on * (this.mouse.x / W - 0.5) * 0.3;
         u.uTurn = this.reduced ? 0.35 : (l.signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
         pose.turn = u.uTurn;
+        pose.signal = l.signal;
+        pose.cut = h.params.cut;
+        u.uOpacity = pose.show;
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];

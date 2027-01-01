@@ -2454,11 +2454,6 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
   stroke-width: 2;
 }
 
-.carry .is-nerve {
-  stroke: var(--signal);
-  stroke-width: 2;
-}
-
 /* The page is slow: the light waits where the signal rests. */
 .carry[data-on="wait"] {
   animation: breathe 1.4s ease-in-out infinite;
@@ -2474,7 +2469,7 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
 
 /* The new page opens outward from the line as the light passes. Only clipped, never moved: PageLine.tsx measures its rows as they arrive. */
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-arrive="page"], [data-arrive="nerve"], [data-arrive="home"]) main {
+  html:is([data-arrive="page"], [data-arrive="home"]) main {
     animation: open 0.75s var(--glide) both;
   }
 
@@ -2498,10 +2493,57 @@ html:is(.translated-ltr, .translated-rtl) .lit-pool {
     animation-delay: 0s;
   }
 
-  /* Each score is written as its nerve arrives (lib/handoff.ts). */
+  /* The body is opening into this page (unfold.ts). The words come first, then each part as its lines reach it.
+     Only faded, never moved: the lines are aimed at where these are. */
+  html[data-arrive="nerve"] main > *,
+  html[data-arrive="nerve"] .over-grid :is(.org, h1 + p, .case-facts > div, .worksheet, .worksheet ~ *) {
+    animation: come 0.45s ease-out both;
+  }
+
+  html[data-arrive="nerve"] main > .over-grid {
+    animation: none;
+  }
+
+  /* Once the old page's words have gone, or the two would be read through each other. */
+  html[data-arrive="nerve"] .over-grid :is(.org, h1 + p) {
+    animation-delay: 0.13s;
+  }
+
+  html[data-arrive="nerve"] main h1 {
+    animation:
+      come 0.3s ease-out 0.1s both,
+      warm 1.3s ease-out both;
+  }
+
+  html[data-arrive="nerve"] main > :not(.over-grid) {
+    animation-delay: 0.45s;
+  }
+
+  html[data-arrive="nerve"] .case-facts > div {
+    animation-delay: calc(0.3s + var(--n, 0) * 0.07s);
+  }
+
+  html[data-arrive="nerve"] .worksheet {
+    animation-duration: 0.6s;
+    animation-delay: 0.25s;
+  }
+
+  html[data-arrive="nerve"] .worksheet ~ * {
+    animation-delay: 0.6s;
+  }
+
   html[data-arrive="nerve"] .worksheet-score {
     animation: come 0.3s ease-out both;
-    animation-delay: calc(0.4s + var(--n, 0) * 0.04s);
+    animation-delay: calc(0.72s + var(--n, 0) * 0.05s);
+  }
+
+  html[data-arrive="back"][data-unfold] #nerve :is(.col-text, .stage-sticky) {
+    animation: come 0.35s ease-out 0.12s both;
+  }
+
+  /* The labels, once there's a body to label. */
+  html[data-arrive="back"][data-unfold] #nerve .stage-sticky {
+    animation-delay: 1.05s;
   }
 }
 

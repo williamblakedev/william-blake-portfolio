@@ -3,8 +3,8 @@
 
 const OPTIONS: WebGLContextAttributes = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" };
 
-/** How far the body is turned right now, for drawing over it (lib/handoff.ts). */
-export const pose = { turn: 0 };
+/** How far the body is turned right now, how far the signal has run through it and where it's cut, and how much of it to show while its lines are elsewhere (unfold.ts). */
+export const pose = { turn: 0, signal: 1, cut: 1, show: 1 };
 
 let kept: HTMLCanvasElement | null = null;
 

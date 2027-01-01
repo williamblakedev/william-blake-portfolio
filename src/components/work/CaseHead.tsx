@@ -32,8 +32,8 @@ export function CaseHead({ study, description, children }: { study: Study; descr
           <h1 className="display mt-5 text-[clamp(2.6rem,1.4rem+4vw,5.6rem)] text-ink">{study.title}</h1>
           <p className="prose-body mt-8 max-w-[34rem]">{study.intro}</p>
           <dl className="case-facts">
-            {study.facts.map((f) => (
-              <div key={f.what}>
+            {study.facts.map((f, n) => (
+              <div key={f.what} style={{ "--n": n } as React.CSSProperties}>
                 <dt className="readout text-ink-3">{f.what}</dt>
                 <dd className="readout text-ink">{f.is}</dd>
               </div>

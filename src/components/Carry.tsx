@@ -45,7 +45,7 @@ function target(e: MouseEvent): { link: Element; path: string; rest: number } | 
 export function Carry() {
   const pathname = usePathname();
   const ref = useRef<SVGSVGElement>(null);
-  const handRef = useRef<SVGSVGElement>(null);
+  const handRef = useRef<HTMLCanvasElement>(null);
   const trip = useRef<{ path: string; run: Promise<unknown>; flight?: Flight | null; back?: boolean } | null>(null);
   const shown = useRef(pathname);
 
@@ -136,10 +136,15 @@ export function Carry() {
     if (!going || going.path !== pathname) return;
     const root = document.documentElement;
     const { flight, back } = going;
-    root.dataset.arrive = back ? "back" : flight?.kind === "title" ? "title" : flight ? "nerve" : pathname === "/" ? "home" : "page";
+    root.dataset.arrive = flight?.kind === "nerve" && pathname !== "/" ? "nerve" : back ? "back" : flight?.kind === "title" ? "title" : pathname === "/" ? "home" : "page";
+    if (flight?.kind === "nerve") root.dataset.unfold = "";
     flight?.land(!!back);
+    const leave = () => {
+      delete root.dataset.arrive;
+      delete root.dataset.unfold;
+    };
     // Not before the home page's opening would have ended at its usual pace, or its last lines would start again.
-    const done = window.setTimeout(() => delete root.dataset.arrive, 2400);
+    const done = window.setTimeout(leave, 2400);
     let gone = false;
     going.run.then(async () => {
       // The home page draws its own line once its engine is up. Until then this light holds the place.
@@ -162,7 +167,7 @@ export function Carry() {
     return () => {
       gone = true;
       clearTimeout(done);
-      delete root.dataset.arrive;
+      leave();
     };
   }, [pathname]);
 
@@ -180,11 +185,7 @@ export function Carry() {
         <path className="is-warm" />
         <path className="is-core" />
       </svg>
-      <svg ref={handRef} className="carry" aria-hidden="true">
-        {Array.from({ length: 10 }, (_, i) => (
-          <path key={i} className={i < 5 ? "is-glow" : "is-nerve"} />
-        ))}
-      </svg>
+      <canvas ref={handRef} className="carry" width={1} height={1} aria-hidden="true" />
     </>
   );
 }
