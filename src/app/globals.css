@@ -925,6 +925,18 @@ html:not([data-gl="on"]) .gl-room {
 
 /* ---------- The approval panel ---------- */
 
+/* The words stay beside the panel they're about, when there's the height for both. */
+@media (min-width: 900px) and (min-height: 780px) {
+  .stays {
+    display: grid;
+  }
+
+  .stays .col-text {
+    position: sticky;
+    top: 0;
+  }
+}
+
 .stage-dock {
   position: absolute;
   z-index: 1;
@@ -3064,8 +3076,93 @@ main :is(h1, h2, h3) {
   scroll-margin-top: 1rem;
 }
 
+/* Three messes on one thread, which runs to the line. The canvas draws them; the buttons are where they hang. */
+.knots {
+  position: relative;
+}
+
+.knots-say {
+  font-size: clamp(2.3rem, 1.6rem + 2.8vw, 4.4rem);
+  color: var(--ink);
+}
+
+.knots-about {
+  max-width: 24ch;
+  margin-top: 0.9rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.knots-canvas {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--gut));
+  width: calc(var(--line-x));
+  height: calc(100% + 4rem);
+  font-family: var(--font-newsreader), Georgia, serif;
+  pointer-events: none;
+}
+
+.knots-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1rem;
+}
+
+.knots-row li:nth-child(2) {
+  margin-top: 6.5rem;
+}
+
+.knots-row li:nth-child(3) {
+  grid-column: 1 / -1;
+  width: 50%;
+  margin: -1.5rem 0 0 2%;
+}
+
+.knots-one {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.knots-one:active {
+  cursor: grabbing;
+}
+
+.knots-name {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  translate: -50% calc(100% + 0.6rem);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  border-bottom: 1px solid var(--signal);
+}
+
+.knots-name::first-letter {
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .knots-one:hover .knots-name {
+    color: var(--signal);
+  }
+}
+
 .mess {
   --mess-size: 1.3rem;
+  margin-top: 6.5rem;
 }
 
 .mess-label {
@@ -3151,14 +3248,6 @@ main :is(h1, h2, h3) {
   }
 }
 
-.mess-borrow {
-  margin: 0.7rem 0 0.35rem;
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.9;
-  color: var(--ink-2);
-}
-
 .mess .go.is-waiting {
   color: var(--ink-2);
 }
@@ -3192,7 +3281,39 @@ main :is(h1, h2, h3) {
   }
 
   .offer {
-    padding-block: 20vh 14vh;
+    padding-block: 14vh 12vh;
+  }
+
+  .knots-about {
+    position: absolute;
+    top: 0.6rem;
+    left: calc(var(--line-x) - var(--cx0) + 2.5rem);
+    margin-top: 0;
+  }
+
+  .knots-canvas {
+    left: -3rem;
+    width: calc(var(--line-x) - var(--cx0) + 3rem);
+  }
+
+  .knots-row {
+    grid-template-columns: repeat(3, 1fr);
+    width: calc(var(--line-x) - var(--cx0) - 2rem);
+    margin: 0 0 0 -1.5rem;
+  }
+
+  .knots-row li:nth-child(1) {
+    margin-top: 2.5rem;
+  }
+
+  .knots-row li:nth-child(2) {
+    margin-top: -1rem;
+  }
+
+  .knots-row li:nth-child(3) {
+    grid-column: auto;
+    width: auto;
+    margin: 3.5rem 0 0;
   }
 
   /* The page on the near side of the line, what to do with it on the far side. */
@@ -3216,10 +3337,6 @@ main :is(h1, h2, h3) {
     justify-content: flex-end;
   }
 
-  .mess-borrow {
-    margin: 0 0 1.5rem;
-  }
-
   /* Hung below, so nothing moves when it has something to say. */
   .mess-end {
     position: relative;
@@ -3233,7 +3350,7 @@ main :is(h1, h2, h3) {
   }
 
   .mess-box {
-    --lines: 6;
+    --lines: 3;
   }
 }
 

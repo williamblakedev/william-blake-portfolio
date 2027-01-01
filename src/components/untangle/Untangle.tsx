@@ -9,6 +9,8 @@ import type { Job } from "./Mess";
 
 /** Long enough to see the knot form, even when the answer is already here. */
 const SETTLE = 2200;
+/** One off the page is a knot already, so it only has to grow. */
+const GROW = 900;
 /** Nobody has to find the loose end. It gives by itself in the end. */
 const PATIENCE = 9000;
 
@@ -20,7 +22,7 @@ function pieces(mess: string, items: readonly Item[]) {
   return cuts.slice(0, -1).map((from, n) => ({ text: mess.slice(from, cuts[n + 1]), of: items.flatMap((i, at) => (i.from <= from && i.to >= cuts[n + 1] ? [at] : [])) }));
 }
 
-export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
+export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => void; onClose: () => void }) {
   const { mess: copy } = site.conduction;
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [state, setState] = useState<State>("tangle");
@@ -39,13 +41,15 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
   const handle = useRef<HTMLButtonElement>(null);
   const knot = useRef<Knot | null>(null);
 
+  const shown = useRef(onShown);
   // The dialog, the knot, and the question, all at once.
   useEffect(() => {
     const d = dialog.current!;
     const root = document.documentElement;
     d.showModal();
-    // Once it's covered, the page behind can stop drawing.
-    const held = setTimeout(() => (root.dataset.held = ""), 700);
+    shown.current();
+    // The page behind stops drawing while it fades: two at once is too much for a big screen. A beat first, so a knot taken off it is gone.
+    const held = setTimeout(() => (root.dataset.held = ""), 60);
     const stop = new AbortController();
     const began = performance.now();
     let timer = 0;
@@ -64,7 +68,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
           if (sheet.current) sheet.current.style.clipPath = "none";
           setState("open");
         },
-      });
+      }, job.hung);
     }
     const fail = (reason: string) => {
       if (stop.signal.aborted) return;
@@ -77,7 +81,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
           setAnswer(a);
           setState(still ? "open" : "ready");
         },
-        still ? 0 : Math.max(0, SETTLE - (performance.now() - began)),
+        still || job.hung?.hand ? 0 : Math.max(0, (job.hung ? GROW : SETTLE) - (performance.now() - began)),
       );
     };
     if (job.saved) got(job.saved);
@@ -173,6 +177,38 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
     knot.current.settle(straight);
     if (!straight) wait();
   };
+
+  // Pulled straight off the page: the hand that took it still has hold of the end.
+  useEffect(() => {
+    const hand = job.hung?.hand;
+    if (!hand || still) return;
+    // A flick, over before this was here: it still pulled.
+    if (hand.gone) return knot.current?.settle(true);
+    let held = true;
+    const move = (e: PointerEvent) => {
+      if (!held || e.pointerId !== hand.id) return;
+      // Let go outside the window.
+      if (e.pointerType === "mouse" && !e.buttons) up(e);
+      else knot.current?.draw(e.clientX, e.clientY);
+    };
+    const up = (e: PointerEvent) => {
+      if (!held || e.pointerId !== hand.id) return;
+      held = false;
+      if (!knot.current) return;
+      const straight = knot.current.asked > 0.22;
+      knot.current.settle(straight);
+      if (!straight) wait();
+    };
+    knot.current?.draw(hand.x, hand.y);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [job, still, wait]);
 
   const groups = KINDS.map((kind) => ({ kind, items: (answer?.items ?? []).map((item, at) => ({ item, at })).filter((x) => x.item.kind === kind) })).filter((g) => g.items.length);
 

@@ -13,6 +13,9 @@ export type Draft = { gist: string; items: { kind: Kind; text: string; quote: st
 export const letters = (s: string) =>
   "Segmenter" in Intl ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s)].map((g) => ({ c: g.segment, i: g.index })) : Array.from(s).reduce<{ c: string; i: number }[]>((all, c) => [...all, { c, i: all.length ? all[all.length - 1].i + all[all.length - 1].c.length : 0 }], []);
 
+/** Only the letters that show. */
+export const lettersOf = (s: string) => letters(s).filter((l) => l.c.trim());
+
 /** Quotes may come back with tidier spaces, quote marks, accents or capitals. Nothing else may differ. */
 const plain = (c: string) =>
   /^\s/.test(c)

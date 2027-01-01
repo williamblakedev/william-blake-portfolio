@@ -40,7 +40,7 @@ export function Chapter({
       ref={sectionRef}
       aria-labelledby={headingId}
       data-chapter={org}
-      className="relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[115vh]"
+      className={`relative max-[899px]:scroll-mt-16 min-[900px]:min-h-[115vh] ${dock ? "stays" : ""}`}
     >
       <div className={`stage-col ${dock ? "has-dock" : ""} ${pin ? "is-pinned" : ""}`}>
         <div ref={elRef} className="stage-sticky">

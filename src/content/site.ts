@@ -135,8 +135,9 @@ export const site = {
     /** The box under the hero, and what happens to what's put in it (components/untangle). */
     mess: {
       section: "Try it",
-      label: "Type or paste something rambling.",
-      borrow: "Nothing to hand? Borrow",
+      knots: "Pull one.",
+      knotsSay: "Three rambling messages, made up. Claude works out what to do, what’s due and what’s still unclear.",
+      label: "Now give me yours.",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
       empty: "It needs something to work with. Type a few messy sentences.",
