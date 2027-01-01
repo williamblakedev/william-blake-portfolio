@@ -4,8 +4,8 @@
 import { Program } from "@/lib/conduction/gl";
 
 /** A path for fibres to follow, in px. `pe` is how far each point has gone from knot to drawing; `gap` marks a point with no thread leading to it. */
-export type Strand = { px: Float32Array; py: Float32Array; pz: Float32Array; at: Float32Array; pe: Float32Array; gap: Uint8Array; /** How much of it shows at each point, if not all. */ fade?: Float32Array; points: number };
-export type Letters = { n: number; gx: Float32Array; gy: Float32Array; ga: Float32Array; gs: Float32Array; gl: Float32Array; ge: Float32Array; cellOf: Uint16Array; cell: number; atlas: HTMLCanvasElement; cols: number };
+export type Strand = { px: Float32Array; py: Float32Array; pz: Float32Array; at: Float32Array; pe: Float32Array; gap: Uint8Array; /** How much of it shows at each point, if not all. */ fade?: Float32Array; /** How hot it runs at each point, from pale wire to bright orange. */ heat?: Float32Array; points: number };
+export type Letters = { n: number; gx: Float32Array; gy: Float32Array; ga: Float32Array; gs: Float32Array; gl: Float32Array; cellOf: Uint16Array; cell: number; atlas: HTMLCanvasElement; cols: number };
 export type Bundle = { /** px, where it's a knot. */ rad: number; strands: number; alpha: number; /** How much of it is there, from its start. */ upto?: number; /** px, where it's a drawing. */ thick?: number; /** And from where. */ from?: number; keen?: number; seed?: number };
 
 const COLS = 1024;
@@ -26,6 +26,7 @@ varying float vAt;
 varying float vE;
 varying vec2 vSeed;
 varying float vFade;
+varying float vHeat;
 flat out float vGap;
 
 ivec2 spot(int i, int row) { return ivec2(i % ${COLS}, (i / ${COLS}) * 2 + row); }
@@ -49,9 +50,9 @@ void main() {
     // Wound closer in the drawing, where there's less of it to see.
     + q.x * 2.4 * sin(p.w * 0.022 + r2 * 9.0);
   // Loose in the knot, drawn tight in the drawing.
-  float r = mix(uRad * sqrt(r1) * (1.0 + 0.12 * sin(p.w * 0.03 + r2 * 40.0)), uThick * sqrt(r1), q.x);
+  float r = mix(uRad * sqrt(r1) * (1.0 + 0.12 * sin(p.w * 0.03 + r2 * 40.0)), uThick * (1.0 + 0.35 * q.w) * mix(0.6, 1.45, clamp(p.z * 0.5 + 0.5, 0.0, 1.0)) * sqrt(r1), q.x);
   float side = float(gl_VertexID % 2) * 2.0 - 1.0;
-  float z = clamp(p.z + sin(angle) * mix(0.22, 1.0, q.x), -1.1, 1.1);
+  float z = clamp(p.z + sin(angle) * mix(0.22, 0.5, q.x), -1.1, 1.1);
   float hw = 0.55 + 0.35 * r2 + 0.15 * q.x + 0.75 / uK;
   vec2 at = p.xy + n * (cos(angle) * r + side * hw);
   gl_Position = vec4(at.x / uRes.x * 2.0 - 1.0, 1.0 - at.y / uRes.y * 2.0, 0.0, 1.0);
@@ -62,6 +63,7 @@ void main() {
   vE = q.x;
   vSeed = vec2(r1, r2);
   vFade = q.z;
+  vHeat = q.w;
   vGap = q.y;
 }
 `;
@@ -81,6 +83,7 @@ varying float vAt;
 varying float vE;
 varying vec2 vSeed;
 varying float vFade;
+varying float vHeat;
 flat in float vGap;
 
 void main() {
@@ -91,20 +94,22 @@ void main() {
   float run = fract(vAt / 620.0 - uTime * (0.07 + 0.07 * vSeed.x) + vSeed.y * 7.0);
   float hot = smoothstep(0.86, 0.99, run) * step(0.55, vSeed.x);
   vec3 col = mix(uAmber * 0.42, uInk, near);
-  // Warmer where it's a drawing, and still lit from the front.
-  vec3 drawn = mix(uAmber * 0.4, mix(uAmber * 1.1, uInk, step(0.6, vSeed.y) * 0.85), near);
+  // What's made of it is pale wire with a little warmth in it, lit from the front. The part in trouble burns, wherever it is.
+  vec3 pale = mix(mix(uAmber, uInk, 0.35) * 0.4, mix(uInk * 0.92, uAmber, step(0.8, vSeed.y) * 0.6), near);
+  float beat = 0.9 + 0.1 * sin(uTime * 3.1);
+  vec3 drawn = mix(pale, mix(uAmber * 1.15, uInk, 0.55 * step(0.86, vSeed.y)) * beat, vHeat);
   col = mix(col, drawn, vE);
   col = mix(col, mix(uAmber * 1.15, uInk, vE), hot);
   float knot = (0.13 + 0.2 * vSeed.y) * mix(0.2, 1.25, near * near) * (1.0 + 1.8 * hot + 0.5 * uKeen);
   // In the drawing they lie on top of each other, so each gives less.
-  float a = edge * uAlpha * vFade * mix(knot, (1.0 - pow(0.004, 1.0 / uStrands)) * mix(0.3, 1.9, near * near) * (1.0 + hot), vE);
+  float a = edge * uAlpha * vFade * mix(knot, (1.0 - pow(0.004, 1.0 / uStrands)) * mix(mix(0.3, 1.9, near * near), 2.1, vHeat) * (1.0 + hot), vE);
   gl_FragColor = vec4(col * a, a * mix(0.6, 1.0, vE));
 }
 `;
 
 const letterVertex = /* glsl */ `
 attribute vec4 aAt; // x, y, which way, how big
-attribute vec4 aHow; // glyph, light, dark, how far into the drawing
+attribute vec4 aHow; // glyph, light, dark
 uniform vec2 uRes;
 uniform float uCell; // px a cell covers at full size
 uniform float uCols;
@@ -134,7 +139,7 @@ varying vec3 vHow;
 void main() {
   float a = texture2D(uAtlas, vUv).a * vHow.x;
   // A little shade round each one, so it sits in front of the fibres and not among them.
-  float shade = min(1.0, texture2D(uAtlas, vUv, 3.0).a * 2.1) * 0.8 * smoothstep(0.35, 0.9, vHow.x) * (1.0 - vHow.y) * (1.0 - vHow.z);
+  float shade = min(1.0, texture2D(uAtlas, vUv, 3.0).a * 2.1) * 0.8 * smoothstep(0.35, 0.9, vHow.x) * (1.0 - vHow.y);
   gl_FragColor = vec4(mix(uInk, uDark, vHow.y) * a, max(a, shade));
 }
 `;
@@ -257,6 +262,7 @@ export class Fibres {
       d[o + COLS * 4] = s.pe[i];
       d[o + COLS * 4 + 1] = s.gap[i];
       d[o + COLS * 4 + 2] = s.fade ? s.fade[i] : 1;
+      d[o + COLS * 4 + 3] = s.heat ? s.heat[i] : 0;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.path);
@@ -301,7 +307,7 @@ export class Fibres {
       q[n++] = b.cellOf[g];
       q[n++] = light;
       q[n++] = dark?.(g) ? 1 : 0;
-      q[n++] = b.ge[g];
+      q[n++] = 0;
     }
     if (!n) return;
     gl.bindVertexArray(this.vao);

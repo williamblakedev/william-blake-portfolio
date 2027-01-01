@@ -1,5 +1,5 @@
 import { LIMITS } from "@/lib/untangle/answer";
-import { untangle } from "@/lib/untangle/ask";
+import { untangle, type Line } from "@/lib/untangle/ask";
 
 export const maxDuration = 60;
 
@@ -45,17 +45,19 @@ export async function POST(req: Request) {
 
   try {
     const gone = new AbortController();
-    const got = await untangle(mess, AbortSignal.any([req.signal, gone.signal]));
+    // Anything made before the answer is ready waits for it.
+    const early: Line[] = [];
+    let send = (line: Line) => void early.push(line);
+    const got = await untangle(mess, AbortSignal.any([req.signal, gone.signal]), (line) => send(line));
     if (!got) return no("failed", 502);
-    // The answer on one line as soon as it's here, and the drawing on the next when that is.
-    const line = (v: unknown) => new TextEncoder().encode(`${JSON.stringify(v)}\n`);
     const body = new ReadableStream({
       async start(out) {
-        out.enqueue(line(got.answer));
-        const figure = await got.figure;
-        if (gone.signal.aborted) return;
-        out.enqueue(line(figure));
-        out.close();
+        // One thing to a line: the answer, then each piece of wire as it's bent.
+        send = (line) => void (gone.signal.aborted || out.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`)));
+        send({ answer: got.answer });
+        early.forEach((line) => send(line));
+        await got.rest;
+        if (!gone.signal.aborted) out.close();
       },
       cancel: () => gone.abort(),
     });

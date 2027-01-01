@@ -1,6 +1,6 @@
 // What comes back when someone hands over a mess, and the check it has to pass.
 
-import type { Figure } from "./figure";
+import type { Piece } from "./sculpture";
 
 export const LIMITS = { min: 40, max: 1500 };
 
@@ -8,7 +8,7 @@ export const KINDS = ["do", "when", "know", "ask"] as const;
 export type Kind = (typeof KINDS)[number];
 
 export type Item = { kind: Kind; text: string; /** The words it came from: where they start and end in the mess. */ from: number; to: number };
-export type Answer = { gist: string; items: Item[]; /** Lines the check threw out. */ dropped: number; /** The thing it's about, drawn. */ figure?: Figure | null };
+export type Answer = { gist: string; items: Item[]; /** Lines the check threw out. */ dropped: number; /** What was made of it. */ piece?: Piece | null };
 export type Draft = { gist: string; items: { kind: Kind; text: string; quote: string }[] };
 
 /** Letters as people see them: an accent or a skin tone stays with what it's on. */

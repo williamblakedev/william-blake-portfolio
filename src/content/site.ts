@@ -163,7 +163,7 @@ export const site = {
     mess: {
       section: "Try it",
       knots: "Pull one.",
-      knotsSay: "Three rambling messages, made up. Claude draws what each one is about, then sorts out what to do and what’s still unclear.",
+      knotsSay: "Three rambling messages, made up. Claude bends each one into the thing it’s about, then sorts out what to do and what’s still unclear.",
       label: "Now give me yours.",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
@@ -174,8 +174,9 @@ export const site = {
       working: "Finding the thread",
       pull: "Pull the loose end",
       gave: "What you gave me",
-      drawing: "Claude is still drawing it.",
-      drew: (thing: string) => `What Claude drew from it: ${thing}`,
+      bending: "Claude is bending this out of the message",
+      bent: "Claude bent this out of the message. Turn it round.",
+      made: (thing: string) => `${thing}, in wire. Claude made it from the message.`,
       kinds: { do: "To do", when: "Dates", know: "Good to know", ask: "Still unclear" },
       quote: "From",
       checked: (n: number, dropped: number) =>
