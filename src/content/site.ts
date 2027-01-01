@@ -233,7 +233,7 @@ export const site = {
       dates: "Nov 2025 to Feb 2026",
       title: "Reading faults off a photo of a pole.",
       body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I trained a model that looks for the damage in photos.",
-      stat: "accuracy and recall on pole-imagery fault detection",
+      stat: "accuracy and recall on pole-imagery fault detection, measured by a partner company",
       tryIt: "An illustration. Pick any pole to break it.",
       breakPole: "Break pole",
       mendPole: "Mend pole",
@@ -357,6 +357,7 @@ export const site = {
       pageSaid: "The page said",
       tryIt: "Drag across the ink.",
       another: "Print another",
+      shown: "I smudged that one to show you.",
       forMe: "Smudge it for me",
       failed: "The model couldn’t start in this browser.",
       // The weaker result stays next to the better one.

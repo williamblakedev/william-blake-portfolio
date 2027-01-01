@@ -64,11 +64,13 @@ export function Misread() {
       (entries) => {
         const e = entries[entries.length - 1];
         s?.show(e.isIntersecting);
-        if (shown || e.intersectionRatio < 0.55) return;
+        // Come to from below, it's already gone past: print anyway, or it says it's reading for ever.
+        const past = e.boundingClientRect.top < 0;
+        if (shown || (e.intersectionRatio < 0.55 && !past)) return;
         shown = true;
-        s?.print(c.numbers[0]);
+        s?.print(c.numbers[0], still || past);
         // Shown once, for anyone who wouldn't think to touch it.
-        if (!still) timer = window.setTimeout(() => !touched && s?.smear(false), 2100);
+        if (!still && !past) timer = window.setTimeout(() => !touched && s?.smear(false), 2100);
       },
       { threshold: [0, 0.55] },
     );
@@ -132,7 +134,7 @@ export function Misread() {
                   {!said ? c.waiting : !said.text ? c.nothing : `${percent(said.sure)} ${wrong ? c.wrong : c.right}`}
                 </p>
                 <p className="mt-4 max-w-[17rem] text-[1.125rem] leading-snug text-ink-2" aria-hidden="true">
-                  {!said || !wrong ? c.tryIt : `${c.pageSaid} ${said.page}.`}
+                  {!said || !wrong ? c.tryIt : said.byHand ? `${c.pageSaid} ${said.page}.` : `${c.shown} ${c.pageSaid} ${said.page}.`}
                 </p>
                 <p className="sr-only" role="status">
                   {aloud}
