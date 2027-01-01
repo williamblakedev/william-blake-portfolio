@@ -26,12 +26,17 @@ async function integrity(src) {
   return hashed.get(src);
 }
 async function withIntegrity(html) {
-  const tags = new Set(html.match(/<script src="\/_next\/[^>]*>/g));
-  for (const tag of tags) if (!tag.includes(" integrity=")) html = html.replaceAll(tag, tag.replace(/src="([^"]*)"/, `$& integrity="${await integrity(tag.match(/src="([^"]*)"/)[1])}"`));
+  // Preloads too: without the same hash, the browser throws the preloaded copy away.
+  const tags = new Set([...html.matchAll(/<script src="\/_next\/[^>]*>|<link [^>]*as="script"[^>]*>/g)].map(([tag]) => tag));
+  for (const tag of tags) if (!tag.includes(" integrity=")) html = html.replaceAll(tag, tag.replace(/(?:src|href)="([^"]*)"/, `$& integrity="${await integrity(tag.match(/(?:src|href)="([^"]*)"/)[1])}"`));
   return html;
 }
 
-for (const file of (await Promise.all(roots.map(async (root) => (await readdir(root, { recursive: true })).map((entry) => join(root, entry))))).flat()) {
+const all = (await Promise.all(roots.map(async (root) => (await readdir(root, { recursive: true })).map((entry) => join(root, entry))))).flat();
+// If a page crashes, Next draws this one's contents into it, styles included.
+const crash = all.find((file) => /_global-error[^\\/]*\.html$/.test(file));
+const also = crash ? (await readFile(crash, "utf8")).match(/<style\b[^>]*>[\s\S]*?<\/style>/g)?.join("") : "";
+for (const file of all) {
   if (!file.endsWith(".html") || DEMOS.test(file)) continue;
   const html = await withIntegrity(await readFile(file, "utf8"));
   if (html.includes('http-equiv="Content-Security-Policy"')) continue;
@@ -40,7 +45,7 @@ for (const file of (await Promise.all(roots.map(async (root) => (await readdir(r
   const at = head + "<head>".length;
   // Straight after the charset, which has to be in the first 1024 bytes.
   const charset = html.slice(at).match(/^<meta charSet="utf-8"\/>/i)?.[0].length ?? 0;
-  await writeFile(file, `${html.slice(0, at + charset)}<meta http-equiv="Content-Security-Policy" content="${policy(html)}"/>${html.slice(at + charset)}`);
+  await writeFile(file, `${html.slice(0, at + charset)}<meta http-equiv="Content-Security-Policy" content="${policy(html, { also })}"/>${html.slice(at + charset)}`);
   done++;
 }
 if (!done) throw new Error("No pages found to protect");

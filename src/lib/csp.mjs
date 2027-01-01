@@ -29,13 +29,13 @@ function styles(html) {
   return [...new Set([...blocks, ...(attributes.length ? ["'unsafe-hashes'"] : []), ...attributes])];
 }
 
-/** @param {string} html @param {{ connect?: string[] }} [also] */
-export function policy(html, { connect = [] } = {}) {
+/** @param {string} html @param {{ connect?: string[], also?: string }} [extra] `also` is markup that may be added later. */
+export function policy(html, { connect = [], also = "" } = {}) {
   return [
     // Anything not listed below is refused.
     "default-src 'none'",
     ["script-src 'self'", ...scripts(html)].join(" "),
-    ["style-src 'self'", ...styles(html)].join(" "),
+    ["style-src 'self'", ...styles(html + also)].join(" "),
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `connect-src ${["'self'", ...connect].join(" ")}`,

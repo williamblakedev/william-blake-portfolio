@@ -116,9 +116,12 @@ export function Carry() {
       if (link.pathname === "/") fetchEngine();
       if (DEMOS.has(link.pathname)) {
         DEMOS.delete(link.pathname);
-        const ahead = document.createElement("link");
-        Object.assign(ahead, { rel: "prefetch", href: link.pathname });
-        document.head.append(ahead);
+        // Chrome can open a prefetched page straight away. Safari ignores the link and the security policy stops Firefox's, so they just warm their cache.
+        if (HTMLScriptElement.supports?.("speculationrules")) {
+          const ahead = document.createElement("link");
+          Object.assign(ahead, { rel: "prefetch", href: link.pathname });
+          document.head.append(ahead);
+        } else void fetch(link.pathname, { priority: "low" }).catch(() => {});
       }
     };
     window.addEventListener("pointerover", onOver, { passive: true });
