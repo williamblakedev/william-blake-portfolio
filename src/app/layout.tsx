@@ -40,6 +40,8 @@ export const metadata: Metadata = {
   title,
   description,
   authors: [{ name: site.name }],
+  // Lets Google show the full-width image in Search and Discover.
+  robots: { "max-image-preview": "large" },
   keywords: [
     "William Blake",
     "Software Engineer",

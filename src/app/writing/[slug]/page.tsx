@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
+import { FavouriteLink } from "@/components/FavouriteLink";
 import { personId, site } from "@/content/site";
 import { breadcrumbs } from "@/lib/breadcrumbs";
 import { formatDate, getPost, posts, renderPost } from "@/content/writing";
@@ -84,6 +85,9 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           className="prose-body post mt-12 max-w-[42rem]"
           dangerouslySetInnerHTML={{ __html: renderPost(post) }}
         />
+        <p className="prose-body mt-12 max-w-[42rem]">
+          If you want more of these in your Google results, <FavouriteLink>add this site to your favourites</FavouriteLink>.
+        </p>
       </article>
       {more.length > 0 ? (
         <aside aria-labelledby="more-writing" data-line="rule" className="mt-20 max-w-[42rem] border-t border-rule pt-10">
