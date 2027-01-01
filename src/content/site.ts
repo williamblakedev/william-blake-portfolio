@@ -69,7 +69,7 @@ export const site = {
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
       points: [
-        "Helped build a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
+        "Trained a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
         "Supported the company’s Copilot rollout with guides on safe, effective use.",
       ],
@@ -229,7 +229,7 @@ export const site = {
       role: "Digital Systems Engineer, summer internship",
       dates: "Nov 2025 to Feb 2026",
       title: "Reading faults off a photo of a pole.",
-      body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I helped build a model that looks for the damage in photos.",
+      body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I trained a model that looks for the damage in photos.",
       stat: "accuracy and recall on pole-imagery fault detection",
       tryIt: "An illustration. Pick any pole to break it.",
       breakPole: "Break pole",
@@ -423,7 +423,7 @@ export const site = {
         role: "Digital Systems Engineer, summer internship",
         figure: "95%",
         label: "accuracy and recall, finding faults in photos of power poles",
-        body: "Top Energy runs the power lines across Northland. Crews checked poles in person, so I helped build a model on Azure that looks for damage in photos. A partner company measured it. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
+        body: "Top Energy runs the power lines across Northland. Crews checked poles in person, so I trained a model on Azure that looks for damage in photos. A partner company measured it. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
       },
       study: {
         org: "Auckland University of Technology",
