@@ -12,10 +12,10 @@ const Untangle = dynamic(() => load().then((m) => m.Untangle), { ssr: false });
 
 export type Job = { mess: string; from: Glyph[]; /** A ready-made one comes with its answer. */ saved: Answer | null };
 
-/** A pulse down the hero's line, from the middle of this. */
+/** Light sent down the line beside this, towards what it comes back as. */
 function pulse(el: Element | null) {
   const r = el?.getBoundingClientRect();
-  if (r) window.dispatchEvent(new CustomEvent("conduction:pulse", { detail: { x: r.left + r.width / 2, y: r.bottom } }));
+  if (r) window.dispatchEvent(new CustomEvent("conduction:pulse", { detail: r.top + r.height / 2 }));
 }
 
 /** The offer, taken literally: an empty page, and someone's own mess to put on it. */
@@ -109,6 +109,7 @@ export function Mess() {
         {/* A cursor, waiting. */}
         {text ? null : <span className="mess-caret" aria-hidden="true" />}
       </div>
+      <div className="mess-side">
       <p className="mess-borrow">
         {copy.borrow}{" "}
         {messes.map((m, n) => (
@@ -128,6 +129,7 @@ export function Mess() {
         <p id={`${id}-note`} className="mess-note" role="status">
           {note || (text && !answered(text.trim()) && !messes.some((m) => m.mess.startsWith(text)) ? copy.privacy : "")}
         </p>
+      </div>
       </div>
       {job ? (
         <Untangle

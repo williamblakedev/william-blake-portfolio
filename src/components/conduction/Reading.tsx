@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { noteBroken } from "@/lib/broken";
@@ -89,6 +90,11 @@ export function Reading() {
             <button type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
               {c.fix} {row.page}
             </button>
+            {row.test === c.post.test ? (
+              <Link href={c.post.href} className="link is-quiet flex min-h-11 w-max items-center text-[1.0625rem]">
+                {c.post.label}
+              </Link>
+            ) : null}
           </div>
         )}
       </div>

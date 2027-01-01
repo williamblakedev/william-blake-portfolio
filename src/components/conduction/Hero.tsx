@@ -4,7 +4,6 @@ import { useState } from "react";
 import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
-import { Mess } from "../untangle/Mess";
 import { useStage } from "./Root";
 
 export function Hero() {
@@ -24,7 +23,7 @@ export function Hero() {
       ref={elRef}
       aria-labelledby="hero-name"
       data-break={state}
-      className="relative min-h-[740px] min-[900px]:min-h-[640px] overflow-hidden"
+      className="relative min-h-[640px] overflow-hidden"
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
@@ -33,33 +32,26 @@ export function Hero() {
             <span className="hero-kicker">
               <span className="hero-who">{hero.name}</span> <span className="hero-role">{hero.role}</span>
             </span>{" "}
-            {hero.line.map((l, i) => (
-              <span key={l} className="block">
-                {i === hero.line.length - 1 ? (
-                  <>
-                    {l.slice(0, -1)}
-                    <span className="hero-dot text-signal">.</span>
-                  </>
-                ) : (
-                  `${l} `
-                )}
-              </span>
-            ))}
+            {/* Two lines where there's room, three on a phone. */}
+            Give me
+            <br className="min-[900px]:hidden" /> the
+            <br className="max-[899px]:hidden" /> messy
+            <br className="min-[900px]:hidden" /> part<span className="hero-dot text-signal">.</span>
           </h1>
           {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the words once.
               Beside them, not in them: added to the heading later, it made Chrome repaint and re-time the whole heading (LCP). */}
-          <span className="name-light" data-t={hero.line.join("\n")} aria-hidden="true" />
+          <span className="name-light" data-t={"Give me\nthe messy\npart"} data-wide={"Give me the\nmessy part"} aria-hidden="true" />
         </div>
 
-        <div className="hero-mess enter" style={{ "--d": "700ms" } as React.CSSProperties}>
-          <Mess />
-        </div>
+        <p className="hero-say enter" style={{ "--d": "700ms" } as React.CSSProperties}>
+          {hero.say} <span>{hero.now}</span>
+        </p>
 
         <div
           className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
-          <a href="#work" className="hero-go group">
+          <a href="#mess" className="hero-go group">
             Follow the line
             <span className="hero-go-line" aria-hidden="true" />
           </a>

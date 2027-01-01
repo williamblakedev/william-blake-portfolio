@@ -124,16 +124,18 @@ export const site = {
     hero: {
       name: "William Blake",
       role: "Software engineer, Auckland",
-      line: ["Give me", "the messy", "part."],
+      say: "I build AI agents, apps and data pipelines.",
+      now: "In use at Dimension Software and Health New Zealand.",
       breakLabel: "Break the line",
       mendLabel: "Mend the line",
       broken: "Broken.",
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
-    /** The box in the hero, and what happens to what's put in it (components/untangle). */
+    /** The box under the hero, and what happens to what's put in it (components/untangle). */
     mess: {
-      label: "Type or paste something rambling",
+      section: "Try it",
+      label: "Type or paste something rambling.",
       borrow: "Nothing to hand? Borrow",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
@@ -164,7 +166,6 @@ export const site = {
     },
     thesis: {
       line: "It comes back as software people use.",
-      body: "I build AI agents, apps and data pipelines. My work is in use at Dimension Software and Health New Zealand.",
       label: "The work on this page",
       results: [
         { href: "#work", from: "An AI agent’s request", text: "Restart, approved" },
@@ -303,6 +304,8 @@ export const site = {
           range: "The decimal places don’t match the printed range.",
         },
         fix: "Use the page’s",
+        // The post is about this very misreading.
+        post: { test: "Urea", label: "The OCR was 88% sure of it", href: "/writing/ocr-88-percent-sure-wrong-by-ten" },
         misreadLabel: "Misread this number",
         tryIt: "Pick a marked number to misread it.",
         clear: "Nothing left to check. Misread another.",

@@ -3,6 +3,7 @@ import { Clinx } from "@/components/conduction/Clinx";
 import { Contact } from "@/components/conduction/Contact";
 import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
+import { Offer } from "@/components/conduction/Offer";
 import { LatestWriting } from "@/components/conduction/LatestWriting";
 import { MoreWork } from "@/components/conduction/MoreWork";
 import { Nerve } from "@/components/conduction/Nerve";
@@ -44,6 +45,7 @@ export default function Home() {
       />
       <main id="main">
         <Hero />
+        <Offer />
         <Thesis />
         <Systems />
         <Clinx />

@@ -11,7 +11,6 @@ export function Thesis() {
         <p className="near-text display rise text-[clamp(2.5rem,1rem+5.6vw,7.4rem)] text-ink" data-light="text">
           {thesis.line}
         </p>
-        <p className="near-text rise prose-body mt-7 max-w-[34rem]">{thesis.body}</p>
         <nav aria-label={thesis.label} className="results">
           {thesis.results.map((r) => (
             <a key={r.href} href={r.href} className="result">
