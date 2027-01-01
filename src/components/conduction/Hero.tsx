@@ -4,16 +4,8 @@ import { useState } from "react";
 import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
+import { Mess } from "../untangle/Mess";
 import { useStage } from "./Root";
-
-function HeroLink() {
-  const { demo } = site.conduction.hero;
-  return (
-    <a href={demo.href} className="link is-quiet mt-3 inline-flex min-h-11 items-center text-base">
-      {demo.label}
-    </a>
-  );
-}
 
 export function Hero() {
   const [state, setState] = useState<BreakState>("whole");
@@ -32,53 +24,36 @@ export function Hero() {
       ref={elRef}
       aria-labelledby="hero-name"
       data-break={state}
-      className="relative min-h-[640px] overflow-hidden"
+      className="relative min-h-[740px] min-[900px]:min-h-[640px] overflow-hidden"
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
-        <p data-words className="label enter absolute bottom-[83%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
-          {hero.kicker}
-        </p>
-
-        <div
-          className="display-name enter absolute top-[19%] text-[length:var(--name-size)] text-ink"
-          style={{ "--d": "320ms" } as React.CSSProperties}
-        >
+        <div className="hero-head display-name enter" style={{ "--d": "320ms" } as React.CSSProperties}>
           <h1 id="hero-name">
-            William
-            <br />
-            Blake<span className="hero-dot text-signal">.</span>
+            <span className="hero-kicker label">{hero.kicker}</span>{" "}
+            {hero.line.map((l, i) => (
+              <span key={l} className="block">
+                {i === hero.line.length - 1 ? (
+                  <>
+                    {l.slice(0, -1)}
+                    <span className="hero-dot text-signal">.</span>
+                  </>
+                ) : (
+                  `${l} `
+                )}
+              </span>
+            ))}
           </h1>
-          {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the name once.
-              Beside the name, not in it: added to the heading later, it made Chrome repaint and re-time the whole name (LCP). */}
-          <span className="name-light" data-t={"William\nBlake"} aria-hidden="true" />
+          {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the words once.
+              Beside them, not in them: added to the heading later, it made Chrome repaint and re-time the whole heading (LCP). */}
+          <span className="name-light" data-t={hero.line.join("\n")} aria-hidden="true" />
         </div>
 
-        {/* Desktop: the statement sits above the line column, where the cable is clear. */}
-        <div
-          data-words
-          className="enter absolute top-[19%] right-0 hidden w-[calc(var(--stage-w)*0.62)] min-[900px]:block"
-          style={{ "--d": "700ms" } as React.CSSProperties}
-        >
-          <p className="font-serif text-[clamp(1.4rem,1.1rem+0.9vw,max(2.1rem,min(1.55vw,2.75vh)))] leading-[1.25] text-balance text-ink">
-            {hero.line}
-          </p>
-          <p className="mt-5 text-[clamp(1.1rem,1rem+0.35vw,max(1.35rem,min(0.95vw,1.7vh)))] leading-normal text-ink">{hero.now}</p>
-          <HeroLink />
+        <div className="hero-mess enter" style={{ "--d": "700ms" } as React.CSSProperties}>
+          <Mess />
         </div>
 
         <div
-          data-words
-          className="enter absolute top-[calc(19%+var(--name-size)*1.85)] max-w-[34ch] min-[900px]:hidden"
-          style={{ "--d": "700ms" } as React.CSSProperties}
-        >
-          <p className="font-serif text-[1.4rem] leading-snug text-ink">{hero.line}</p>
-          <p className="mt-3 text-[1.1rem] leading-normal text-ink">{hero.now}</p>
-          <HeroLink />
-        </div>
-
-        <div
-          data-words
           className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >

@@ -121,9 +121,8 @@ export const site = {
   // The home page: one line of light that becomes each piece of work.
   conduction: {
     hero: {
-      kicker: "Software engineer, applied AI, Auckland",
-      line: "I build AI, then try to break it.",
-      now: "LLM agents, apps and data pipelines, in use at Dimension Software and Health New Zealand.",
+      kicker: "William Blake, software engineer in Auckland",
+      line: ["Give me", "the messy", "part."],
       hint: "Click to send a pulse. Hold to",
       breakLabel: "break the line",
       mendLabel: "mend the line",
@@ -131,35 +130,46 @@ export const site = {
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
+    /** The box in the hero, and what happens to what's put in it (components/untangle). */
+    mess: {
+      label: "Use this mess, or paste your own.",
+      picks: "Which mess",
+      own: "Your own",
+      go: "Untangle it",
+      privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
+      short: "A little more than that. A few sentences is plenty.",
+      long: (n: number) => `That’s ${n.toLocaleString("en-NZ")} characters. Up to 1,500 fits.`,
+      dialog: "Your mess, untangled",
+      working: "Finding the thread",
+      pull: "Pull the loose end",
+      gave: "What you gave me",
+      kinds: { do: "To do", when: "Dates", know: "Good to know", ask: "Still unclear" },
+      quote: "From",
+      checked: (n: number, dropped: number) =>
+        `${n === 1 ? "The line here was" : `All ${n} lines were`} written by AI, then matched to your exact words by ordinary code.${dropped ? ` ${dropped} more had no match, so ${dropped === 1 ? "it was" : "they were"} dropped.` : ""}`,
+      saved: "This example’s answer was saved earlier.",
+      bigger: "Give me a bigger one",
+      another: "Untangle another",
+      copy: "Copy as text",
+      copied: "Copied",
+      close: "Close",
+      back: "Back to the box",
+      why: {
+        failed: "That didn’t come back. Your words are still in the box, so try again or use one of mine.",
+        busy: "A lot of messes today. Try again later, or use one of mine.",
+        off: "This only does the ready-made ones right now. Pick one of those.",
+        size: "That was too long or too short to work with.",
+      },
+    },
     thesis: {
-      line: "I turn something messy into software people can use.",
+      line: "It comes back as software people use.",
+      body: "I build AI agents, apps and data pipelines. My work is in use at Dimension Software and Health New Zealand.",
       label: "The work on this page",
-      // `raw` is what the hero's strands are made of, with `text` hidden in it. Everything here is made up.
       results: [
-        {
-          href: "#work",
-          from: "An AI agent’s request",
-          text: "Restart, approved",
-          raw: "03:12:44 WARN plex no answer after 30000 ms   retry 3 of 3 failed   agent asks restart_service(plex)   allowlist ok   waiting for a person",
-        },
-        {
-          href: "#clinx",
-          from: "A scanned lab report",
-          text: "Platelets 148",
-          raw: "HAEM0GLOBIN l44 g/L 130-175   PLATELETS I48 x10^9/L 150-400 L   UREA 4.5 mmo1/L   WCC 7,2   page 2 of 3   fax copy   CREATlNINE 189 H",
-        },
-        {
-          href: "#nerve",
-          from: "A spinal cord exam",
-          text: "Injury level T5",
-          raw: "C5 2 2 2 2   T4 2 2 2 2   T5 2 2 2 1   T6 1 0 1 0   T7 0 0 NT 0   L2 0/5   S4-5 absent   light touch R 46 L 45   pin prick R 44",
-        },
-        {
-          href: "#grid",
-          from: "A photo of a pole",
-          text: "Split crossarm",
-          raw: "IMG_2041.JPG   pole 4 of 212   glare   crossarm 0.91 split   insulator 0.34 unsure   lean 2 deg   lat -35.2 lon 173.9   blurred   retake",
-        },
+        { href: "#work", from: "An AI agent’s request", text: "Restart, approved" },
+        { href: "#clinx", from: "A scanned lab report", text: "Platelets 148" },
+        { href: "#nerve", from: "A spinal cord exam", text: "Injury level T5" },
+        { href: "#grid", from: "A photo of a pole", text: "Split crossarm" },
       ],
     },
     nerve: {
