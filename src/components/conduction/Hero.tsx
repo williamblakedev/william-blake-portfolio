@@ -71,7 +71,8 @@ export function Hero() {
                 The button says what happened, rather than hiding, so the keyboard keeps its place. With reduced motion the line stays broken until asked. */}
             <button
               type="button"
-              className={`link min-h-11 cursor-pointer motion-reduce:first-letter:uppercase [@media(hover:none)]:first-letter:uppercase ${state === "whole" ? "" : "motion-safe:cursor-default motion-safe:no-underline"}`}
+              className={`snap min-h-11 cursor-pointer ${state === "whole" ? "" : "motion-safe:cursor-default"}`}
+              data-line={state}
               onClick={() => {
                 if (handleRef.current) handleRef.current.params.trip = true;
               }}
