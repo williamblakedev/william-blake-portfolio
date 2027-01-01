@@ -202,12 +202,12 @@ export function Nerve() {
       overlay={overlay}
       pin
     >
-      <p className="rise gl-only mt-10 max-w-[34rem] text-[1.125rem] leading-relaxed text-ink">
+      <p className="rise gl-room mt-10 max-w-[34rem] text-[1.125rem] leading-relaxed text-ink">
         {c.tryIt}
       </p>
       <Stack items={c.stack} />
       <p className="rise mt-6">
-        <Link href="/work/health-nz" className="link inline-flex min-h-11 items-center text-[1.125rem]">
+        <Link href="/work/health-nz" className="way">
           How we built it
         </Link>
       </p>

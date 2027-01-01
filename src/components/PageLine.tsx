@@ -77,7 +77,8 @@ export function PageLine() {
     }
     const box = ref.current?.parentElement;
     if (!box) return;
-    const measure = () => setShape({ path: pathname, ...shapeOf(box, ref.current!.offsetLeft) });
+    // It can still be called once more as the page changes.
+    const measure = () => ref.current && setShape({ path: pathname, ...shapeOf(box, ref.current.offsetLeft) });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box);

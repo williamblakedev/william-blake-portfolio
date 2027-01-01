@@ -75,17 +75,17 @@ export default function AboutPage() {
               </div>
               <div className="past-line">
                 <p className={text}>{item.description}</p>
-                <p className="mt-4 flex flex-wrap items-start gap-x-6 text-[1.0625rem]">
-                <Link href={item.more.href} className="link inline-flex min-h-11 items-center">
+                <p className="mt-4 flex flex-wrap items-start gap-x-7">
+                <Link href={item.more.href} className="way">
                   {item.more.label}
                   <span className="sr-only">: {item.name}</span>
                 </Link>
-                <a href={item.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                <a href={item.href} className="way is-side" target="_blank" rel="noreferrer">
                   Code<span className="sr-only"> for {item.name}</span>
                 </a>
                 {"listings" in item &&
                   item.listings.map((listing) => (
-                    <a key={listing.href} href={listing.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                    <a key={listing.href} href={listing.href} className="way is-side" target="_blank" rel="noreferrer">
                       {listing.label}
                       <span className="sr-only">: {item.name}</span>
                     </a>
@@ -95,8 +95,8 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-[1.0625rem]">
-          <Link href="/writing" className="link">
+        <p className="mt-6">
+          <Link href="/writing" className="way">
             All writing
           </Link>
         </p>

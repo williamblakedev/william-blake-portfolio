@@ -156,8 +156,8 @@ export function Systems() {
           <span className="hidden [@media(hover:none)]:inline">{c.hint.touch}</span>
         </span>
       </p>
-      <p className="mt-8">
-        <a href={c.href} className="link text-base" target="_blank" rel="noreferrer">
+      <p className="mt-6">
+        <a href={c.href} className="way" target="_blank" rel="noreferrer">
           homelab-mcp on GitHub
         </a>
       </p>

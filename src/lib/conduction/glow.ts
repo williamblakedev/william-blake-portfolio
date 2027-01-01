@@ -1,4 +1,4 @@
-import { Mesh, Program, Target } from "./gl";
+import { Mesh, program, type Program, Target } from "./gl";
 
 // Light that spreads. The lines are drawn into a high-range buffer, blurred
 // down and back up through a chain of smaller ones, and added on top.
@@ -129,9 +129,9 @@ export class Glow {
   constructor(private gl: WebGL2RenderingContext) {
     this.base = new Target(gl);
     this.mips = Array.from({ length: LEVELS }, () => new Target(gl));
-    this.down = new Program(gl, vertex, down, ["position"]);
-    this.up = new Program(gl, vertex, up, ["position"]);
-    this.out = new Program(gl, vertex, composite, ["position"]);
+    this.down = program(gl, vertex, down, ["position"]);
+    this.up = program(gl, vertex, up, ["position"]);
+    this.out = program(gl, vertex, composite, ["position"]);
     this.tri = new Mesh(gl, [{ data: new Float32Array([-1, -1, 3, -1, -1, 3]), size: 2 }], new Uint32Array([0, 1, 2]));
   }
 
@@ -182,6 +182,6 @@ export class Glow {
   }
 
   dispose() {
-    [this.base, ...this.mips, this.tri, ...this.programs].forEach((x) => x.dispose());
+    [this.base, ...this.mips, this.tri].forEach((x) => x.dispose());
   }
 }

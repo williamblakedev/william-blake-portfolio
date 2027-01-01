@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/content/site";
 import { Film } from "./Film";
 import { Paper } from "./Paper";
@@ -33,10 +34,10 @@ export function Clinx() {
             <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">{clinx.body}</p>
             <div>
               <p className="flex flex-wrap items-center gap-x-8 gap-y-2">
-                <a href="/clinx" className="go">
+                <Link href="/clinx" className="go">
                   {clinx.cta}
-                </a>
-                <a href={project.href} className="link inline-flex min-h-11 items-center text-base" target="_blank" rel="noreferrer">
+                </Link>
+                <a href={project.href} className="way is-side" target="_blank" rel="noreferrer">
                   Source on GitHub
                 </a>
               </p>

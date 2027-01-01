@@ -89,15 +89,15 @@ export default function McpServersPage() {
                 <h3 className="display text-[clamp(2.2rem,1.2rem+3.6vw,4.4rem)] text-ink">{item.name}</h3>
                 <p className={`mt-5 max-w-[38rem] ${text}`}>{item.description}</p>
               </div>
-              <p className="past-line flex flex-wrap content-start gap-x-6 text-[1.0625rem]">
-                <Link href={item.post} className="link inline-flex min-h-11 items-center">
+              <p className="past-line flex flex-wrap content-start gap-x-7">
+                <Link href={item.post} className="way">
                   How I built it<span className="sr-only">: {item.name}</span>
                 </Link>
-                <a href={item.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                <a href={item.href} className="way is-side" target="_blank" rel="noreferrer">
                   Code<span className="sr-only"> for {item.name}</span>
                 </a>
                 {item.listings.map((listing) => (
-                  <a key={listing.href} href={listing.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                  <a key={listing.href} href={listing.href} className="way is-side" target="_blank" rel="noreferrer">
                     {listing.label}
                     <span className="sr-only">: {item.name}</span>
                   </a>
@@ -117,12 +117,12 @@ export default function McpServersPage() {
         </div>
       </section>
 
-      <p className="mt-16 text-base text-ink-2">
-        I also build skills, AI-ready data and automation.{" "}
-        <Link href="/services" className="link">
+      <div className="mt-16">
+        <p className={text}>I also build skills, AI-ready data and automation.</p>
+        <Link href="/services" className="way mt-2">
           See everything I offer
         </Link>
-      </p>
+      </div>
 
       <StartProject />
     </main>

@@ -17,9 +17,9 @@ function Offer({ title, body, proof, links, children }: OfferProps) {
         <p className="text-[1.125rem] leading-relaxed text-ink">{body}</p>
         <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink-2">{proof}</p>
         {links.length ? (
-          <p className="mt-3 flex flex-wrap gap-x-6 text-base">
+          <p className="mt-3 flex flex-wrap gap-x-7">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="link inline-flex min-h-11 items-center">
+              <Link key={link.href} href={link.href} className="way">
                 {link.label}
               </Link>
             ))}

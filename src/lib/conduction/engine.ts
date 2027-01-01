@@ -1,7 +1,8 @@
+import { lens, open, pose } from "./canvas";
 import { Break, type BreakState } from "./break";
 import { barMesh, Dusk, type Scene } from "./dusk";
 import * as F from "./figures";
-import { link, Mesh, Program } from "./gl";
+import { link, Mesh, program, type Program } from "./gl";
 import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
@@ -292,6 +293,7 @@ export class Engine {
   private last = 0;
   private glow: Glow | null = null;
   private dusk: Dusk;
+  private scene: Scene | null = null;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
   private pace = { last: 0, slow: 0, n: 0 };
@@ -305,13 +307,7 @@ export class Engine {
     private reduced: boolean,
     private light: Light | null,
   ) {
-    const gl = canvas.getContext("webgl2", {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      powerPreference: "high-performance",
-    });
+    const gl = open(canvas);
     if (!gl) throw new Error("WebGL2 is not available");
     this.gl = gl;
     // Show the page colour, not black, until the shaders are ready.
@@ -320,8 +316,8 @@ export class Engine {
     gl.blendFunc(gl.ONE, gl.ONE);
     // Ask before compiling: this waits for the graphics process, which would otherwise be busy with shaders.
     const glows = Glow.supported(gl);
-    this.lines = new Program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
-    this.cable = new Program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
+    this.lines = program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
+    this.cable = program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
     this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
@@ -362,10 +358,31 @@ export class Engine {
     // Only now can the canvas draw the paper, so draw it before the page's own sheet goes.
     loop();
     this.setPaper();
+    lens.sky = this.sky;
   }
+
+  /** Copied straight after it's drawn, as the canvas doesn't keep its picture. Then the whole frame again, so the poles never blink. */
+  private sky = () => {
+    if (this.disposed || !this.scene || this.gl.isContextLost()) return null;
+    const { gl, scene } = this;
+    const { w, h } = this.size;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(...PAGE, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.dusk.draw(scene, [w, h], this.now(), PAGE, false);
+    const copy = document.createElement("canvas");
+    // It's all soft, so it doesn't need to be any finer.
+    copy.width = w;
+    copy.height = h;
+    copy.getContext("2d")?.drawImage(this.canvas, 0, 0, w, h);
+    this.frame();
+    return { picture: copy, y: scene.off[1] + scene.horizon };
+  };
 
   dispose() {
     this.disposed = true;
+    if (lens.sky === this.sky) lens.sky = null;
     cancelAnimationFrame(this.raf);
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerdown", this.onDown);
@@ -396,8 +413,6 @@ export class Engine {
     this.glow = null;
     this.setPaper();
     this.dusk.dispose();
-    this.lines.dispose();
-    this.cable.dispose();
   }
 
   /** The glow's last pass draws the paper. Without it, the page gives the section a plain background. */
@@ -828,6 +843,8 @@ export class Engine {
         // Dusk goes to night while the signal runs.
         const s = track ?? r;
         const p = clamp01(-s.top / Math.max(1, s.height - H * 0.72));
+        pose.grid = (l.signal - fig.uEntry) / (fig.uExit - fig.uEntry);
+        pose.pole = h.params.pole ?? 1;
         scene = { bars: l.bars, off: u.uOff, size: [r.width, r.height], horizon: fig.horizon, sun: fig.sun!, night: smooth(p) };
         // The unlit wires are already there, in black.
         u.uInk = [0, 0, 0];
@@ -838,6 +855,10 @@ export class Engine {
         // The figure turns as you scroll through it, and leans a little towards the pointer.
         const lean = this.mouse.on * (this.mouse.x / W - 0.5) * 0.3;
         u.uTurn = this.reduced ? 0.35 : (l.signal - 0.5) * 1.3 + 0.1 * Math.sin(t * 0.4) + lean;
+        pose.turn = u.uTurn;
+        pose.signal = l.signal;
+        pose.cut = h.params.cut;
+        u.uOpacity = pose.show;
       }
       const flight = h.params.flight;
       if (flight) u.uFlight = [flight.id, flight.at, flight.light, flight.glow];
@@ -857,6 +878,7 @@ export class Engine {
     if (this.glow) gl.clearColor(0, 0, 0, 1);
     else gl.clearColor(...PAGE, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    this.scene = scene;
     if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);

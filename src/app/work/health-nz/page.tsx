@@ -75,13 +75,12 @@ export default function HealthNzPage() {
 
       <div className="near-text mt-28">
         <p className={`max-w-[36rem] ${text}`}>{c.next.body}</p>
-        {/* Not a page in this app: a file with its own code. */}
-        <a href={c.next.href} data-line-end="link" className="go mt-6">
+        <Link href={c.next.href} data-line-end="link" className="go mt-6">
           {c.next.label}
-        </a>
-        <p className="mt-8 text-[1.0625rem]">
-          <Link href="/work/top-energy" className="link inline-flex min-h-11 items-center">
-            Next: Top Energy’s power poles
+        </Link>
+        <p className="mt-7">
+          <Link href="/work/top-energy" className="way">
+            Next: Top Energy
           </Link>
         </p>
       </div>

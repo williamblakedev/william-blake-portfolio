@@ -25,6 +25,7 @@ export function Sheet() {
               <button
                 type="button"
                 className="worksheet-score"
+                style={{ "--n": n } as React.CSSProperties}
                 aria-label={`${r.level}, ${r.muscle}: ${scores[n]} out of 5. Change it`}
                 onClick={() => {
                   setScores((s) => s.map((v, i) => (i === n ? (v + 1) % 6 : v)));
@@ -59,7 +60,7 @@ export function Sheet() {
         <p className="mt-1 flex flex-wrap items-center gap-x-5">
           <button
             type="button"
-            className="link inline-flex min-h-11 cursor-pointer items-center text-[1.0625rem]"
+            className="way"
             onClick={() => {
               if (checked) setScores(copy.rows.map((r) => r.score));
               setTouched(false);

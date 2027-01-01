@@ -37,7 +37,7 @@ export function CopyEmail({ className, withAddress = false }: CopyEmailProps) {
       <button
         type="button"
         onClick={copy}
-        className="link min-h-11 cursor-pointer"
+        className="way is-side"
       >
         <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
       </button>

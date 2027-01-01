@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { formatDate, posts } from "@/content/writing";
 import { Paper } from "./Paper";
 
@@ -23,9 +22,9 @@ export function LatestWriting() {
           <div className="past-line">
             <h3 className="font-display text-[clamp(1.45rem,1.15rem+0.8vw,1.9rem)] leading-[1.12] font-bold tracking-tight text-ink [font-variation-settings:'wdth'_108]">
               <Link href={`/writing/${post.slug}`} className="title-link print-link">
-                <ViewTransition name={`post-${post.slug}`} share="title" default="none">
-                  <span className="inline-block">{post.title}</span>
-                </ViewTransition>
+                <span data-post={post.slug} className="inline-block">
+                  {post.title}
+                </span>
               </Link>
             </h3>
             <p className="mt-4 text-[1.0625rem] leading-relaxed text-ink-2">{post.description}</p>
@@ -34,8 +33,8 @@ export function LatestWriting() {
             </p>
           </div>
         </article>
-        <p className="rise mt-2 text-base">
-          <Link href="/writing" className="link inline-flex min-h-11 items-center">
+        <p className="rise mt-2">
+          <Link href="/writing" className="way">
             All posts
           </Link>
         </p>

@@ -50,7 +50,7 @@ export function Quiz() {
           {picked === null ? null : <span key={at}>{`${picked === q.right ? quiz.yes : `${quiz.no} ${q.answers[q.right]}.`} ${q.why}`}</span>}
         </p>
         {picked !== null || done ? (
-          <button type="button" onClick={next} className="link min-h-11 cursor-pointer text-base">
+          <button type="button" onClick={next} className="way">
             {done ? <span key="again">{quiz.again}</span> : <span key="next">{quiz.next}</span>}
           </button>
         ) : null}

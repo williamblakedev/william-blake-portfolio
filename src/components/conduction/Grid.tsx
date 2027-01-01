@@ -123,13 +123,14 @@ export function Grid() {
           <div className="max-w-[31rem]">
             <p className="text-base leading-normal text-ink min-[900px]:text-[1.1875rem]">{c.body}</p>
             <p className="mt-3 text-[0.95rem] text-ink-2">
-              {c.role}, <span className="whitespace-nowrap">{c.dates}</span>{" "}
-              {/* Padded, so it's easy to hit without making the line taller. */}
-              <Link href="/work/top-energy" className="link -my-2.5 inline-block py-2.5 whitespace-nowrap">
+              {c.role}, <span className="whitespace-nowrap">{c.dates}</span>
+            </p>
+            <p className="dusk-way">
+              <Link href="/work/top-energy" className="way">
                 How it was trained
               </Link>
+              <span className="readout gl-room text-ink-2">{c.tryIt}</span>
             </p>
-            <p className="readout gl-room mt-3 text-ink-2">{c.tryIt}</p>
           </div>
         </div>
       </div>

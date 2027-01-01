@@ -52,7 +52,7 @@ function Row({ job }: { job: Job }) {
         <p className="mt-4 text-[1.125rem] text-ink">{job.role}</p>
         <p className="readout mt-2 text-ink-3">{job.dates}</p>
         {more ? (
-          <Link href={more} className="link mt-3 inline-flex min-h-11 items-center text-[1.0625rem]">
+          <Link href={more} className="way mt-3">
             Read the case study<span className="sr-only">: {job.org.split(" · ")[0]}</span>
           </Link>
         ) : null}
@@ -76,10 +76,10 @@ export default function CvPage() {
         <h1 className="display text-[clamp(2.6rem,1.4rem+4.1vw,5.6rem)] text-ink">{cv.title}</h1>
         <p className="prose-body mt-8">{cv.intro}</p>
         <p className="mt-6 flex flex-wrap gap-x-6 text-[1.0625rem]">
-          <a href={site.cv} className="link inline-flex min-h-11 items-center" download>
+          <a href={site.cv} className="way" download>
             {cv.download}
           </a>
-          <a href={`mailto:${site.email}`} className="link inline-flex min-h-11 items-center">
+          <a href={`mailto:${site.email}`} className="way is-side">
             {site.email}
           </a>
         </p>
@@ -110,12 +110,11 @@ export default function CvPage() {
                   <p className="readout text-ink-2">{p.status}, {p.year}</p>
                   <p className="readout mt-2 text-ink-3">{p.stack.join(", ")}</p>
                   <p className="mt-1 flex flex-wrap gap-x-6 text-[1.0625rem]">
-                    {/* The demos are files with their own code, not pages in this app. */}
-                    <a href={page} className="link inline-flex min-h-11 items-center">
+                    <Link href={page} className="way">
                       {"post" in p ? "How it works" : "Try it"}
                       <span className="sr-only">: {p.name}</span>
-                    </a>
-                    <a href={p.href} className="link inline-flex min-h-11 items-center" target="_blank" rel="noreferrer">
+                    </Link>
+                    <a href={p.href} className="way is-side" target="_blank" rel="noreferrer">
                       Code<span className="sr-only"> for {p.name}</span>
                     </a>
                   </p>

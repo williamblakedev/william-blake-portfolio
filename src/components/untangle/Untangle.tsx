@@ -269,13 +269,13 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
                 <a href="#contact" className="go" onClick={() => dialog.current?.close()}>
                   {copy.bigger}
                 </a>
-                <button type="button" className="link min-h-11 cursor-pointer" onClick={() => dialog.current?.close()}>
+                <button type="button" className="way is-side" onClick={() => dialog.current?.close()}>
                   {copy.another}
                 </button>
                 {answer.items.length ? (
                   <button
                     type="button"
-                    className="link min-h-11 cursor-pointer"
+                    className="way is-side"
                     onClick={() =>
                       navigator.clipboard?.writeText(asText()).then(
                         () => setCopied(true),
