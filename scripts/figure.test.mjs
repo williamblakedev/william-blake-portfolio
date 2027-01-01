@@ -27,11 +27,13 @@ for (const [name, d] of Object.entries({
 }))
   test(`turns away ${name}`, () => assert.equal(read(d), null));
 test("a figure keeps its good strokes", () => assert.deepEqual(checkFigure({ thing: " a  pump ", strokes: [box, "nope"] }), { thing: "a pump", strokes: [box] }));
+test("two lines in one stroke are two strokes", () => assert.deepEqual(checkFigure({ thing: "pump", strokes: [`${box} M 20 20 L 40 40`] }).strokes, [box, "M 20 20 L 40 40"]));
 test("no figure from nothing, a speck, or a name that isn't one", () => {
   assert.equal(checkFigure({ thing: "pump", strokes: [] }), null);
   assert.equal(checkFigure({ thing: "pump", strokes: ["M 1 1 L 9 9"] }), null);
   assert.equal(checkFigure({ thing: "<b>pump</b>", strokes: [box] }), null);
   assert.equal(checkFigure(null), null);
+  assert.equal(checkFigure({ thing: "scribble", strokes: [`M 0 0${" L 100 50 L 0 50".repeat(40)}`] }), null);
 });
 test("closed shapes run clockwise and open ones left to right, whichever way they came", () => {
   for (const d of [box, "M 10 10 L 10 90 L 90 90 L 90 10 Z"]) {

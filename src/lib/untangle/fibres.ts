@@ -4,7 +4,7 @@
 import { Program } from "@/lib/conduction/gl";
 
 /** A path for fibres to follow, in px. `pe` is how far each point has gone from knot to drawing; `gap` marks a point with no thread leading to it. */
-export type Strand = { px: Float32Array; py: Float32Array; pz: Float32Array; at: Float32Array; pe: Float32Array; gap: Uint8Array; points: number };
+export type Strand = { px: Float32Array; py: Float32Array; pz: Float32Array; at: Float32Array; pe: Float32Array; gap: Uint8Array; /** How much of it shows at each point, if not all. */ fade?: Float32Array; points: number };
 export type Letters = { n: number; gx: Float32Array; gy: Float32Array; ga: Float32Array; gs: Float32Array; gl: Float32Array; ge: Float32Array; cellOf: Uint16Array; cell: number; atlas: HTMLCanvasElement; cols: number };
 export type Bundle = { /** px, where it's a knot. */ rad: number; strands: number; alpha: number; /** How much of it is there, from its start. */ upto?: number; /** px, where it's a drawing. */ thick?: number; /** And from where. */ from?: number; keen?: number; seed?: number };
 
@@ -25,6 +25,7 @@ varying float vZ;
 varying float vAt;
 varying float vE;
 varying vec2 vSeed;
+varying float vFade;
 flat out float vGap;
 
 ivec2 spot(int i, int row) { return ivec2(i % ${COLS}, (i / ${COLS}) * 2 + row); }
@@ -44,7 +45,9 @@ void main() {
   float s = float(gl_InstanceID) + uSeed * 31.0;
   float r1 = hash(s + 1.0);
   float r2 = hash(s * 1.7 + 5.0);
-  float angle = r2 * 6.2831 + p.w * (0.006 + 0.012 * r1) + uTime * (0.1 + 0.1 * r1);
+  float angle = r2 * 6.2831 + p.w * (0.006 + 0.012 * r1) + uTime * (0.1 + 0.1 * r1)
+    // Wound closer in the drawing, where there's less of it to see.
+    + q.x * 2.4 * sin(p.w * 0.022 + r2 * 9.0);
   // Loose in the knot, drawn tight in the drawing.
   float r = mix(uRad * sqrt(r1) * (1.0 + 0.12 * sin(p.w * 0.03 + r2 * 40.0)), uThick * sqrt(r1), q.x);
   float side = float(gl_VertexID % 2) * 2.0 - 1.0;
@@ -58,6 +61,7 @@ void main() {
   vAt = p.w;
   vE = q.x;
   vSeed = vec2(r1, r2);
+  vFade = q.z;
   vGap = q.y;
 }
 `;
@@ -76,6 +80,7 @@ varying float vZ;
 varying float vAt;
 varying float vE;
 varying vec2 vSeed;
+varying float vFade;
 flat in float vGap;
 
 void main() {
@@ -92,7 +97,7 @@ void main() {
   col = mix(col, mix(uAmber * 1.15, uInk, vE), hot);
   float knot = (0.13 + 0.2 * vSeed.y) * mix(0.2, 1.25, near * near) * (1.0 + 1.8 * hot + 0.5 * uKeen);
   // In the drawing they lie on top of each other, so each gives less.
-  float a = edge * uAlpha * mix(knot, (1.0 - pow(0.00002, 1.0 / uStrands)) * mix(0.55, 1.5, near) * (1.0 + hot), vE);
+  float a = edge * uAlpha * vFade * mix(knot, (1.0 - pow(0.004, 1.0 / uStrands)) * mix(0.3, 1.9, near * near) * (1.0 + hot), vE);
   gl_FragColor = vec4(col * a, a * mix(0.6, 1.0, vE));
 }
 `;
@@ -251,6 +256,7 @@ export class Fibres {
       d[o + 3] = s.at[i];
       d[o + COLS * 4] = s.pe[i];
       d[o + COLS * 4 + 1] = s.gap[i];
+      d[o + COLS * 4 + 2] = s.fade ? s.fade[i] : 1;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.path);

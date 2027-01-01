@@ -47,6 +47,9 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
   const [answer, setAnswer] = useState<Answer | null>(null);
   /** What Claude drew. Undefined until it's known whether there is one. */
   const [figure, setFigure] = useState<Figure | null>();
+  /** The page opened before the drawing came, so its place is kept and nothing jumps. */
+  const [held, setHeld] = useState(false);
+  const known = useRef(false);
   const [why, setWhy] = useState("failed");
   const [picked, setPicked] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -86,6 +89,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
         straight() {
           // Not removed: until React catches up, the stylesheet still has it shut.
           if (sheet.current) sheet.current.style.clipPath = "none";
+          setHeld(!known.current);
           setState("open");
         },
       }, job.hung);
@@ -99,12 +103,14 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       timer = window.setTimeout(
         () => {
           setAnswer(a);
+          if (still) setHeld(!known.current);
           setState(still ? "open" : "ready");
         },
         still || job.hung?.hand ? 0 : Math.max(0, (job.hung ? GROW : SETTLE) - (performance.now() - began)),
       );
     };
     if (job.saved) {
+      known.current = true;
       got(job.saved);
       setFigure(job.saved.figure ?? null);
     }
@@ -115,8 +121,10 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
           let answered = false;
           try {
             for await (const line of linesOf(r.body)) {
-              if (answered) setFigure(line as Figure | null);
-              else got(line as Answer);
+              if (answered) {
+                known.current = true;
+                setFigure(line as Figure | null);
+              } else got(line as Answer);
               answered = true;
             }
           } catch {
@@ -124,7 +132,10 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
             if (!answered) return fail("failed");
           }
           if (!answered) fail("failed");
-          else if (!stop.signal.aborted) setFigure((f) => f ?? null);
+          else if (!stop.signal.aborted) {
+            known.current = true;
+            setFigure((f) => f ?? null);
+          }
         })
         .catch(() => fail("failed"));
     return () => {
@@ -138,14 +149,14 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
   }, [job, still]);
 
   const patience = useRef(0);
-  const long = figure ? LOOKED : PATIENCE;
-  const wait = useCallback(function again() {
+  const ready = useRef(0);
+  const wait = useCallback(function again(ms = PATIENCE) {
     clearTimeout(patience.current);
     patience.current = window.setTimeout(() => {
       if (knot.current?.turning) again();
       else if (knot.current && !knot.current.held) knot.current.settle(true);
-    }, long);
-  }, [long]);
+    }, ms);
+  }, []);
 
   // The answer is laid out, unseen, so the knot knows where each word belongs.
   useLayoutEffect(() => {
@@ -160,7 +171,9 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
   useLayoutEffect(() => {
     if (state !== "ready") return;
     if (figure) knot.current?.show(outline(figure));
-    wait();
+    // No drawing after all: that's no reason to start counting again.
+    ready.current ||= performance.now();
+    wait(figure ? LOOKED : Math.max(0, PATIENCE - (performance.now() - ready.current)));
     return () => clearTimeout(patience.current);
   }, [state, figure, wait]);
 
@@ -273,15 +286,15 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
                 ),
               )}
             </div>
-            {figure ? (
+            {figure || held ? (
               <figure className="untangle-figure">
                 {/* Drawn from the points that were read, not from what came back. */}
                 <svg viewBox="-4 -4 108 108" aria-hidden="true">
-                  {figure.strokes.map((s, n) => (
+                  {figure?.strokes.map((s, n) => (
                     <polyline key={n} pathLength={1} points={(read(s) ?? []).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
                   ))}
                 </svg>
-                <figcaption>{copy.drew(figure.thing)}</figcaption>
+                <figcaption>{figure ? copy.drew(figure.thing) : figure === undefined ? copy.drawing : null}</figcaption>
               </figure>
             ) : null}
           </div>
