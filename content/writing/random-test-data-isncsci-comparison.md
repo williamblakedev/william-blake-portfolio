@@ -37,12 +37,11 @@ In all three groups, the two anal exam findings (voluntary contraction and deep 
 
 Here's what came back:
 
-```text
-Group                Exams     Differences
-Random               133,332   0
-Injury at a level    133,332   331
-Nearly normal        133,332   1,162
-```
+| Group | Exams | Differences |
+|---|---|---|
+| Random | 133,332 | 0 |
+| Injury at a level | 133,332 | 331 |
+| Nearly normal | 133,332 | 1,162 |
 
 If I'd stopped at random inputs, I'd have had 133,332 passing comparisons and the wrong conclusion.
 

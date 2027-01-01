@@ -12,8 +12,10 @@ export const site = {
   npm: "https://www.npmjs.com/~williamblakedev",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
+  /** Under every post: who wrote it. */
+  byline: "I’m William Blake, a software engineer in Auckland, New Zealand. I build LLM agents, apps and data pipelines, and test how they fail.",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01", work: "2027-01-01" },
+  updated: { home: "2027-01-01", about: "2027-01-01", cv: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01", work: "2027-01-01" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
@@ -50,6 +52,7 @@ export const site = {
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
       points: [
+        "Led a team of five building the ISNCSCI Assessment Tool, a React and TypeScript app for classifying spinal cord injuries.",
         "Set the technical direction, managed the Supabase PostgreSQL database, and built much of the clinician dashboard and profile section.",
         "Owned work from requirements through implementation and testing to the handover. Health New Zealand now runs a production version.",
         "Learned a dense clinical domain fast enough to ship tools people could trust; sat with non-technical users and iterated on awkward flows.",
@@ -87,6 +90,26 @@ export const site = {
   ],
   // Projects without a chapter of their own on the home page.
   projects: [
+    {
+      name: "Misread detector",
+      year: "2027",
+      status: "Open source",
+      description:
+        "A small model I trained to spot numbers that OCR got wrong. It caught 97.9% of misreads on familiar scans and 76% on unfamiliar ones. Trained and tested on made-up pages only.",
+      stack: ["Python", "PyTorch", "ONNX", "Hugging Face"],
+      href: "https://huggingface.co/williamblakedev/misread-number-detector",
+      post: "/writing/detect-ocr-misread-numbers",
+    },
+    {
+      name: "homelab-mcp",
+      year: "2026",
+      status: "Open source",
+      description:
+        "MCP servers that let an AI agent look after a home server without a shell, with a 27-scenario test of whether models use them safely.",
+      stack: ["Python", "MCP", "Docker", "PyPI"],
+      href: "https://github.com/williamblakedev/homelab-mcp",
+      post: "/writing/homelab-mcp-allowlists",
+    },
     {
       name: "Trivia on Tap",
       year: "2024",
@@ -416,6 +439,17 @@ export const site = {
           more: { label: "Try the demo", href: "/clinx" },
         },
         {
+          name: "Misread detector",
+          description:
+            "A small model I trained to spot numbers that OCR got wrong, with the dataset behind it. A research demo on made-up pages, not for clinical use.",
+          href: "https://huggingface.co/williamblakedev/misread-number-detector",
+          more: { label: "How it works", href: "/writing/detect-ocr-misread-numbers" },
+          listings: [
+            { label: "Dataset", href: "https://huggingface.co/datasets/williamblakedev/misread-clinical-numbers" },
+            { label: "Demo", href: "https://huggingface.co/spaces/williamblakedev/spot-the-misread" },
+          ],
+        },
+        {
           name: "homelab-mcp",
           description: "Five MCP servers that let Claude look after my homelab without giving it a shell.",
           href: "https://github.com/williamblakedev/homelab-mcp",
@@ -453,6 +487,18 @@ export const site = {
     profiles: {
       title: "Find me online",
     },
+  },
+  cvPage: {
+    title: "William Blake’s CV",
+    intro:
+      "Software engineer in Auckland, New Zealand, working on applied AI: LLM agents, MCP servers, document extraction and the tests that show when they’re wrong. Graduate Software Engineer at Dimension Software, with a Bachelor of Computer and Information Sciences from Auckland University of Technology.",
+    download: "Download the CV as a PDF",
+    experience: "Experience",
+    projects: "Open source and projects",
+    skills: "Skills",
+    education: "Education",
+    // The page with more on each job, by the start of its name.
+    more: { "Health New Zealand": "/work/health-nz", "Top Energy": "/work/top-energy" } as Record<string, string>,
   },
   services: {
     title: ["Hand over the job.", "Keep the yes."],
@@ -608,6 +654,9 @@ export const site = {
         "Claude",
         "Tool & skill design",
         "Agent evals",
+        "Prompt injection testing",
+        "Machine learning (PyTorch)",
+        "OCR and document extraction",
         "Human-approval workflows",
         "OpenAI API",
       ],

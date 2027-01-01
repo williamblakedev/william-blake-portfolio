@@ -4,12 +4,13 @@
 //   title: What it says
 //   description: One specific sentence for search results, 70 to 160 characters.
 //   published: 2026-12-20
+//   updated: 2027-01-01      Optional. Only for a real change to the text, not a typo or a header.
 //   tags: MCP, TypeScript
 //   search: What people type  Optional. The title for search results, up to 60 characters. The page keeps `title`.
 //   figure: 132              Optional. The number or word the post turns on, set large in lists.
 //   ---
 
-const KEYS = ["title", "description", "published", "tags", "figure", "search"];
+const KEYS = ["title", "description", "published", "updated", "tags", "figure", "search"];
 
 /** @param {string} text @param {string} name File name, for error messages. */
 export function parsePost(text, name) {
@@ -30,14 +31,19 @@ export function parsePost(text, name) {
   for (const key of ["title", "description", "published", "tags"]) {
     if (!fields[key]) throw new Error(`${name}: "${key}" is missing`);
   }
-  const day = new Date(`${fields.published}T00:00:00Z`);
-  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== fields.published) {
-    throw new Error(`${name}: "published" must be a real date, as YYYY-MM-DD`);
+  for (const key of ["published", "updated"]) {
+    if (key === "updated" && !fields.updated) continue;
+    const day = new Date(`${fields[key]}T00:00:00Z`);
+    if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== fields[key]) {
+      throw new Error(`${name}: "${key}" must be a real date, as YYYY-MM-DD`);
+    }
   }
+  if (fields.updated && fields.updated < fields.published) throw new Error(`${name}: "updated" is before "published"`);
   return {
     title: fields.title,
     description: fields.description,
     published: fields.published,
+    updated: fields.updated ?? "",
     tags: fields.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
     figure: fields.figure ?? "",
     search: fields.search ?? "",
