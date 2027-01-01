@@ -1,4 +1,13 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { policy } from "./src/lib/csp.mjs";
+
+/** The demos are plain files, so their policy goes in a header. The pages Next builds get theirs from scripts/csp.mjs. */
+const demo = (path: string, connect?: string[]) =>
+  [path, `${path}/index.html`].map((source) => ({
+    source,
+    headers: [{ key: "Content-Security-Policy", value: `${policy(readFileSync(`public${path}/index.html`, "utf8"), { connect })}; frame-ancestors 'self'` }],
+  }));
 
 const nextConfig: NextConfig = {
   images: {
@@ -17,6 +26,9 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      ...demo("/isncsci"),
+      // Uploads are read by its own server.
+      ...demo("/clinx", ["https://clinx-live-982829180733.us-west1.run.app"]),
       // People searching should land on the site, not on Google's old copy of the CV.
       { source: "/William-Blake-CV.pdf", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];

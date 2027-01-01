@@ -1,6 +1,7 @@
 // The ready-made messes, hanging on the page as knots of their own words, all on
 // one thread that runs to the line. Taking one hands it to the full-size Knot.
 
+import { pause } from "@/lib/pause";
 import { lettersOf } from "./answer";
 import { Ball, type Hung, type Near, type Tones } from "./knot";
 
@@ -11,7 +12,7 @@ type One = { ball: Ball; spot: HTMLElement; seed: number; x: number; y: number; 
 
 export class Hang {
   private c: CanvasRenderingContext2D;
-  private all: One[];
+  private all: One[] = [];
   private k = 1;
   private W = 0;
   private H = 0;
@@ -22,50 +23,78 @@ export class Hang {
   private keen = -1;
   private taken = -1;
   private near: Near & { tx: number; ty: number; to: number } = { x: 0, y: 0, on: 0, tx: 0, ty: 0, to: 0 };
-  private watch: IntersectionObserver;
-  private size: ResizeObserver;
+  private watch?: IntersectionObserver;
+  private size?: ResizeObserver;
 
-  constructor(
+  /** Winds them one at a time, as together they hold up a phone for a tenth of a second. Null if the page has gone by then. */
+  static async make(canvas: HTMLCanvasElement, spots: HTMLElement[], messes: readonly string[], tones: Tones, still: boolean, gone: () => boolean) {
+    const hang = new Hang(canvas, tones, still);
+    const font = getComputedStyle(canvas).fontFamily;
+    for (const [n, mess] of messes.entries()) {
+      await pause();
+      if (gone()) return null;
+      const seed = n * 2.1;
+      const letters = lettersOf(mess);
+      await pause();
+      if (gone()) return null;
+      const one = { ball: new Ball(letters, font, tones, seed), spot: spots[n], seed, x: 0, y: 0, r: 1, keen: 0, here: still ? 1 : 0, turn: n * 1.3, tilt: n * 0.25 };
+      hang.wind(one, canvas.getBoundingClientRect());
+      hang.all.push(one);
+    }
+    await pause();
+    if (gone()) return null;
+    hang.start();
+    return hang;
+  }
+
+  private constructor(
     private canvas: HTMLCanvasElement,
-    spots: HTMLElement[],
-    messes: readonly string[],
     private tones: Tones,
     private still: boolean,
   ) {
     this.c = canvas.getContext("2d")!;
-    const font = getComputedStyle(canvas).fontFamily;
-    this.all = messes.map((mess, n) => {
-      const seed = n * 2.1;
-      return { ball: new Ball(lettersOf(mess), font, tones, seed), spot: spots[n], seed, x: 0, y: 0, r: 1, keen: 0, here: still ? 1 : 0, turn: n * 1.3, tilt: n * 0.25 };
+    this.k = Math.min(2, window.devicePixelRatio || 1);
+  }
+
+  private start() {
+    const { canvas, still } = this;
+    // Its first call comes straight away, and sizes the canvas. Nothing needs winding again unless the window changed meanwhile.
+    const { innerWidth, innerHeight } = window;
+    let wound = true;
+    this.size = new ResizeObserver(() => {
+      this.measure(wound && innerWidth === window.innerWidth && innerHeight === window.innerHeight);
+      wound = false;
     });
-    this.measure();
-    this.size = new ResizeObserver(this.measure);
     this.size.observe(canvas);
-    window.addEventListener("resize", this.measure);
+    window.addEventListener("resize", this.resized);
     this.watch = new IntersectionObserver(([e]) => this.show(e.isIntersecting), { rootMargin: "10%" });
     this.watch.observe(canvas);
     if (!still) window.addEventListener("pointermove", this.move, { passive: true });
   }
 
-  private measure = () => {
+  private resized = () => this.measure();
+
+  private wind(o: One, box: DOMRect) {
+    const s = o.spot.getBoundingClientRect();
+    o.x = s.left - box.left + s.width / 2;
+    o.y = s.top - box.top + s.height / 2;
+    o.r = Math.min(s.width, s.height) * 0.45;
+    // Twice, because the full size it's measured against comes out of the first.
+    o.ball.measure(window.innerWidth, window.innerHeight, this.k);
+    o.ball.measure(window.innerWidth, window.innerHeight, this.k, Math.min(1, (o.r / o.ball.reach) * 1.2));
+  }
+
+  private measure(wound = false) {
     const box = this.canvas.getBoundingClientRect();
     this.k = Math.min(2, window.devicePixelRatio || 1);
     this.W = box.width;
     this.H = box.height;
     this.canvas.width = Math.round(box.width * this.k);
     this.canvas.height = Math.round(box.height * this.k);
-    for (const o of this.all) {
-      const s = o.spot.getBoundingClientRect();
-      o.x = s.left - box.left + s.width / 2;
-      o.y = s.top - box.top + s.height / 2;
-      o.r = Math.min(s.width, s.height) * 0.45;
-      // Twice, because the full size it's measured against comes out of the first.
-      o.ball.measure(window.innerWidth, window.innerHeight, this.k);
-      o.ball.measure(window.innerWidth, window.innerHeight, this.k, Math.min(1, (o.r / o.ball.reach) * 1.2));
-    }
+    if (!wound) for (const o of this.all) this.wind(o, box);
     // Setting its size wiped it.
     this.draw();
-  };
+  }
 
   private show(on: boolean) {
     this.seen = on;
@@ -193,9 +222,9 @@ export class Hang {
 
   dispose() {
     cancelAnimationFrame(this.raf);
-    this.watch.disconnect();
-    this.size.disconnect();
-    window.removeEventListener("resize", this.measure);
+    this.watch?.disconnect();
+    this.size?.disconnect();
+    window.removeEventListener("resize", this.resized);
     window.removeEventListener("pointermove", this.move);
   }
 }

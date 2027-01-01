@@ -1,3 +1,4 @@
+import { pause } from "@/lib/pause";
 import { lens, open, pose } from "./canvas";
 import { Break, type BreakState } from "./break";
 import { barMesh, Dusk, type Scene } from "./dusk";
@@ -346,6 +347,8 @@ export class Engine {
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
   async start() {
     await link(this.gl, [this.lines, this.cable, ...this.dusk.programs, ...(this.glow?.programs ?? [])], () => this.disposed);
+    // The first frame is a long one, so it gets its own turn.
+    await pause();
     if (this.disposed) return;
     // The clock starts at the first frame, so drop any click made on the old one.
     this.t0 = performance.now();

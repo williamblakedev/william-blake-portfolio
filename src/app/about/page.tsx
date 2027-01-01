@@ -55,8 +55,9 @@ export default function AboutPage() {
           alt={site.hero.photoAlt}
           width={768}
           height={1024}
-          sizes="(min-width: 900px) 36vw, 90vw"
+          sizes="(min-width: 900px) 36vw, calc(100vw - 62px)"
           preload
+          fetchPriority="high"
           className="over-line photo aspect-[3/4] w-full object-cover"
         />
       </div>
