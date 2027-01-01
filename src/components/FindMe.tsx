@@ -11,7 +11,7 @@ export function FindMe({ className = "" }: { className?: string }) {
   return (
     <p className={className}>
       I&rsquo;m {site.handle} on {at("GitHub")}, {at("Hugging Face")}, {at("DEV")} and {at("npm")}, and{" "}
-      <span className="whitespace-nowrap">{profiles[0].handle}</span> on {at("LinkedIn")}. There&rsquo;s a{" "}
+      <span className="whitespace-nowrap">{profiles[0].handle}</span> on {at("LinkedIn")}. My research ID is on {at("ORCID")}, and there&rsquo;s a{" "}
       <Link href="/cv" className="link whitespace-nowrap">
         CV
       </Link>{" "}
