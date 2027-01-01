@@ -27,8 +27,8 @@ const nextConfig: NextConfig = {
         ],
       },
       ...demo("/isncsci"),
-      // Uploads are read by its own server.
-      ...demo("/clinx", ["https://clinx-live-982829180733.us-west1.run.app"]),
+      // Uploads are read by its own server, and the page pictures it sends back are data: addresses the page fetches.
+      ...demo("/clinx", ["data:", "https://clinx-live-982829180733.us-west1.run.app"]),
       // People searching should land on the site, not on Google's old copy of the CV.
       { source: "/William-Blake-CV.pdf", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];

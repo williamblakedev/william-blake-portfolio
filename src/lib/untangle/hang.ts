@@ -28,8 +28,9 @@ export class Hang {
 
   /** Winds them one at a time, as together they hold up a phone for a tenth of a second. Null if the page has gone by then. */
   static async make(canvas: HTMLCanvasElement, spots: HTMLElement[], messes: readonly string[], tones: Tones, still: boolean, gone: () => boolean) {
-    const hang = new Hang(canvas, tones, still);
+    const hang = new Hang(canvas, spots, tones, still);
     const font = getComputedStyle(canvas).fontFamily;
+    const before = hang.room();
     for (const [n, mess] of messes.entries()) {
       await pause();
       if (gone()) return null;
@@ -43,12 +44,13 @@ export class Hang {
     }
     await pause();
     if (gone()) return null;
-    hang.start();
+    hang.start(before);
     return hang;
   }
 
   private constructor(
     private canvas: HTMLCanvasElement,
+    private spots: HTMLElement[],
     private tones: Tones,
     private still: boolean,
   ) {
@@ -56,14 +58,23 @@ export class Hang {
     this.k = Math.min(2, window.devicePixelRatio || 1);
   }
 
-  private start() {
+  /** Everything the winding depends on: the window, the canvas, and where the buttons are on it. */
+  private room() {
+    const box = this.canvas.getBoundingClientRect();
+    const spots = this.spots.flatMap((spot) => {
+      const s = spot.getBoundingClientRect();
+      return [s.left - box.left, s.top - box.top, s.width, s.height];
+    });
+    return [window.innerWidth, window.innerHeight, box.width, box.height, ...spots].map(Math.round).join();
+  }
+
+  private start(before: string) {
     const { canvas, still } = this;
-    // Its first call comes straight away, and sizes the canvas. Nothing needs winding again unless the window changed meanwhile.
-    const { innerWidth, innerHeight } = window;
-    let wound = true;
+    // Its first call comes straight away, and sizes the canvas. Nothing needs winding again unless something moved meanwhile.
+    let first = true;
     this.size = new ResizeObserver(() => {
-      this.measure(wound && innerWidth === window.innerWidth && innerHeight === window.innerHeight);
-      wound = false;
+      this.measure(first && before === this.room());
+      first = false;
     });
     this.size.observe(canvas);
     window.addEventListener("resize", this.resized);
