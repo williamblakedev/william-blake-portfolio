@@ -2,6 +2,8 @@
 // the answer is worked out, and lie down as lines of text when the end is pulled.
 
 import { letters } from "./answer";
+import { Cord, Fibres, type Strand } from "./fibres";
+import { PITCH, Sculpture, YAW, type Wire } from "./sculpture";
 
 export type Glyph = { i: number; c: string; x: number; y: number; w: number; size: number; shown: boolean };
 
@@ -46,6 +48,8 @@ const MOST = 2400;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** How long what's been made is looked at before it goes on by itself, in ms. */
+const LOOK = 3600;
 /** Math.hypot is many times slower, and this runs a few thousand times a frame. */
 const length = (x: number, y: number) => Math.sqrt(x * x + y * y);
 
@@ -74,6 +78,9 @@ export class Ball {
   py = new Float32Array(MOST);
   pz = new Float32Array(MOST);
   at = new Float32Array(MOST);
+  /** What the fibres ask of any thread. This one is never cut, and all of it shows. */
+  pe = new Float32Array(MOST);
+  gap = new Uint8Array(MOST);
   points = 400;
   size = 15;
   /** The radius it's wound to at full size. */
@@ -81,8 +88,12 @@ export class Ball {
   /** The last point with a letter on it. */
   end = 1;
   private cells = new Map<string, number>();
-  private atlas = document.createElement("canvas");
-  private cell = 0;
+  readonly cellOf: Uint16Array;
+  atlas = document.createElement("canvas");
+  cell = 0;
+  cols = 1;
+  /** Goes up each time the letters are drawn afresh. */
+  inked = 0;
   private offsets: number[] = [];
   private long = 1;
   private span = 0;
@@ -94,10 +105,11 @@ export class Ball {
     private font: string,
     private tones: Tones,
     /** Where in the winding it starts, so no two look alike. */
-    private seed = 0,
+    readonly seed = 0,
   ) {
     this.n = text.length;
     [this.gx, this.gy, this.ga, this.gs, this.gl] = Array.from({ length: 5 }, () => new Float32Array(this.n));
+    this.cellOf = new Uint16Array(this.n);
   }
 
   /** Wind it for a window this size, with letters drawn at `scale` of full size. */
@@ -109,8 +121,12 @@ export class Ball {
     const all = [...new Set(this.text.map((g) => g.c))];
     const fine = this.size * k * scale;
     this.cell = Math.ceil(fine * 2);
-    this.atlas.width = this.cell * all.length || 1;
-    this.atlas.height = this.cell * 2;
+    // In a square, as one long row is wider than some phones can hold. Light ones above, dark below.
+    this.cols = Math.max(1, Math.ceil(Math.sqrt(all.length * 2)));
+    const rows = Math.ceil(all.length / this.cols);
+    this.atlas.width = this.cell * this.cols;
+    this.atlas.height = this.cell * rows * 2 || 1;
+    this.inked++;
     const a = this.atlas.getContext("2d")!;
     a.font = `${fine}px ${this.font}`;
     a.textAlign = "center";
@@ -120,10 +136,13 @@ export class Ball {
       this.cells.set(l, i);
       wide.set(l, a.measureText(l).width / (k * scale));
       a.fillStyle = this.tones.light;
-      a.fillText(l, (i + 0.5) * this.cell, this.cell / 2);
+      const x = ((i % this.cols) + 0.5) * this.cell;
+      const y = (Math.floor(i / this.cols) + 0.5) * this.cell;
+      a.fillText(l, x, y);
       a.fillStyle = this.tones.dark;
-      a.fillText(l, (i + 0.5) * this.cell, this.cell * 1.5);
+      a.fillText(l, x, y + this.cell * rows);
     });
+    this.text.forEach((g, n) => (this.cellOf[n] = this.cells.get(g.c)!));
     let x = 0;
     this.offsets = this.text.map((g, n) => {
       const w = wide.get(g.c)!;
@@ -141,6 +160,27 @@ export class Ball {
     this.curve(0, this.reach, 0, 0, 0, 0);
     this.span = Math.max(0.35, (this.long * (1 + this.bare)) / this.at[this.points - 1]);
     this.points = Math.round(Math.min(MOST, Math.max(300, this.span * 90)));
+  }
+
+  /** The thread has gone into something else as far as `tail`. The words on that part are out of sight, spread along it, so that's where they come from when it's pulled. */
+  ride(on: Strand, tail: number) {
+    const { n, offsets, long, points, at, gx, gy, ga, gs, gl } = this;
+    const worded = at[points - 1] / (1 + this.bare);
+    let i = 0;
+    for (let g = 0; g < n; g++) {
+      const along = (offsets[g] / long) * worded;
+      while (i < points - 1 && at[i] < along) i++;
+      const left = smooth(clamp01((tail - i) / 24));
+      if (left === 1) continue;
+      gl[g] *= left;
+      if (left || on.points < 2) continue;
+      const k = Math.max(1, Math.round((offsets[g] / long) * (on.points - 1)));
+      const a = on.gap[k] && k + 1 < on.points ? k : k - 1;
+      gx[g] = on.px[k];
+      gy[g] = on.py[k];
+      ga[g] = Math.atan2(on.py[a + 1] - on.py[a], on.px[a + 1] - on.px[a]);
+      gs[g] = 0.8;
+    }
   }
 
   /** The path of the thread this frame, as points. */
@@ -221,7 +261,22 @@ export class Ball {
     const cos = Math.cos(this.ga[g]) * z;
     const sin = Math.sin(this.ga[g]) * z;
     c.setTransform(cos, sin, -sin, cos, this.gx[g] * k, this.gy[g] * k);
-    c.drawImage(this.atlas, this.cells.get(this.text[g].c)! * cell, dark ? cell : 0, cell, cell, -cell / 2, -cell / 2, cell, cell);
+    const at = this.cellOf[g];
+    c.drawImage(this.atlas, (at % this.cols) * cell, Math.floor(at / this.cols) * cell + (dark ? this.atlas.height / 2 : 0), cell, cell, -cell / 2, -cell / 2, cell, cell);
+  }
+
+  /** The thread under the letters, as points. */
+  beneath(cord: Cord) {
+    const { gx, gy, ga, gs, n } = this;
+    cord.clear();
+    for (let g = 0; g < n; g++) {
+      const under = this.size * 0.62 * gs[g];
+      const x = gx[g] - Math.sin(ga[g]) * under;
+      const y = gy[g] + Math.cos(ga[g]) * under;
+      const i = cord.points - 1;
+      cord.to(x, y, 0.8, 1, i >= 0 && Math.abs(x - cord.px[i]) + Math.abs(y - cord.py[i]) > 60);
+    }
+    return cord;
   }
 
   /** The thread under the letters. */
@@ -255,7 +310,11 @@ export class Knot {
   private raf = 0;
   private born = performance.now();
   private last = this.born;
-  private c: CanvasRenderingContext2D;
+  /** The fibres, or a flat canvas where there's no WebGL2. */
+  private fib: Fibres | null;
+  private c: CanvasRenderingContext2D | null;
+  private loose = new Cord(64);
+  private under = new Cord(MOST);
   private W = 0;
   private H = 0;
   private k = 1;
@@ -270,10 +329,24 @@ export class Knot {
   private speed = 0;
   private hand: { x: number; y: number } | null = null;
   private want = 0;
+  /** The same, before the drawing holds it back. */
+  private will = 0;
   /** How far the whole knot has given towards whoever is pulling. Eased, since where the end hangs from can change. */
   private lean = { x: 0, y: 0 };
   /** Turned by a drag, it keeps going for a bit. */
   private spin = { x: 0, y: 0, vx: 0, vy: 0, on: null as null | { x: number; y: number } };
+  /** What Claude is making of it, if it is; whether it came all at once; and how long since it was finished, from 0 to 1. */
+  private piece: Sculpture | null = null;
+  private paced = false;
+  private made = 0;
+  /** How far the knot has sunk to make room. */
+  private sunk = 0;
+  /** It came to nothing, and what there is of it goes back in the knot. */
+  private failed = false;
+  private lit = 0;
+  /** When it was all there, and whether it's to go on straight after a look. */
+  private seen = 0;
+  private after = false;
   private near = { x: 0, y: 0, tx: 0, ty: 0, on: 0, to: 0 };
   /** The loose end, in px. Follows a hand that has hold of it. */
   end = { x: 0, y: 0 };
@@ -286,7 +359,8 @@ export class Knot {
     private on: { frame(open: number, sheet: string, end: { x: number; y: number }): void; straight(): void },
     private hung?: Hung,
   ) {
-    this.c = canvas.getContext("2d")!;
+    this.fib = Fibres.on(canvas, tones);
+    this.c = this.fib ? null : canvas.getContext("2d");
     this.ball = new Ball(from, font, tones, hung?.seed);
     this.bend = new Float32Array(from.length);
     if (hung?.hand) this.home = { x: hung.hand.x, y: hung.hand.y };
@@ -337,6 +411,37 @@ export class Knot {
     this.ball.measure(this.W, this.H, this.k);
   };
 
+  /** More of what Claude is making. Saved ones come whole, so they're worth waiting for when it's pulled early. */
+  make(wires: readonly Wire[], whole = false) {
+    this.piece ??= new Sculpture();
+    this.piece.add(...wires);
+    if (!whole) return;
+    this.paced = true;
+    this.piece.end();
+    // A flick can be over before this gets here.
+    if (this.to === 1 && this.pull < 0.2) {
+      this.to = 0;
+      this.after = true;
+      this.home = null;
+    }
+  }
+
+  /** That's all of it, or it came to nothing. */
+  finish(good: boolean) {
+    if (good) this.piece?.end();
+    else this.failed = true;
+  }
+
+  /** On its way to being lines of text. */
+  get leaving() {
+    return this.to === 1 || this.pull > 0.15;
+  }
+
+  /** It's been pulled, and needs no more of it. */
+  get going() {
+    return this.after || this.pull > 0.05;
+  }
+
   private rest() {
     return this.home ? { ...this.home } : { x: this.W / 2, y: this.H * 0.84 };
   }
@@ -358,23 +463,31 @@ export class Knot {
 
   /** How far it's been pulled, or is about to be: in a quick flick the thread is still catching up with the hand. */
   get asked() {
-    return Math.max(this.pull, this.hand ? this.want : 0);
+    return Math.max(this.pull, this.hand ? this.will : 0);
   }
 
   /** A hand has the loose end, this far from where it hung. The further it goes, the more it takes. */
   draw(x: number, y: number) {
     this.hand = { x, y };
     this.to = null;
+    this.after = false;
     const home = this.rest();
     const far = Math.sqrt((x - home.x) ** 2 + (y - home.y) ** 2) / (Math.min(this.W, this.H) * 0.5);
-    this.want = 0.9 * (1 - Math.exp(-1.25 * far));
+    this.want = this.will = 0.9 * (1 - Math.exp(-1.25 * far));
+    // It gives a little, but what's being made comes first.
+    if (this.paced && !this.made) this.want = Math.min(this.want, 0.06);
+    else if (this.made) this.seen = -1e9;
   }
 
   /** Let go. It carries on straight, or goes back in the knot. */
   settle(straight: boolean) {
     this.hand = null;
     if (!straight) this.home = null;
-    this.to = straight ? 1 : 0;
+    // Let go of before it's all there: it finishes, waits for a look, and goes on by itself.
+    this.after = straight && (this.made ? performance.now() - this.seen < LOOK : this.paced);
+    this.to = straight && !this.after ? 1 : 0;
+    // The end hangs clear of it meanwhile.
+    if (this.after) this.home = null;
   }
 
   /** How far the sheet has opened each side of the middle, at this height. It gives first, and most, level with the hand. */
@@ -449,12 +562,39 @@ export class Knot {
     }
   }
 
+  /** The lowest point of what's been made, nearest the middle. */
+  private foot() {
+    let best = { x: this.W / 2, y: this.H * 0.6, s: -1e9 };
+    const p = this.piece;
+    if (p) for (let i = 0; i < p.points; i += 3) {
+      const score = p.py[i] - Math.abs(p.px[i] - this.W / 2) * 0.35;
+      if (p.fade[i] === 1 && score > best.s) best = { x: p.px[i], y: p.py[i], s: score };
+    }
+    return best;
+  }
+
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
     const dt = Math.min(0.15, (now - this.last) / 1000);
     this.last = now;
     const t = (now - this.born) / 1000;
     const { hand, spin, near } = this;
+    if (this.failed) {
+      this.piece?.undo(t);
+      if (this.piece?.back(t)) this.piece = null;
+    }
+    const { piece } = this;
+    if (piece?.done(t)) {
+      if (!this.made) this.seen = now;
+      this.made = Math.min(1, this.made + dt / 0.9);
+      // Not while it's being turned.
+      if (this.turning) this.seen = Math.max(this.seen, now - LOOK / 2);
+      if (this.after && now - this.seen > LOOK) {
+        this.after = false;
+        this.to = 1;
+      }
+    }
+    this.sunk += ((piece && !piece.empty && !this.failed ? 1 : 0) - this.sunk) * (1 - Math.exp(-dt * 2.6));
     // A spring all the way, so nothing starts, stops or changes hands with a jolt.
     if (hand || this.to !== null) {
       const [stiff, drag] = hand ? [90, 17] : this.to ? [5.5, 4.3] : [26, 9];
@@ -484,19 +624,23 @@ export class Knot {
     near.x += (near.tx - near.x) * (1 - Math.exp(-dt * 14));
     near.y += (near.ty - near.y) * (1 - Math.exp(-dt * 14));
 
-    const { c, k, W, H, pull, ball, hung } = this;
+    const { c, fib, k, W, H, pull, ball, hung, sunk } = this;
+    const made = smooth(this.made);
+    const phone = W < 900;
     const { gx, gy, ga, gl, points, n } = ball;
     // One off the page starts where it hung, and grows.
     const grown = hung ? smooth(clamp01(t / 1.1)) : 1;
     const small = hung ? hung.r / ball.reach : 1;
     const home = this.rest();
-    const r = ball.reach * (1 - 0.2 * pull);
+    // While something is made of it, it sits below, and gets smaller.
+    const least = 1 - 0.58 * sunk;
+    const r = ball.reach * (1 - 0.2 * pull) * least;
     // The whole knot gives a little towards whoever is pulling.
     const give = 1 - Math.exp(-dt * 9);
     this.lean.x += ((this.end.x - home.x) * 0.12 - this.lean.x) * give;
     this.lean.y += ((this.end.y - home.y) * 0.12 - this.lean.y) * give;
     const cx = W / 2 + this.lean.x;
-    const cy = H * 0.43 + this.lean.y;
+    const cy = H * mix(0.43, 0.72, sunk) + this.lean.y;
     ball.curve(
       t + (hung?.t ?? 0),
       hung ? mix(hung.r, r, grown) : r,
@@ -505,50 +649,100 @@ export class Knot {
       hung ? mix(hung.x, cx, grown) : cx,
       hung ? mix(hung.y, cy, grown) : cy,
     );
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-    ball.place(near, mix(small, 1, grown));
+    ball.place(near, mix(small, 1, grown) * mix(1, 0.6, sunk));
     const s = ball.end;
+    // The thread runs out of the knot's cut end and into what's being made.
+    const tail = piece ? (points - 1) * (1 - piece.used(t)) : points - 1;
+    if (piece) {
+      const age = t - this.lit;
+      // On an upright phone the label is above it, not beside it.
+      const under = phone && H > 480;
+      const top = under ? Math.max(H * 0.15, 148) : H * mix(0.1, 0.08, made);
+      const foot = H * (under ? mix(0.59, 0.69, made) : mix(0.62, 0.78, made));
+      piece.place(t, dt, ball, tail, {
+        // From nearly front on, through its best side about when a saved one is finished.
+        yaw: YAW - 0.5 * Math.cos(age * 0.42) + spin.x,
+        pitch: PITCH + 0.05 * Math.sin(age * 0.31) + spin.y,
+        x: W / 2 + this.lean.x,
+        y: (top + foot) / 2 + this.lean.y,
+        w: W * (phone ? 0.84 : 0.6),
+        h: foot - top,
+      });
+      ball.ride(piece, tail);
+    } else this.lit = t;
     // Out of the box, first line first. Then straight, first line first again: that's the end being pulled.
     const up = this.rows.length - 1;
     if (!hung && t < 2.2) this.unbend(this.from, this.rows, (r) => 1 - smooth(clamp01((t - 0.08 - 0.55 * (r / up)) / 1.4)));
     const down = this.lieRows.length - 1;
     if (this.lie && pull > 0) this.unbend(this.lie, this.lieRows, (r) => smooth(clamp01(pull * 1.6 - 0.6 * (r / down))));
 
-    const thread = ball.line();
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.strokeStyle = this.tones.thread;
-    c.lineWidth = 1;
-    c.globalAlpha = 0.5 * (hung ? 1 : clamp01((t - 0.5) / 0.9)) * (1 - smooth(clamp01((pull - 0.6) / 0.35)));
-    c.stroke(thread);
-    // The rest of the thread, with nothing on it. It runs out as the words come straight.
-    const upto = Math.floor(s + (points - 1 - s) * (hung ? 1 : smooth(clamp01((t - 0.7) / 1.4))) * (1 - smooth(clamp01(pull * 1.5))));
-    if (upto > s + 1) {
-      c.globalAlpha = 0.34;
-      c.beginPath();
-      c.moveTo(ball.px[s], ball.py[s]);
-      for (let i = s + 1; i <= upto; i++) c.lineTo(ball.px[i], ball.py[i]);
-      c.stroke();
-    }
-    if (this.lie) {
-      // The loose end: slack until someone takes it, and out along the thread where it leaves the words.
-      const taut = 1 - clamp01(pull * 2.2);
-      const sway = Math.sin(t * 1.3) * 10 * taut;
-      const reach = 40 + 70 * taut;
-      c.lineWidth = 1.5;
-      c.globalAlpha = clamp01((t - (hung ? 0.15 : 1)) / 0.6) * (1 - smooth(clamp01((pull - 0.5) / 0.35)));
-      c.beginPath();
-      c.moveTo(gx[0], gy[0]);
-      c.bezierCurveTo(gx[0] - Math.cos(ga[0]) * reach, gy[0] - Math.sin(ga[0]) * reach, this.end.x + sway, mix(this.end.y, gy[0], 0.35), this.end.x, this.end.y);
-      c.stroke();
-    }
-
     const open = smooth(clamp01((pull - 0.34) / 0.6));
-    for (let g = 0; g < n; g++) {
-      if (gl[g] < 0.01 || gy[g] < -40 || gy[g] > H + 40) continue;
-      c.globalAlpha = gl[g];
-      ball.stamp(c, g, k, open > 0 && Math.abs(gx[g] - W / 2) < this.half(gy[g], open));
+    const dark = (g: number) => open > 0 && Math.abs(gx[g] - W / 2) < this.half(gy[g], open);
+    // The loose end: slack until someone takes it, and out along the thread where it leaves the words. What's made of it holds on by its lowest point.
+    const taut = 1 - clamp01(pull * 2.2);
+    const sway = Math.sin(t * 1.3) * 10 * taut;
+    const reach = 40 + 70 * taut;
+    const hang = made * (1 - smooth(clamp01(pull * 3)));
+    const foot = this.foot();
+    const lx = mix(gx[0], foot.x, hang);
+    const ly = mix(gy[0], foot.y, hang);
+    const end = [lx, ly, lx - Math.cos(ga[0]) * reach * (1 - hang), ly - Math.sin(ga[0]) * reach * (1 - hang) + 30 * hang, this.end.x + sway, mix(this.end.y, ly, 0.35), this.end.x, this.end.y] as const;
+    const ended = this.lie ? clamp01((t - (hung ? 0.15 : 1)) / 0.6) * (1 - smooth(clamp01((pull - 0.5) / 0.35))) : 0;
+    if (fib) {
+      fib.clear(W, H, k);
+      const strands = W < 900 ? 24 : 36;
+      const rad = r * 0.085;
+      // Out of a box it winds on as the words arrive. The part with no words on it goes as the words come straight.
+      const on = hung ? 1 : smooth(clamp01((t - 0.6) / 1.5));
+      const gone = smooth(clamp01(pull * 1.5));
+      const alpha = 1 - smooth(clamp01(pull * 3.2));
+      fib.bundle(ball, t, { rad, strands, alpha, upto: Math.min(tail + 1, s + (points - s) * (1 - gone)) * on, seed: ball.seed });
+      if (piece) fib.bundle(piece, t, { rad, strands: phone ? 16 : 24, thick: phone ? 2.4 : 4, alpha });
+      // From there on it runs under the words, wherever they go.
+      if (pull > 0) fib.bundle(ball.beneath(this.under), t, { rad: 1, strands: 5, alpha: smooth(clamp01(pull * 3.2)) * 0.8 * (1 - smooth(clamp01((pull - 0.5) / 0.35))) });
+      if (ended) fib.bundle(this.loose.clear().curve(...end, 1), t, { rad: 2, strands: 5, alpha: ended });
+      fib.letters(ball, 1, 1, dark);
+    } else if (c) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      const thread = ball.line();
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.strokeStyle = this.tones.thread;
+      c.lineWidth = 1;
+      c.globalAlpha = 0.5 * (1 - made) * (hung ? 1 : clamp01((t - 0.5) / 0.9)) * (1 - smooth(clamp01((pull - 0.6) / 0.35)));
+      c.stroke(thread);
+      // The rest of the thread, with nothing on it. It runs out as the words come straight.
+      const upto = Math.floor(Math.min(tail, s + (points - 1 - s) * (hung ? 1 : smooth(clamp01((t - 0.7) / 1.4))) * (1 - smooth(clamp01(pull * 1.5)))));
+      if (upto > s + 1) {
+        c.globalAlpha = 0.34;
+        c.beginPath();
+        c.moveTo(ball.px[s], ball.py[s]);
+        for (let i = s + 1; i <= upto; i++) c.lineTo(ball.px[i], ball.py[i]);
+        c.stroke();
+      }
+      if (piece) {
+        c.lineWidth = 1.6;
+        c.globalAlpha = 1 - smooth(clamp01(pull * 3.2));
+        c.beginPath();
+        for (let i = 0; i < piece.points; i++)
+          if (piece.gap[i] || piece.fade[i] < 0.4) c.moveTo(piece.px[i], piece.py[i]);
+          else c.lineTo(piece.px[i], piece.py[i]);
+        c.stroke();
+      }
+      if (ended) {
+        c.lineWidth = 1.5;
+        c.globalAlpha = ended;
+        c.beginPath();
+        c.moveTo(end[0], end[1]);
+        c.bezierCurveTo(end[2], end[3], end[4], end[5], end[6], end[7]);
+        c.stroke();
+      }
+
+      for (let g = 0; g < n; g++) {
+        if (gl[g] < 0.01 || gy[g] < -40 || gy[g] > H + 40) continue;
+        c.globalAlpha = gl[g];
+        ball.stamp(c, g, k, dark(g));
+      }
     }
     let sheet = "";
     if (open > 0) {
@@ -570,6 +764,7 @@ export class Knot {
   };
 
   dispose() {
+    this.fib?.dispose();
     window.removeEventListener("pointerup", this.drop);
     window.removeEventListener("pointercancel", this.drop);
     document.documentElement.removeEventListener("pointerleave", this.leave);

@@ -3715,6 +3715,46 @@ main :is(h1, h2, h3) {
   text-decoration-thickness: 2px;
 }
 
+/* The same drawing the thread made, kept beside the words it came from. */
+.untangle-figure {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.untangle-figure svg {
+  flex: none;
+  width: 10rem;
+  height: 10rem;
+  overflow: visible;
+}
+
+.untangle-figure polyline {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.untangle-figure .is-hot {
+  stroke: var(--signal);
+  stroke-width: 1.7;
+}
+
+.untangle-figure figcaption {
+  max-width: 14ch;
+  padding-bottom: 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.untangle:not([data-state="open"]) .untangle-figure {
+  opacity: 0;
+}
+
 .untangle-gist {
   font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.5rem);
   line-height: 1;
@@ -3810,6 +3850,45 @@ main :is(h1, h2, h3) {
   color: var(--ink-2);
   pointer-events: none;
   animation: untangle-end 0.4s 0.7s ease both;
+}
+
+/* Out of the way of the loose end. */
+.untangle[data-state="ready"] .untangle-status {
+  inset: 1.6rem auto auto var(--gut);
+}
+
+/* As beside a piece in a gallery. */
+.untangle-label {
+  position: absolute;
+  top: 1.4rem;
+  left: var(--gut);
+  max-width: min(27rem, 100% - 2 * var(--gut) - 4.5rem);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: untangle-end 0.6s ease both;
+}
+
+.untangle-label p:first-child {
+  margin-bottom: 0.3rem;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.untangle[data-leaving] .untangle-label {
+  opacity: 0;
+}
+
+/* A phone on its side: no room for it over the piece. */
+@media (max-height: 30rem) {
+  .untangle-label {
+    max-width: 28vw;
+  }
 }
 
 .untangle[data-state="failed"] .untangle-status {
@@ -3915,7 +3994,7 @@ main :is(h1, h2, h3) {
   }
 
   .untangle-said {
-    max-height: calc(100svh - 12rem);
+    max-height: max(9rem, calc(100svh - 24.5rem));
     font-size: clamp(1.2rem, 1rem + 0.55vw, 1.55rem);
   }
 
@@ -4282,4 +4361,80 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 1.5rem;
+}
+
+/* ---------- The number to smear, and what the model reads ---------- */
+
+.misread {
+  padding-top: 15vh;
+  padding-bottom: 9vh;
+}
+
+.misread-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(30rem, 74vh, 46rem);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  /* A finger going up or down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.misread-canvas[data-ready] {
+  cursor: none;
+}
+
+.misread-rule {
+  display: block;
+  height: 1px;
+  margin-top: 1.25rem;
+  background: var(--rule);
+}
+
+.misread-work {
+  margin-top: 5vh;
+}
+
+.misread-sure {
+  font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem);
+  line-height: 0.98;
+  font-variant-numeric: tabular-nums;
+}
+
+.misread-notes {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .misread-work {
+    --line-in: calc(var(--line-x) - var(--cx0));
+    display: grid;
+    grid-template-columns: calc(var(--line-in) - 3rem) 1fr;
+    column-gap: 5.5rem;
+  }
+
+  .misread-says {
+    align-self: end;
+    min-height: 19rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .misread {
+    padding-top: 9vh;
+  }
+
+  .misread > .col-wide {
+    width: calc(var(--cw) - 22px);
+  }
+
+  .misread-canvas {
+    height: min(104vw, 62vh);
+  }
+
+  .misread-says {
+    min-height: 17rem;
+    margin-top: 1.75rem;
+  }
 }

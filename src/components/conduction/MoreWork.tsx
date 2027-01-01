@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
-const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
+const ORDER = ["isncsci-mcp", "Trivia on Tap"];
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);

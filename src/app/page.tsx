@@ -5,6 +5,7 @@ import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
 import { Offer } from "@/components/conduction/Offer";
 import { LatestWriting } from "@/components/conduction/LatestWriting";
+import { Misread } from "@/components/conduction/Misread";
 import { MoreWork } from "@/components/conduction/MoreWork";
 import { Nerve } from "@/components/conduction/Nerve";
 import { ConductionRoot } from "@/components/conduction/Root";
@@ -66,6 +67,7 @@ export default function Home() {
         <Nerve />
         <Tool />
         <Grid />
+        <Misread />
         <MoreWork />
         <LatestWriting />
         <Background />

@@ -1,5 +1,5 @@
 import { LIMITS } from "@/lib/untangle/answer";
-import { untangle } from "@/lib/untangle/ask";
+import { untangle, type Line } from "@/lib/untangle/ask";
 
 export const maxDuration = 60;
 
@@ -44,8 +44,26 @@ export async function POST(req: Request) {
   if (over(who, EACH) || over("everyone", DAY)) return no("busy", 429);
 
   try {
-    const answer = await untangle(mess, req.signal);
-    return answer ? Response.json(answer, { headers: { "Cache-Control": "no-store" } }) : no("failed", 502);
+    const gone = new AbortController();
+    // Anything made before the answer is ready waits for it.
+    const early: Line[] = [];
+    let send = (line: Line) => void early.push(line);
+    const got = await untangle(mess, AbortSignal.any([req.signal, gone.signal]), (line) => send(line));
+    if (!got) return no("failed", 502);
+    const body = new ReadableStream({
+      async start(out) {
+        // One thing to a line: the answer, then each piece of wire as it's bent.
+        send = (line) => void (gone.signal.aborted || out.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`)));
+        send({ answer: got.answer });
+        // If it's already come to nothing, there's no sense showing the start of it.
+        const last = early.at(-1);
+        (last && "end" in last && !last.end ? [last] : early).forEach((line) => send(line));
+        await got.rest;
+        if (!gone.signal.aborted) out.close();
+      },
+      cancel: () => gone.abort(),
+    });
+    return new Response(body, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store" } });
   } catch (e) {
     // The kind of error only: its message could repeat what was pasted.
     if (!req.signal.aborted) console.error("untangle:", e instanceof Error ? e.name : "unknown", (e as { status?: number }).status ?? "");

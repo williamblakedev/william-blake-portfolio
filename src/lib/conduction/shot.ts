@@ -206,9 +206,9 @@ const scene: Scene<Home, Box> = {
       ctx.lineJoin = "round";
       ctx.beginPath();
       for (const pts of wires) trace(ctx, pts, clamp(pose.grid / 0.92));
-      // On phones the line comes in from the side.
+      // On phones the line comes in from the side, and leaves the pole halfway down (see grid() in figures.ts).
       ctx.moveTo(v.px, h.phone ? v.hy + v.ty : win.y);
-      ctx.lineTo(v.px, v.hy + mix(v.ty, v.by, clamp(pose.grid)));
+      ctx.lineTo(v.px, v.hy + mix(v.ty, h.phone ? v.ty * 0.5 : v.by, clamp(pose.grid)));
       ctx.strokeStyle = "#ff7a2e";
       for (const [width, a] of [[8, 0.2], [2, 0.95]]) {
         ctx.lineWidth = width;

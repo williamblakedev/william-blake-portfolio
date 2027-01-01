@@ -614,7 +614,14 @@ export function grid(w: number, h: number, lx: number, phone: boolean, broken?: 
   if (wide) main.line(lx, topY);
   else main.cubic(lx, topY * 0.55, px, topY * 0.45, px, topY);
   const atTop = main.mark();
-  main.line(px, baseY);
+  if (wide) main.line(px, baseY);
+  else {
+    // The words start just under the horizon, so the line leaves the pole above them and is at the screen's edge by then.
+    const off = topY + (hy - topY) * 0.5;
+    const clear = h * 0.575;
+    main.line(px, off);
+    main.cubic(px, off + (clear - off) * 0.6, lx, off + (clear - off) * 0.45, lx, clear);
+  }
   const atBase = main.mark();
   exit(main, lx, h);
   const total = main.total();

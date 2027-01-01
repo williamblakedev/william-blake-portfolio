@@ -48,7 +48,579 @@
           "to": 116
         }
       ],
-      "dropped": 0
+      "dropped": 0,
+      "piece": {
+        "thing": "pump",
+        "title": "Pump 2, overruled by its float",
+        "wires": [
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -16,
+              -45,
+              0
+            ],
+            "radius": 20,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -16,
+              -20,
+              0
+            ],
+            "radius": 21,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -12,
+              12,
+              0
+            ],
+            "radius": 13,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                4,
+                -45,
+                0
+              ],
+              [
+                5,
+                -20,
+                0
+              ],
+              [
+                1,
+                12,
+                0
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -36,
+                -45,
+                0
+              ],
+              [
+                -37,
+                -20,
+                0
+              ],
+              [
+                -25,
+                12,
+                0
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -16,
+                -45,
+                20
+              ],
+              [
+                -16,
+                -20,
+                21
+              ],
+              [
+                -12,
+                12,
+                13
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -16,
+                -45,
+                -20
+              ],
+              [
+                -16,
+                -20,
+                -21
+              ],
+              [
+                -12,
+                12,
+                -13
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "shake",
+              "pivot": [
+                -16,
+                -45,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.2,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -12,
+                12,
+                13
+              ],
+              [
+                -11,
+                24,
+                10
+              ],
+              [
+                -10,
+                29,
+                0
+              ],
+              [
+                -11,
+                24,
+                -10
+              ],
+              [
+                -12,
+                12,
+                -13
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -45,
+                -20,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -37,
+                -20,
+                0
+              ],
+              [
+                -40,
+                -17,
+                0
+              ],
+              [
+                -41,
+                5,
+                0
+              ],
+              [
+                -41,
+                40,
+                0
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -45,
+                -20,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -36,
+                -34,
+                0
+              ],
+              [
+                -45,
+                -31,
+                0
+              ],
+              [
+                -49,
+                -20,
+                0
+              ],
+              [
+                -49,
+                5,
+                0
+              ],
+              [
+                -49,
+                40,
+                0
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -45,
+                -20,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -45,
+              5,
+              0
+            ],
+            "radius": 4,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -45,
+                -20,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -45,
+              40,
+              0
+            ],
+            "radius": 4,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                1,
+                12,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.6,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                1,
+                12,
+                0
+              ],
+              [
+                9,
+                2,
+                4
+              ],
+              [
+                12,
+                -18,
+                10
+              ],
+              [
+                21,
+                -31,
+                12
+              ],
+              [
+                31,
+                -25,
+                10
+              ],
+              [
+                27,
+                -16,
+                7
+              ],
+              [
+                21,
+                -22,
+                5
+              ],
+              [
+                27,
+                -28,
+                4
+              ],
+              [
+                35,
+                -18,
+                5
+              ],
+              [
+                28,
+                -6,
+                6
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                1,
+                12,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.6,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                28,
+                -6,
+                6
+              ],
+              [
+                37,
+                4,
+                6
+              ],
+              [
+                43,
+                18,
+                6
+              ],
+              [
+                39,
+                31,
+                6
+              ],
+              [
+                28,
+                36,
+                6
+              ],
+              [
+                17,
+                31,
+                6
+              ],
+              [
+                13,
+                18,
+                6
+              ],
+              [
+                19,
+                4,
+                6
+              ]
+            ],
+            "smooth": true,
+            "closed": true
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                1,
+                12,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.6,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                28,
+                -6,
+                6
+              ],
+              [
+                28,
+                4,
+                15
+              ],
+              [
+                28,
+                18,
+                21
+              ],
+              [
+                28,
+                31,
+                17
+              ],
+              [
+                28,
+                36,
+                6
+              ],
+              [
+                28,
+                31,
+                -5
+              ],
+              [
+                28,
+                18,
+                -9
+              ],
+              [
+                28,
+                4,
+                -3
+              ]
+            ],
+            "smooth": true,
+            "closed": true
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                1,
+                12,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.6,
+              "hot": true
+            },
+            "kind": "ring",
+            "centre": [
+              28,
+              18,
+              6
+            ],
+            "radius": 15,
+            "axis": "y"
+          }
+        ]
+      }
     }
   },
   {
@@ -100,7 +672,560 @@
           "to": 162
         }
       ],
-      "dropped": 0
+      "dropped": 0,
+      "piece": {
+        "thing": "door key",
+        "title": "Door key, available until noon Saturday",
+        "wires": [
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "ring",
+            "centre": [
+              0,
+              12,
+              3
+            ],
+            "radius": 14,
+            "axis": "z"
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "ring",
+            "centre": [
+              0,
+              12,
+              -3
+            ],
+            "radius": 14,
+            "axis": "z"
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                3,
+                -1.7,
+                3
+              ],
+              [
+                3,
+                -18,
+                3
+              ],
+              [
+                15,
+                -18,
+                3
+              ],
+              [
+                15,
+                -23,
+                3
+              ],
+              [
+                9,
+                -23,
+                3
+              ],
+              [
+                9,
+                -27,
+                3
+              ],
+              [
+                17,
+                -27,
+                3
+              ],
+              [
+                17,
+                -36,
+                3
+              ],
+              [
+                -3,
+                -38,
+                3
+              ],
+              [
+                -3,
+                -1.7,
+                3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                3,
+                -1.7,
+                -3
+              ],
+              [
+                3,
+                -18,
+                -3
+              ],
+              [
+                15,
+                -18,
+                -3
+              ],
+              [
+                15,
+                -23,
+                -3
+              ],
+              [
+                9,
+                -23,
+                -3
+              ],
+              [
+                9,
+                -27,
+                -3
+              ],
+              [
+                17,
+                -27,
+                -3
+              ],
+              [
+                17,
+                -36,
+                -3
+              ],
+              [
+                -3,
+                -38,
+                -3
+              ],
+              [
+                -3,
+                -1.7,
+                -3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                17,
+                -36,
+                3
+              ],
+              [
+                17,
+                -36,
+                -3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -3,
+                -38,
+                3
+              ],
+              [
+                -3,
+                -38,
+                -3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -14,
+                12,
+                3
+              ],
+              [
+                -14,
+                12,
+                -3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                14,
+                12,
+                3
+              ],
+              [
+                14,
+                12,
+                -3
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": true
+            },
+            "kind": "ring",
+            "centre": [
+              0,
+              31,
+              0
+            ],
+            "radius": 8,
+            "axis": "x"
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                0,
+                31,
+                8
+              ],
+              [
+                10,
+                33,
+                10
+              ],
+              [
+                20,
+                29,
+                10
+              ],
+              [
+                26,
+                22,
+                8
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                39,
+                0
+              ],
+              "axis": "z",
+              "strength": 0.45,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                26,
+                22,
+                8
+              ],
+              [
+                20,
+                16,
+                9
+              ],
+              [
+                21,
+                -5,
+                12
+              ],
+              [
+                38,
+                -3,
+                8
+              ],
+              [
+                35,
+                18,
+                6
+              ]
+            ],
+            "smooth": false,
+            "closed": true
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -12,
+                -45,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -42,
+                -45,
+                0
+              ],
+              [
+                -38,
+                -20,
+                -6
+              ],
+              [
+                -40,
+                10,
+                -8
+              ],
+              [
+                -34,
+                35,
+                -6
+              ],
+              [
+                -18,
+                48,
+                -2
+              ],
+              [
+                0,
+                48,
+                0
+              ],
+              [
+                6,
+                43,
+                0
+              ],
+              [
+                0,
+                39,
+                0
+              ],
+              [
+                -6,
+                41,
+                0
+              ],
+              [
+                -5,
+                44,
+                0
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -12,
+                -45,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -12,
+              -45,
+              0
+            ],
+            "radius": 30,
+            "axis": "y"
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -12,
+                -45,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -38,
+                -20,
+                -6
+              ],
+              [
+                -32,
+                -34,
+                -12
+              ],
+              [
+                -12,
+                -45,
+                -30
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                -12,
+                -45,
+                0
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -38,
+                -20,
+                -6
+              ],
+              [
+                -32,
+                -34,
+                12
+              ],
+              [
+                -12,
+                -45,
+                30
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          }
+        ]
+      }
     }
   },
   {
@@ -140,7 +1265,587 @@
           "to": 370
         }
       ],
-      "dropped": 0
+      "dropped": 0,
+      "piece": {
+        "thing": "data export",
+        "title": "Long report, cut off mid-list",
+        "wires": [
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                -10
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -34,
+                -45,
+                -34
+              ],
+              [
+                -34,
+                25,
+                -10
+              ],
+              [
+                -34,
+                -45,
+                14
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                -10
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                34,
+                -45,
+                -34
+              ],
+              [
+                34,
+                25,
+                -10
+              ],
+              [
+                34,
+                -45,
+                14
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                -10
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -34,
+                -45,
+                -34
+              ],
+              [
+                0,
+                -41,
+                -36
+              ],
+              [
+                34,
+                -45,
+                -34
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                -10
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -34,
+                25,
+                -10
+              ],
+              [
+                34,
+                25,
+                -10
+              ],
+              [
+                42,
+                26,
+                -10
+              ],
+              [
+                46,
+                32,
+                -10
+              ],
+              [
+                42,
+                37,
+                -10
+              ],
+              [
+                38,
+                33,
+                -10
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                25,
+                -10
+              ],
+              "axis": "x",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              -24,
+              25,
+              -10
+            ],
+            "radius": 16,
+            "axis": "x"
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                25,
+                -10
+              ],
+              "axis": "x",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "ring",
+            "centre": [
+              24,
+              25,
+              -10
+            ],
+            "radius": 16,
+            "axis": "x"
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                25,
+                -10
+              ],
+              "axis": "x",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                41,
+                -10
+              ],
+              [
+                24,
+                41,
+                -10
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                25,
+                -10
+              ],
+              "axis": "x",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                25,
+                6
+              ],
+              [
+                -24,
+                17,
+                6
+              ],
+              [
+                -24,
+                10,
+                7
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                25,
+                -10
+              ],
+              "axis": "x",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                24,
+                25,
+                6
+              ],
+              [
+                24,
+                17,
+                6
+              ],
+              [
+                24,
+                10,
+                7
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                10,
+                7
+              ],
+              "axis": "x",
+              "strength": 0.4,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                10,
+                7
+              ],
+              [
+                -24,
+                -2,
+                10
+              ],
+              [
+                -24,
+                -13,
+                18
+              ],
+              [
+                -24,
+                -19,
+                30
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                10,
+                7
+              ],
+              "axis": "x",
+              "strength": 0.4,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                24,
+                10,
+                7
+              ],
+              [
+                24,
+                -2,
+                10
+              ],
+              [
+                24,
+                -13,
+                18
+              ],
+              [
+                24,
+                -19,
+                30
+              ]
+            ],
+            "smooth": true,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                10,
+                7
+              ],
+              "axis": "x",
+              "strength": 0.4,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                -19,
+                30
+              ],
+              [
+                -18,
+                -27,
+                38
+              ],
+              [
+                -12,
+                -16,
+                26
+              ],
+              [
+                -5,
+                -29,
+                40
+              ],
+              [
+                2,
+                -17,
+                27
+              ],
+              [
+                9,
+                -26,
+                37
+              ],
+              [
+                15,
+                -15,
+                25
+              ],
+              [
+                20,
+                -27,
+                38
+              ],
+              [
+                24,
+                -19,
+                30
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                10,
+                7
+              ],
+              "axis": "x",
+              "strength": 0.4,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                10,
+                7
+              ],
+              [
+                24,
+                10,
+                7
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "swing",
+              "pivot": [
+                0,
+                10,
+                7
+              ],
+              "axis": "x",
+              "strength": 0.4,
+              "hot": true
+            },
+            "kind": "path",
+            "points": [
+              [
+                -24,
+                -2,
+                10
+              ],
+              [
+                24,
+                -2,
+                10
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                35
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -20,
+                -45,
+                28
+              ],
+              [
+                -14,
+                -45,
+                34
+              ],
+              [
+                -8,
+                -45,
+                25
+              ],
+              [
+                -1,
+                -45,
+                36
+              ],
+              [
+                6,
+                -45,
+                26
+              ],
+              [
+                13,
+                -45,
+                34
+              ],
+              [
+                19,
+                -45,
+                24
+              ],
+              [
+                28,
+                -45,
+                30
+              ],
+              [
+                30,
+                -41,
+                48
+              ],
+              [
+                -18,
+                -41,
+                49
+              ]
+            ],
+            "smooth": false,
+            "closed": true
+          },
+          {
+            "on": {
+              "move": "still",
+              "pivot": [
+                0,
+                -45,
+                35
+              ],
+              "axis": "y",
+              "strength": 0,
+              "hot": false
+            },
+            "kind": "path",
+            "points": [
+              [
+                -19,
+                -43,
+                41
+              ],
+              [
+                29,
+                -43,
+                40
+              ]
+            ],
+            "smooth": false,
+            "closed": false
+          }
+        ]
+      }
     }
   }
 ]
