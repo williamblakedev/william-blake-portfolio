@@ -273,6 +273,8 @@ export class Engine {
   private size = { w: 0, h: 0, dpr: 0 };
   private mouse = { x: -9999, y: -9999, on: 0, target: 0 };
   private click = { x: -9999, y: -9999, t: -100 };
+  /** Something sent down the line: where it set off, in px along the whole of it, and when. */
+  private run = { from: 0, t: -100 };
   private fibres: number;
   private segments: number;
   private order: StageHandle[] = [];
@@ -342,6 +344,7 @@ export class Engine {
     document.fonts.addEventListener("loadingdone", this.onFonts);
     // Something a line reaches for has moved without its stage changing size.
     window.addEventListener("conduction:moved", this.onFonts);
+    window.addEventListener("conduction:pulse", this.onPulse);
   }
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
@@ -352,7 +355,8 @@ export class Engine {
     this.t0 = performance.now();
     this.click.t = -100;
     const loop = () => {
-      this.frame();
+      // Nothing to see while a mess is being untangled over the top.
+      if (!("held" in document.documentElement.dataset)) this.frame();
       this.raf = requestAnimationFrame(loop);
     };
     // Only now can the canvas draw the paper, so draw it before the page's own sheet goes.
@@ -379,6 +383,7 @@ export class Engine {
     window.removeEventListener("blur", this.onLeave);
     document.fonts.removeEventListener("loadingdone", this.onFonts);
     window.removeEventListener("conduction:moved", this.onFonts);
+    window.removeEventListener("conduction:pulse", this.onPulse);
     for (const l of this.live.values()) {
       l.mesh?.dispose();
       l.bars?.dispose();
@@ -483,6 +488,17 @@ export class Engine {
     dataset.power = on ? "back" : "out";
     if (on) this.powerTimer = window.setTimeout(() => delete dataset.power, 1400);
   }
+
+  /** The page sends something down the line, from level with this height. */
+  private onPulse = (e: Event) => {
+    if (this.reduced) return;
+    const y = (e as CustomEvent<number>).detail;
+    for (const h of this.handles) {
+      const r = h.kind === "rail" ? h.el?.getBoundingClientRect() : null;
+      const base = this.live.get(h)?.base;
+      if (r && r.width && y >= r.top && y <= r.bottom && base != null) this.run = { from: base + y - r.top, t: this.now() };
+    }
+  };
 
   private onClick = (e: MouseEvent) => {
     // A key press has no detail, and always counts.
@@ -876,7 +892,8 @@ export class Engine {
       this.fibreMesh.draw();
     }
     // Every line stage shares one program, so set all of its values each time.
-    const rest = { uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0], uSnap: px === null ? [0, 0, 0] : [px, cut * 13, splay] };
+    const since = this.now() - this.run.t;
+    const rest = { uRun: [this.run.from + since * 760, since < 2.4 ? 1 - smooth(clamp01((since - 1.2) / 1.2)) : 0], uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0], uSnap: px === null ? [0, 0, 0] : [px, cut * 13, splay] };
     for (const l of shown) {
       this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();

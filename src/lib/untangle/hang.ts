@@ -1,0 +1,201 @@
+// The ready-made messes, hanging on the page as knots of their own words, all on
+// one thread that runs to the line. Taking one hands it to the full-size Knot.
+
+import { lettersOf } from "./answer";
+import { Ball, type Hung, type Near, type Tones } from "./knot";
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (v: number) => v * v * (3 - 2 * v);
+
+type One = { ball: Ball; spot: HTMLElement; seed: number; x: number; y: number; r: number; /** 0 to 1: being looked at, and being there at all. */ keen: number; here: number; turn: number; tilt: number };
+
+export class Hang {
+  private c: CanvasRenderingContext2D;
+  private all: One[];
+  private k = 1;
+  private W = 0;
+  private H = 0;
+  private raf = 0;
+  private last = 0;
+  private t = 0;
+  private seen = false;
+  private keen = -1;
+  private taken = -1;
+  private near: Near & { tx: number; ty: number; to: number } = { x: 0, y: 0, on: 0, tx: 0, ty: 0, to: 0 };
+  private watch: IntersectionObserver;
+  private size: ResizeObserver;
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    spots: HTMLElement[],
+    messes: readonly string[],
+    private tones: Tones,
+    private still: boolean,
+  ) {
+    this.c = canvas.getContext("2d")!;
+    const font = getComputedStyle(canvas).fontFamily;
+    this.all = messes.map((mess, n) => {
+      const seed = n * 2.1;
+      return { ball: new Ball(lettersOf(mess), font, tones, seed), spot: spots[n], seed, x: 0, y: 0, r: 1, keen: 0, here: still ? 1 : 0, turn: n * 1.3, tilt: n * 0.25 };
+    });
+    this.measure();
+    this.size = new ResizeObserver(this.measure);
+    this.size.observe(canvas);
+    window.addEventListener("resize", this.measure);
+    this.watch = new IntersectionObserver(([e]) => this.show(e.isIntersecting), { rootMargin: "10%" });
+    this.watch.observe(canvas);
+    if (!still) window.addEventListener("pointermove", this.move, { passive: true });
+  }
+
+  private measure = () => {
+    const box = this.canvas.getBoundingClientRect();
+    this.k = Math.min(2, window.devicePixelRatio || 1);
+    this.W = box.width;
+    this.H = box.height;
+    this.canvas.width = Math.round(box.width * this.k);
+    this.canvas.height = Math.round(box.height * this.k);
+    for (const o of this.all) {
+      const s = o.spot.getBoundingClientRect();
+      o.x = s.left - box.left + s.width / 2;
+      o.y = s.top - box.top + s.height / 2;
+      o.r = Math.min(s.width, s.height) * 0.45;
+      // Twice, because the full size it's measured against comes out of the first.
+      o.ball.measure(window.innerWidth, window.innerHeight, this.k);
+      o.ball.measure(window.innerWidth, window.innerHeight, this.k, Math.min(1, (o.r / o.ball.reach) * 1.2));
+    }
+    // Setting its size wiped it.
+    this.draw();
+  };
+
+  private show(on: boolean) {
+    this.seen = on;
+    cancelAnimationFrame(this.raf);
+    if (!on || this.still) return;
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private move = (e: PointerEvent) => {
+    if (!this.seen || e.pointerType !== "mouse") return;
+    Object.assign(this.near, { tx: e.clientX, ty: e.clientY, to: 1 });
+  };
+
+  /** One of them has someone's attention. -1 for none. */
+  look(n: number) {
+    this.keen = n;
+  }
+
+  /** Where one is, for the big knot to grow out of. It stays where it is until the big one covers it. */
+  take(n: number): Hung {
+    const o = this.all[n];
+    const box = this.canvas.getBoundingClientRect();
+    return { x: box.left + o.x, y: box.top + o.y, r: this.radius(o), t: this.t, turn: o.turn, tilt: this.tilt(o), seed: o.seed };
+  }
+
+  /** Off the page while the big one has it. -1 puts it back. */
+  hide(n: number) {
+    this.taken = n;
+    if (n >= 0 && !this.still) this.all[n].here = 0;
+  }
+
+  /** It sways a little as it hangs. */
+  private tilt(o: One) {
+    return o.tilt + 0.1 * Math.sin(this.t * 0.4 + o.seed);
+  }
+
+  private radius(o: One) {
+    return o.r * (1 + 0.07 * o.keen);
+  }
+
+  private frame = (now: number) => {
+    this.raf = requestAnimationFrame(this.frame);
+    // A device too busy for more than a frame or two a second still gets them wound up on time.
+    const dt = Math.min(0.6, Math.max(0, (now - this.last) / 1000));
+    this.last = now;
+    // Behind the full-size one there's nothing to see.
+    if ("held" in document.documentElement.dataset) return;
+    this.t += dt;
+    const { near } = this;
+    near.on += (near.to - near.on) * (1 - Math.exp(-dt * 7));
+    near.x += (near.tx - near.x) * (1 - Math.exp(-dt * 14));
+    near.y += (near.ty - near.y) * (1 - Math.exp(-dt * 14));
+    this.all.forEach((o, n) => {
+      o.keen += ((n === this.keen ? 1 : 0) - o.keen) * (1 - Math.exp(-dt * 6));
+      // One after another, left to right.
+      if (n !== this.taken && (this.t > n * 0.22 || o.here)) o.here = Math.min(1, o.here + dt / 1.3);
+      o.turn += dt * (0.16 + 0.5 * o.keen) * (n % 2 ? -1 : 1);
+    });
+    this.draw();
+  };
+
+  private draw() {
+    const { c, k, near, t, tones } = this;
+    const box = this.canvas.getBoundingClientRect();
+    const at = { x: near.x - box.left, y: near.y - box.top, on: near.on };
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    for (const o of this.all) {
+      // It winds itself up out of loose loops.
+      const r = this.radius(o) * (1 + 0.5 * (1 - smooth(o.here)) ** 2);
+      o.ball.curve(t, r, o.turn, this.tilt(o), o.x, o.y);
+      o.ball.place(at, r / o.ball.reach);
+    }
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.strokeStyle = tones.thread;
+    this.cord();
+    for (const o of this.all) {
+      if (!o.here) continue;
+      const { ball } = o;
+      const there = smooth(o.here);
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.lineWidth = 1;
+      c.globalAlpha = (0.42 + 0.3 * o.keen) * there;
+      c.stroke(ball.line());
+      c.globalAlpha = (0.26 + 0.2 * o.keen) * there;
+      c.beginPath();
+      c.moveTo(ball.px[ball.end], ball.py[ball.end]);
+      for (let i = ball.end + 1; i < ball.points; i += 2) c.lineTo(ball.px[i], ball.py[i]);
+      c.stroke();
+      const fine = Math.min(1, (o.r / ball.reach) * 1.2);
+      for (let g = 0; g < ball.n; g++) {
+        const a = ball.gl[g] * there;
+        if (a < 0.02) continue;
+        c.globalAlpha = Math.min(1, a * (0.86 + 0.3 * o.keen));
+        ball.stamp(c, g, k, false, fine);
+      }
+    }
+  }
+
+  /** The one thread: from knot to knot, slack between them, and off to the line. */
+  private cord() {
+    const { c, all, W } = this;
+    const lead = smooth(clamp01(this.still ? 1 : this.t / 1.6));
+    c.lineWidth = 1.5;
+    c.globalAlpha = 0.75 * lead;
+    c.beginPath();
+    all.forEach((o, n) => {
+      const next = all[n + 1];
+      const { ball } = o;
+      const last = ball.points - 1;
+      const x0 = o.here ? ball.px[last] : o.x;
+      const y0 = o.here ? ball.py[last] : o.y;
+      const x1 = next ? (next.here ? next.ball.gx[0] : next.x) : W;
+      const y1 = next ? (next.here ? next.ball.gy[0] : next.y) : o.y + this.H * 0.16;
+      const sag = 26 + 8 * Math.sin(this.t * 0.9 + n);
+      const gap = x1 - x0;
+      c.moveTo(x0, y0);
+      if (next) c.bezierCurveTo(x0 + gap * 0.35, y0 + sag, x1 - gap * 0.35, y1 + sag, x1, y1);
+      // Into the line the way the line itself bends: along, then down.
+      else c.bezierCurveTo(x0 + gap * 0.55, y0 + sag * 0.5, W - 1, y0 + sag * 0.5, W - 1, y1);
+    });
+    c.stroke();
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.raf);
+    this.watch.disconnect();
+    this.size.disconnect();
+    window.removeEventListener("resize", this.measure);
+    window.removeEventListener("pointermove", this.move);
+  }
+}

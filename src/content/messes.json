@@ -1,0 +1,146 @@
+[
+  {
+    "name": "a site visit",
+    "mess": "ok quick one from the site, pump 2 is still tripping, third time this week. think its the float switch not the motor but dont quote me. Raj has the spare, hes away till thurs. council want the report by the 14th not the 21st like I said before. also someone left gate 4 open again?? need photos before we touch anything. oh and invoice 3381 never got paid",
+    "answer": {
+      "gist": "Pump 2 keeps tripping, and the council report is now due on the 14th.",
+      "items": [
+        {
+          "kind": "do",
+          "text": "Get photos before anyone touches anything",
+          "from": 283,
+          "to": 319
+        },
+        {
+          "kind": "when",
+          "text": "Council want the report by the 14th",
+          "from": 176,
+          "to": 211
+        },
+        {
+          "kind": "when",
+          "text": "Raj, who has the spare, is away until Thursday",
+          "from": 136,
+          "to": 174
+        },
+        {
+          "kind": "know",
+          "text": "Pump 2 is still tripping, third time this week",
+          "from": 28,
+          "to": 74
+        },
+        {
+          "kind": "know",
+          "text": "Gate 4 was apparently left open again",
+          "from": 250,
+          "to": 282
+        },
+        {
+          "kind": "know",
+          "text": "Invoice 3381 never got paid",
+          "from": 328,
+          "to": 355
+        },
+        {
+          "kind": "ask",
+          "text": "Cause might be the float switch rather than the motor, unconfirmed",
+          "from": 76,
+          "to": 116
+        }
+      ],
+      "dropped": 0
+    }
+  },
+  {
+    "name": "a group chat",
+    "mess": "Mel: ok who's doing saturday\nDan: cant do sat sorry, sunday works\nMel: sunday then. 2pm?\nPriya: 2 is tight can we say 3\nMel: fine 3. Dan can you bring the trailer\nDan: its at my brothers, will ask\nPriya: does anyone have a key??\nMel: agent has it, they shut at 12 sat\nPriya: I'm in town sat morning",
+    "answer": {
+      "gist": "Meet Sunday at 3pm, but the key needs collecting Saturday before noon.",
+      "items": [
+        {
+          "kind": "do",
+          "text": "Collect the key from the agent before they shut Saturday, not yet assigned",
+          "from": 234,
+          "to": 267
+        },
+        {
+          "kind": "do",
+          "text": "Dan to ask about getting the trailer from his brother's",
+          "from": 168,
+          "to": 196
+        },
+        {
+          "kind": "when",
+          "text": "Sunday at 3pm, moved from 2pm",
+          "from": 125,
+          "to": 131
+        },
+        {
+          "kind": "when",
+          "text": "Agent shuts at 12 on Saturday",
+          "from": 248,
+          "to": 267
+        },
+        {
+          "kind": "know",
+          "text": "Priya is in town Saturday morning",
+          "from": 275,
+          "to": 298
+        },
+        {
+          "kind": "ask",
+          "text": "Will Priya pick up the key while in town",
+          "from": 275,
+          "to": 298
+        },
+        {
+          "kind": "ask",
+          "text": "Will the trailer be available",
+          "from": 133,
+          "to": 162
+        }
+      ],
+      "dropped": 0
+    }
+  },
+  {
+    "name": "an email",
+    "mess": "Hi, following up on my email from Monday (not the login one, the other one). The export still cuts off at 500 rows but only the one with dates in it, the plain one is fine. Month end is the 31st so really we need it by the 29th. Also Karen says she never got the training link? And are we being charged for the extra seats, I thought we agreed on 12 but the bill says 15.",
+    "answer": {
+      "gist": "The dated export still cuts off at 500 rows and is needed by the 29th.",
+      "items": [
+        {
+          "kind": "do",
+          "text": "Fix the export with dates, which still cuts off at 500 rows",
+          "from": 77,
+          "to": 114
+        },
+        {
+          "kind": "when",
+          "text": "Export fix needed by the 29th, as month end is the 31st",
+          "from": 198,
+          "to": 227
+        },
+        {
+          "kind": "know",
+          "text": "The plain export works fine",
+          "from": 150,
+          "to": 171
+        },
+        {
+          "kind": "ask",
+          "text": "Did Karen get the training link? She says she never did",
+          "from": 234,
+          "to": 277
+        },
+        {
+          "kind": "ask",
+          "text": "Why does the bill show 15 seats when 12 were thought agreed?",
+          "from": 324,
+          "to": 370
+        }
+      ],
+      "dropped": 0
+    }
+  }
+]

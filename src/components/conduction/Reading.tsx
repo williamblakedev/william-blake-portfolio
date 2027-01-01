@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { noteBroken } from "@/lib/broken";
@@ -72,7 +73,9 @@ export function Reading() {
       </figure>
 
       <div className="verdict" role="status">
-        <p className="label text-ink-2">{bad === null ? <span key="right">{c.right}</span> : <span key="read">{c.read}</span>}</p>
+        <p className="label text-ink-2"><span key={`${row.test} ${bad === null}`}>
+            {row.test}, {bad === null ? c.right : c.read}
+          </span></p>
         <p key={`${bad}`} className={`verdict-number display ${bad === null ? "text-ink" : "is-wrong"}`}>
           {bad === null ? row.page : row.misread}
         </p>
@@ -87,6 +90,11 @@ export function Reading() {
             <button type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
               {c.fix} {row.page}
             </button>
+            {row.test === c.post.test ? (
+              <Link href={c.post.href} className="link is-quiet flex min-h-11 w-max items-center text-[1.0625rem]">
+                {c.post.label}
+              </Link>
+            ) : null}
           </div>
         )}
       </div>

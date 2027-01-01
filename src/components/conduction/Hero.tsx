@@ -6,15 +6,6 @@ import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
 
-function HeroLink() {
-  const { demo } = site.conduction.hero;
-  return (
-    <a href={demo.href} className="link is-quiet mt-3 inline-flex min-h-11 items-center text-base">
-      {demo.label}
-    </a>
-  );
-}
-
 export function Hero() {
   const [state, setState] = useState<BreakState>("whole");
   const { elRef, handleRef } = useStage("hero", {
@@ -36,55 +27,35 @@ export function Hero() {
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
-        <p className="label enter absolute bottom-[83%] text-ink-2" style={{ "--d": "200ms" } as React.CSSProperties}>
-          {hero.kicker}
-        </p>
-
-        <div
-          className="display-name enter absolute top-[19%] text-[length:var(--name-size)] text-ink"
-          style={{ "--d": "320ms" } as React.CSSProperties}
-        >
+        <div className="hero-head display-name enter" style={{ "--d": "320ms" } as React.CSSProperties}>
           <h1 id="hero-name">
-            William
-            <br />
-            Blake<span className="hero-dot text-signal">.</span>
+            <span className="hero-kicker">
+              <span className="hero-who">{hero.name}</span> <span className="hero-role">{hero.role}</span>
+            </span>{" "}
+            {/* Two lines where there's room, three on a phone. */}
+            Give me
+            <br className="min-[900px]:hidden" /> the
+            <br className="max-[899px]:hidden" /> messy
+            <br className="min-[900px]:hidden" /> part<span className="hero-dot text-signal">.</span>
           </h1>
-          {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the name once.
-              Beside the name, not in it: added to the heading later, it made Chrome repaint and re-time the whole name (LCP). */}
-          <span className="name-light" data-t={"William\nBlake"} aria-hidden="true" />
+          {/* The cable's light (name.ts). It's CSS content, so find, copy and screen readers only meet the words once.
+              Beside them, not in them: added to the heading later, it made Chrome repaint and re-time the whole heading (LCP). */}
+          <span className="name-light" data-t={"Give me\nthe messy\npart"} data-wide={"Give me the\nmessy part"} aria-hidden="true" />
         </div>
 
-        {/* Desktop: the statement sits above the line column, where the cable is clear. */}
-        <div
-          className="enter absolute top-[19%] right-0 hidden w-[calc(var(--stage-w)*0.62)] min-[900px]:block"
-          style={{ "--d": "700ms" } as React.CSSProperties}
-        >
-          <p className="font-serif text-[clamp(1.4rem,1.1rem+0.9vw,max(2.1rem,min(1.55vw,2.75vh)))] leading-[1.25] text-balance text-ink">
-            {hero.line}
-          </p>
-          <p className="mt-5 text-[clamp(1.1rem,1rem+0.35vw,max(1.35rem,min(0.95vw,1.7vh)))] leading-normal text-ink">{hero.now}</p>
-          <HeroLink />
-        </div>
-
-        <div
-          className="enter absolute top-[calc(19%+var(--name-size)*1.85)] max-w-[34ch] min-[900px]:hidden"
-          style={{ "--d": "700ms" } as React.CSSProperties}
-        >
-          <p className="font-serif text-[1.4rem] leading-snug text-ink">{hero.line}</p>
-          <p className="mt-3 text-[1.1rem] leading-normal text-ink">{hero.now}</p>
-          <HeroLink />
-        </div>
+        <p className="hero-say enter" style={{ "--d": "700ms" } as React.CSSProperties}>
+          {hero.say} <span>{hero.now}</span>
+        </p>
 
         <div
           className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
-          <a href="#work" className="hero-go group">
+          <a href="#mess" className="hero-go group">
             Follow the line
             <span className="hero-go-line" aria-hidden="true" />
           </a>
           <span className="readout gl-room flex min-h-11 items-center gap-[0.3em] text-ink-3">
-            {state === "whole" ? <span className="hidden motion-safe:[@media(hover:hover)]:inline">{hero.hint}</span> : null}
             <span className="sr-only" role="status">
               {state === "broken" ? hero.broken : state === "mended" ? hero.mended : ""}
             </span>
@@ -92,7 +63,8 @@ export function Hero() {
                 The button says what happened, rather than hiding, so the keyboard keeps its place. With reduced motion the line stays broken until asked. */}
             <button
               type="button"
-              className={`link min-h-11 cursor-pointer motion-reduce:first-letter:uppercase [@media(hover:none)]:first-letter:uppercase ${state === "whole" ? "" : "motion-safe:cursor-default motion-safe:no-underline"}`}
+              className={`snap min-h-11 cursor-pointer ${state === "whole" ? "" : "motion-safe:cursor-default"}`}
+              data-line={state}
               onClick={() => {
                 if (handleRef.current) handleRef.current.params.trip = true;
               }}

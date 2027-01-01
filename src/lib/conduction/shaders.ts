@@ -97,6 +97,7 @@ uniform vec2 uLead; // where the line fades in out of a cable, or away into one
 uniform float uCut;
 uniform vec2 uOut; // px along the whole line with no light in it
 uniform vec3 uSnap; // where it's being broken by hand, half the gap in px, and the strain on it
+uniform vec2 uRun; // something sent down the line: px along the whole of it, and how bright
 uniform float uLen; // px of main line in this figure
 uniform float uTime;
 uniform float uOpacity;
@@ -181,6 +182,11 @@ void main() {
     if (off < uSnap.y) discard;
     // It glows where it's about to give, and at both loose ends.
     col += uHot * uSnap.z * exp(-max(off - uSnap.y, 0.0) / 22.0) * (1.6 * core + 1.5 * glow);
+  }
+
+  if (isMain && uRun.y > 0.0) {
+    float d = uRun.x - (uBase + vU * vLen);
+    col += uHot * uRun.y * (d >= 0.0 ? exp(-d / 80.0) : exp(-d * d / 24.0)) * (1.8 * core + 1.6 * glow);
   }
 
   if (conducts && uOut.y > uOut.x) {
