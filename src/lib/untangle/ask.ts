@@ -81,8 +81,8 @@ async function sculpt(client: Anthropic, mess: string, signal: AbortSignal, send
   try {
     const stream = client.messages.stream(
       {
-        // The livelier hand of the two, and as quick at this.
-        model: "claude-opus-5-6",
+        // Scored blind against Opus on the same messages: as much character, sooner, for under half the price.
+        model: "claude-sonnet-5-6",
         max_tokens: 8000,
         system: SCULPT,
         messages: [{ role: "user", content: `<message>\n${mess}\n</message>` }],

@@ -167,7 +167,9 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
 
   const patience = useRef(0);
   const ready = useRef(0);
-  const wait = useCallback(function again(ms = PATIENCE) {
+  /** How long it's left alone for. Longest while it's still being made. */
+  const left = useRef(PATIENCE);
+  const wait = useCallback(function again(ms = left.current) {
     clearTimeout(patience.current);
     patience.current = window.setTimeout(() => {
       if (knot.current?.turning) again();
@@ -189,6 +191,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
     if (state !== "ready") return;
     // Nothing made of it after all: that's no reason to start counting again.
     ready.current ||= performance.now();
+    left.current = piece ? LOOKED : piece === undefined ? NEVER : PATIENCE;
     wait(piece ? LOOKED : piece === undefined ? NEVER : Math.max(0, PATIENCE - (performance.now() - ready.current)));
     return () => clearTimeout(patience.current);
   }, [state, piece, wait]);
@@ -388,6 +391,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       {still ? null : <canvas ref={canvas} className="untangle-knot" aria-hidden="true" />}
       <p className="untangle-status" role="status">
         {state === "tangle" && !label ? copy.working : state === "failed" ? copy.why[why as keyof typeof copy.why] ?? copy.why.failed : ""}
+        {state === "ready" && (piece || piece === undefined) ? <span className="sr-only">{piece ? copy.made(piece.thing) : copy.bending}</span> : null}
       </p>
       {label && !still && (state === "tangle" || state === "ready") ? (
         <div className="untangle-label">

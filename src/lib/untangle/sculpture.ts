@@ -47,7 +47,7 @@ export function checkWire(group: unknown, wire: unknown): Wire | null {
 
 export function checkLabel(v: unknown): Label | null {
   if (!v || typeof v !== "object") return null;
-  const tidy = (s: unknown, most: number) => (typeof s === "string" && s.trim().length <= most && /^[\p{L}\p{M}\p{N}\p{Zs}'’‘“”",.:;!?&()/-]+$/u.test(s.trim()) ? s.trim() : "");
+  const tidy = (s: unknown, most: number) => (typeof s === "string" && s.trim().length <= most && /^[\p{L}\p{M}\p{N}\p{Zs}'’‘“”",.:;!?&()/#+%\u200c\u200d-]+$/u.test(s.trim()) ? s.trim() : "");
   const { thing, title } = v as Record<string, unknown>;
   const name = tidy(thing, 40);
   return name ? { thing: name, title: tidy(title, 80) || name } : null;
@@ -140,7 +140,8 @@ function turned([x, y, z]: P, yaw: number, pitch: number): [number, number, numb
   const Z = z * Math.cos(yaw) - x * Math.sin(yaw);
   const Y = y * Math.cos(pitch) - Z * Math.sin(pitch);
   const D = y * Math.sin(pitch) + Z * Math.cos(pitch);
-  const near = FAR / (FAR - D);
+  // Never so near that it's past whoever is looking.
+  const near = FAR / Math.max(FAR * 0.45, FAR - D);
   return [X * near, -Y * near, D];
 }
 
@@ -196,6 +197,8 @@ export class Sculpture implements Strand {
   private queue: Wire[] = [];
   private next = 0;
   private finished = false;
+  /** How many wires the knot is being shared between. */
+  private share = 16;
   private undone = Infinity;
   /** The middle of it, and how big it is, easing as it grows. */
   private box = { x: 0, y: 0, half: 50, ready: false };
@@ -232,11 +235,11 @@ export class Sculpture implements Strand {
   /** How much of the knot has gone into it. Until the last one comes, there's always more thread. */
   used(t: number) {
     const n = this.wires.reduce((sum, w) => sum + smooth(clamp01(this.age(w.born, t))), 0);
-    return n / (this.finished ? this.wires.length + this.queue.length || 1 : Math.max(16, this.wires.length + 4));
+    return Math.min(1, n / this.share);
   }
 
   done(t: number) {
-    return this.finished && !this.queue.length && this.wires.length > 0 && t - this.wires[this.wires.length - 1].born > BEND;
+    return this.finished && !this.queue.length && this.wires.length > 0 && this.share === this.wires.length && t - this.wires[this.wires.length - 1].born > BEND;
   }
 
   /** Everything where it is at this moment. `knot` is what the thread comes from, and `tail` how far along it the cut end is. */
@@ -247,6 +250,10 @@ export class Sculpture implements Strand {
       this.wires.push({ on: w.on, line: bend(w), born: t, from: tail });
       this.next = t + (this.queue.length > 14 ? 0.09 : 0.15);
     }
+    // How many there'll be is a guess until the last one comes, and then it eases to the real number, so the knot never jumps.
+    const share = this.finished ? this.wires.length + this.queue.length || 1 : Math.max(16, this.wires.length + 4);
+    this.share += (share - this.share) * (this.wires.length < 2 ? 1 : 1 - Math.exp(-dt * 5));
+    if (Math.abs(share - this.share) < 0.05) this.share = share;
     const { box } = this;
     let [x0, x1, y0, y1] = [1e9, -1e9, 1e9, -1e9];
     // Measured side on, and still, so it doesn't swim about as it turns.

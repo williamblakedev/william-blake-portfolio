@@ -655,14 +655,18 @@ export class Knot {
     const tail = piece ? (points - 1) * (1 - piece.used(t)) : points - 1;
     if (piece) {
       const age = t - this.lit;
+      // On an upright phone the label is above it, not beside it.
+      const under = phone && H > 480;
+      const top = under ? Math.max(H * 0.15, 148) : H * mix(0.1, 0.08, made);
+      const foot = H * (under ? mix(0.59, 0.69, made) : mix(0.62, 0.78, made));
       piece.place(t, dt, ball, tail, {
         // From nearly front on, through its best side about when a saved one is finished.
         yaw: YAW - 0.5 * Math.cos(age * 0.42) + spin.x,
         pitch: PITCH + 0.05 * Math.sin(age * 0.31) + spin.y,
         x: W / 2 + this.lean.x,
-        y: H * mix(phone ? 0.37 : 0.36, phone ? 0.42 : 0.43, made) + this.lean.y,
+        y: (top + foot) / 2 + this.lean.y,
         w: W * (phone ? 0.84 : 0.6),
-        h: H * mix(phone ? 0.44 : 0.52, phone ? 0.54 : 0.7, made),
+        h: foot - top,
       });
       ball.ride(piece, tail);
     } else this.lit = t;

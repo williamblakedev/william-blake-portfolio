@@ -55,7 +55,9 @@ export async function POST(req: Request) {
         // One thing to a line: the answer, then each piece of wire as it's bent.
         send = (line) => void (gone.signal.aborted || out.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`)));
         send({ answer: got.answer });
-        early.forEach((line) => send(line));
+        // If it's already come to nothing, there's no sense showing the start of it.
+        const last = early.at(-1);
+        (last && "end" in last && !last.end ? [last] : early).forEach((line) => send(line));
         await got.rest;
         if (!gone.signal.aborted) out.close();
       },

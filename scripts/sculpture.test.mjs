@@ -32,6 +32,7 @@ test("nothing reaches outside the space it's made in, and an unknown movement ho
 test("a label is short, plain words", () => {
   assert.deepEqual(checkLabel({ thing: " kettle ", title: "Kettle, leaking again" }), { thing: "kettle", title: "Kettle, leaking again" });
   assert.deepEqual(checkLabel({ thing: "やかん", title: "<b>x</b>" }), { thing: "やかん", title: "やかん" });
+  assert.ok(checkLabel({ thing: "ماشین\u200cلباسشویی" }));
   for (const bad of [null, {}, { thing: "" }, { thing: "<script>" }, { thing: "a".repeat(41) }]) assert.equal(checkLabel(bad), null);
 });
 
@@ -74,5 +75,35 @@ test("every saved piece gets made, finishes, and stays in numbers", () => {
     assert.equal(s.used(t), 1);
     assert.ok(s.points > 200 && s.points < 8000, `${name}: ${s.points} points`);
     for (let i = 0; i < s.points; i++) assert.ok(Number.isFinite(s.px[i] + s.py[i] + s.pz[i] + s.at[i]), name);
+  }
+});
+
+test("the knot doesn't jump when the last wire turns out to be the last", () => {
+  const knot = { px: new Float32Array(400), py: new Float32Array(400), pz: new Float32Array(400), points: 400 };
+  for (const many of [3, 8, 16, 30]) {
+    const s = new Sculpture();
+    let [sent, was, most, t] = [0, 0, 0, 0];
+    for (; t < many * 0.6 + 6; t += 1 / 60) {
+      if (sent < many && t >= sent * 0.6) {
+        s.add(checkWire(group, path));
+        if (++sent === many) s.end();
+      }
+      s.place(t, 1 / 60, knot, 300, { yaw: 0.5, pitch: 0.2, x: 500, y: 400, w: 800, h: 600 });
+      most = Math.max(most, Math.abs(s.used(t) - was));
+      was = s.used(t);
+    }
+    assert.ok(most < 0.06, `${many} wires: jumped ${most}`);
+    assert.ok(s.done(t) && s.used(t) === 1, `${many} wires: never finished`);
+  }
+});
+
+test("a part far from what it turns about stays in sight", () => {
+  const knot = { px: new Float32Array(400), py: new Float32Array(400), pz: new Float32Array(400), points: 400 };
+  const s = new Sculpture();
+  s.add(checkWire({ ...group, move: "spin", pivot: [70, 0, 70] }, { ...path, points: [[-70, 0, -70], [-60, 5, -70]] }));
+  s.end();
+  for (let t = 0; t < 12; t += 1 / 30) {
+    s.place(t, 1 / 30, knot, 300, { yaw: 0.5, pitch: 0.2, x: 0, y: 0, w: 800, h: 600 });
+    for (let i = 0; i < s.points; i++) assert.ok(Math.abs(s.px[i]) < 5000);
   }
 });
