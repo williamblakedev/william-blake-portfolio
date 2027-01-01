@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
-import { posts } from "@/content/writing";
+import { changed, lastChanged, posts } from "@/content/writing";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: site.url,
       // The home page also lists the latest posts.
-      lastModified: [site.updated.home, posts[0].published].sort()[1],
+      lastModified: [site.updated.home, lastChanged].sort()[1],
       changeFrequency: "monthly",
       priority: 1,
       images: [`${site.url}/images/william-grad.jpg`, `${site.url}/images/health-nz.jpg`],
@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
       images: [`${site.url}${site.headshot.src}`, `${site.url}${site.hero.photo}`],
     },
+    { url: `${site.url}/cv`, lastModified: site.updated.cv, images: [`${site.url}${site.headshot.src}`] },
     {
       url: `${site.url}/services`,
       lastModified: site.updated.services,
@@ -35,10 +36,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/work/top-energy`, lastModified: site.updated.work },
     { url: `${site.url}/isncsci`, lastModified: site.updated.isncsci },
     { url: `${site.url}/clinx`, lastModified: site.updated.clinx },
-    { url: `${site.url}/writing`, lastModified: posts[0].published },
+    { url: `${site.url}/writing`, lastModified: lastChanged },
     ...posts.map((post) => ({
       url: `${site.url}/writing/${post.slug}`,
-      lastModified: post.published,
+      lastModified: changed(post),
     })),
   ];
 }

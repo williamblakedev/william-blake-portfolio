@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { FavouriteLink } from "@/components/FavouriteLink";
 import { personId, site } from "@/content/site";
 import { breadcrumbs } from "@/lib/breadcrumbs";
-import { formatDate, getPost, posts, renderPost } from "@/content/writing";
+import { changed, formatDate, getPost, posts, related, renderPost } from "@/content/writing";
 
 export const dynamicParams = false;
 
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/writing/[slug]">)
       url,
       locale: "en_NZ",
       publishedTime: published,
+      modifiedTime: changed(post),
       authors: [site.url],
     },
     twitter: { card: "summary_large_image", title, description },
@@ -40,13 +41,14 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
   const post = getPost((await params).slug);
   if (!post) notFound();
 
-  const more = posts.filter((other) => other.slug !== post.slug).slice(0, 2);
+  const more = related(post);
   const url = `${site.url}/writing/${post.slug}`;
   const article = {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
     datePublished: post.published,
+    dateModified: changed(post),
     inLanguage: "en-NZ",
     keywords: post.tags.join(", "),
     url,
@@ -71,6 +73,11 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
             All writing
           </Link>
           <time dateTime={post.published}>{formatDate(post.published)}</time>
+          {post.updated ? (
+            <span>
+              Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+            </span>
+          ) : null}
           <Link href="/about" rel="author" className="nav-link inline-flex min-h-11 items-center">
             By {site.name}
           </Link>
@@ -86,8 +93,12 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
           // Links to the rest of the site stay in it (Carry.tsx).
           dangerouslySetInnerHTML={{ __html: renderPost(post).replaceAll("<pre>", '<pre tabindex="0">').replaceAll(`href="${site.url}/`, 'href="/') }}
         />
-        <p className="prose-body mt-12 max-w-[42rem]">
-          If you want more of these in your Google results, <FavouriteLink>add this site to your favourites</FavouriteLink>.
+        <p className="prose-body mt-12 max-w-[42rem] border-t border-rule pt-8">
+          {site.byline}{" "}
+          <Link href="/about" className="link">
+            More about me
+          </Link>
+          , or <FavouriteLink>add this site to your favourites</FavouriteLink> to see more of these on Google.
         </p>
       </article>
       {more.length > 0 ? (

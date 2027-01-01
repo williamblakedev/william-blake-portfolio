@@ -13,6 +13,9 @@ export function Footer() {
             <HereLink href="/about" className="nav-link inline-flex min-h-11 items-center">About</HereLink>
           </li>
           <li>
+            <HereLink href="/cv" className="nav-link inline-flex min-h-11 items-center">CV</HereLink>
+          </li>
+          <li>
             <HereLink href="/writing" className="nav-link inline-flex min-h-11 items-center">Writing</HereLink>
           </li>
           <li>

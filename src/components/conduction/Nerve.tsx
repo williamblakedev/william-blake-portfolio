@@ -22,6 +22,7 @@ export function Nerve() {
   const levelsRef = useRef<Level[]>([]);
   const [cut, setCut] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const upBtn = useRef<HTMLButtonElement>(null);
 
   const onFrame = useCallback(
     (f: FrameInfo) => {
@@ -148,30 +149,39 @@ export function Nerve() {
       >
         <span className="label text-ink-3">Simulate an injury</span>
         <div className="flex items-center gap-1">
+          {/* Not `disabled` at either end: that drops the keyboard's place. */}
           <button
+            ref={upBtn}
             type="button"
-            className="link readout min-h-11 min-w-11 text-left cursor-pointer disabled:cursor-default disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 text-left cursor-pointer aria-disabled:cursor-default aria-disabled:opacity-30"
             aria-label="Move the injury up one level"
-            disabled={cut === 0}
+            aria-disabled={cut === 0}
             onClick={() => applyCut(cut === null ? 11 : Math.max(0, cut - 1))}
           >
             Up
           </button>
-          <span className="readout min-w-[5.25rem] text-center text-ink" aria-live="polite">
-            {cut === null ? "None" : `Below ${levels[cut].label}`}
+          <span className="readout min-w-[5.25rem] text-center text-ink">
+            <span aria-hidden="true">{cut === null ? "None" : `Below ${levels[cut].label}`}</span>
+            <span className="sr-only" role="status">
+              {cut === null ? "No injury" : `Injury below ${levels[cut].label}, no signal past it`}
+            </span>
           </span>
           <button
             type="button"
-            className="link readout min-h-11 min-w-11 min-[900px]:text-right cursor-pointer disabled:cursor-default disabled:opacity-30"
+            className="link readout min-h-11 min-w-11 min-[900px]:text-right cursor-pointer aria-disabled:cursor-default aria-disabled:opacity-30"
             aria-label="Move the injury down one level"
-            disabled={cut === levels.length - 2}
+            aria-disabled={cut === levels.length - 2}
             onClick={() => applyCut(cut === null ? 11 : Math.min(levels.length - 2, cut + 1))}
           >
             Down
           </button>
         </div>
         {cut !== null ? (
-          <button type="button" className="readout text-ink-2 underline underline-offset-4 hover:text-ink max-[899px]:absolute max-[899px]:-top-3 max-[899px]:left-full max-[899px]:ml-1 max-[899px]:h-10 max-[899px]:px-2" onClick={() => applyCut(null)}>
+          <button type="button" className="readout text-ink-2 underline underline-offset-4 hover:text-ink max-[899px]:absolute max-[899px]:-top-3 max-[899px]:left-full max-[899px]:ml-1 max-[899px]:h-10 max-[899px]:px-2" onClick={() => {
+              applyCut(null);
+              // This button goes away, so hand the keyboard to the one beside it.
+              upBtn.current?.focus({ preventScroll: true });
+            }}>
             Clear
           </button>
         ) : null}

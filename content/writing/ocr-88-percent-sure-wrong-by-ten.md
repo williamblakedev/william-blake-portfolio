@@ -2,6 +2,7 @@
 title: The OCR was 88% sure. It was wrong by a factor of ten.
 description: Why I measure how often a document reader is wrong without saying so, and what it took to get that to zero on 300 synthetic scans.
 published: 2026-12-29
+updated: 2027-01-01
 tags: AI, OCR, Testing
 figure: 88%
 search: Why OCR confidence scores don't catch wrong numbers
@@ -25,12 +26,11 @@ So I stopped asking how accurate it is, and started asking: of the values it say
 
 The obvious fix is to trust only high scores. On 160 synthetic scans, I let through every row the OCR was at least 80% sure of:
 
-```text
-Rule                          Rows skipped   Wrong
-Score of 80 or more           848            29
-+ two readings agree          633            4
-+ decimals fit the range      573            0
-```
+| Rule | Rows skipped | Wrong |
+|---|---|---|
+| Score of 80 or more | 848 | 29 |
+| + two readings agree | 633 | 4 |
+| + decimals fit the range | 573 | 0 |
 
 Raising the cut-off to 90 still left 12 wrong rows out of 532. The commonest confident mistake was a lost decimal point, and OCR has no reason to doubt a clean-looking 45.
 
@@ -40,7 +40,7 @@ Two things worked better than the score.
 
 **Use what's already on the page.** Lab reports print a normal range beside each result. If the range is 3.2-7.7 and the value is 45, a decimal has probably gone missing.
 
-Neither needs a model.
+Neither needs a model. I've since trained [a small one that looks at the pixels](/writing/detect-ocr-misread-numbers), as a separate experiment.
 
 ## Then a test I could only take once
 

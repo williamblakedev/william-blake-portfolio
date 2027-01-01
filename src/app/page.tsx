@@ -33,6 +33,20 @@ const homeJsonLd = {
       isPartOf: { "@id": `${site.url}/#website` },
       mainEntity: { "@type": "Person", "@id": personId, name: site.name },
     },
+    // The public repos, tied to the same Person.
+    ...site.projects.flatMap((p) =>
+      "source" in p
+        ? {
+            "@type": "SoftwareSourceCode",
+            name: p.name,
+            description: p.description,
+            codeRepository: p.href,
+            programmingLanguage: p.source.language,
+            license: p.source.license,
+            author: { "@type": "Person", "@id": personId, name: site.name },
+          }
+        : [],
+    ),
   ],
 };
 

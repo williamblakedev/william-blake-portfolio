@@ -101,8 +101,8 @@ export function Systems() {
               <button
                 type="button"
                 data-server
-                aria-expanded={open}
-                aria-describedby={open ? `node-${n.id}` : undefined}
+                // Always there, if hidden: a description that only arrives with the focus isn't read out.
+                aria-describedby={`node-${n.id}`}
                 // A tap opens it and it stays open. iPhones don't focus a tapped button, so focus alone isn't enough.
                 onClick={() => setActive(n.id)}
                 onPointerEnter={(e) => e.pointerType !== "touch" && setActive(n.id)}
@@ -119,16 +119,15 @@ export function Systems() {
               >
                 {data.name}
               </button>
-              {open ? (
-                <p
-                  id={`node-${n.id}`}
-                  role="tooltip"
-                  className="pointer-events-none absolute z-[2] w-[240px] bg-bg p-2 text-[0.95rem] leading-snug text-ink"
-                  style={{ left: narrow ? Math.max(0, Math.min(n.x - 120, w - 240)) : cardLeft, top: up ? n.y - 16 : n.y + (narrow ? 44 : 22), transform: up ? "translateY(-100%)" : undefined }}
-                >
-                  {data.detail}
-                </p>
-              ) : null}
+              <p
+                id={`node-${n.id}`}
+                role="tooltip"
+                hidden={!open}
+                className="pointer-events-none absolute z-[2] w-[240px] bg-bg p-2 text-[0.95rem] leading-snug text-ink"
+                style={{ left: narrow ? Math.max(0, Math.min(n.x - 120, w - 240)) : cardLeft, top: up ? n.y - 16 : n.y + (narrow ? 44 : 22), transform: up ? "translateY(-100%)" : undefined }}
+              >
+                {data.detail}
+              </p>
             </li>
           );
         })}

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/writing", types: { "application/rss+xml": "/rss.xml" } },
-  openGraph: { title, description, type: "website", url: "/writing", locale: "en_NZ", images: ["/opengraph-image"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+  openGraph: { title, description, type: "website", url: "/writing", locale: "en_NZ" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function WritingPage() {

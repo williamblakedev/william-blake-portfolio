@@ -183,7 +183,7 @@ body {
     text-underline-offset 0.35s var(--glide);
 }
 
-.link:disabled {
+.link:is(:disabled, [aria-disabled="true"]) {
   text-decoration: none;
 }
 
@@ -348,7 +348,7 @@ body {
 
 /* Hover only where there is a pointer, so nothing stays lit after a tap. */
 @media (hover: hover) {
-  .link:not(:disabled):hover,
+  .link:not(:disabled, [aria-disabled="true"]):hover,
   .post a:hover {
     color: var(--signal-hot);
     text-decoration-color: var(--signal);
@@ -504,6 +504,48 @@ body {
   border: 1px solid var(--rule);
   background: var(--bg-raise);
   line-height: 1.55;
+}
+
+.post .table {
+  overflow-x: auto;
+}
+
+.post table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.post :is(th, td) {
+  padding: 0.7em 1.25em 0.7em 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The path something takes, top to bottom. */
+.post ol.steps {
+  list-style: none;
+  padding-left: 1.5em;
+  border-left: 1px solid var(--signal);
+}
+
+.post .steps li + li {
+  margin-top: 1.1em;
+}
+
+.post .steps strong {
+  display: block;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 650;
 }
 
 /* ---------- Layout ---------- */
@@ -1320,8 +1362,9 @@ html:not([data-gl="on"]) .gl-room {
 
 /* ---------- Paper: the Clinx section ---------- */
 
+/* Only the site header: the sections have a <header> too, and theirs is still on black. */
 .paper,
-html[data-over="paper"] header {
+html[data-over="paper"] body > header {
   --ink: #17130e;
   --ink-2: #4d463b;
   --ink-3: #6b6355;
@@ -1335,7 +1378,7 @@ html[data-over="paper"] header {
   --paper: #f1ebdf;
 }
 
-html[data-over="paper"] header {
+html[data-over="paper"] body > header {
   --bg: #f1ebdf;
   color: var(--ink);
 }

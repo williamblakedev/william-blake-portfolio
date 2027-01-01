@@ -19,6 +19,7 @@ const H = 620;
 export function LabelPole() {
   const [found, setFound] = useState<readonly string[]>([]);
   const done = found.length === copy.spots.length;
+  const names = copy.spots.filter((s) => done || s.id === found.at(-1)).map((s) => s.name);
 
   return (
     <div className="over-line self-center">
@@ -91,7 +92,9 @@ export function LabelPole() {
       </div>
       <div className="bg-bg pt-5">
         <p className="text-[1.25rem] leading-snug text-ink" role="status">
-          {done ? copy.done : found.length ? copy.found(found.length) : copy.ask}
+          {/* The picture shows what was found, so say it too. */}
+          <span className="sr-only">{names.map((n) => `${n}. `)}</span>
+          <span>{done ? copy.done : found.length ? copy.found(found.length) : copy.ask}</span>
         </p>
         <button
           type="button"

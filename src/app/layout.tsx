@@ -77,9 +77,19 @@ const personJsonLd = {
   "@type": "Person",
   "@id": personId,
   name: site.name,
+  givenName: "William",
+  familyName: "Blake",
   alternateName: site.handle,
   jobTitle: site.experience[0].role,
   description: "Software engineer in Auckland, New Zealand, working on applied AI.",
+  // There's a more famous one.
+  disambiguatingDescription: "Software engineer in Auckland, New Zealand. Not the English poet and artist (1757–1827).",
+  hasOccupation: {
+    "@type": "Occupation",
+    name: "Software Engineer",
+    occupationLocation: { "@type": "City", name: "Auckland" },
+    skills: site.skillGroups.flatMap((group) => group.items).join(", "),
+  },
   url: site.url,
   image: `${site.url}${site.headshot.src}`,
   worksFor: { "@type": "Organization", name: site.experience[0].org },
@@ -92,14 +102,18 @@ const personJsonLd = {
   knowsAbout: [
     "Applied AI",
     "AI engineering",
+    "LLM agents",
     "LLM evaluation",
+    "Prompt injection",
+    "Machine learning",
+    "Optical character recognition",
     "Document extraction",
     "Model Context Protocol",
     "SQL",
     "Python",
     "TypeScript",
   ],
-  sameAs: [...profiles.map((profile) => profile.href), "https://gravatar.com/williamblakedev"],
+  sameAs: [...profiles.map((profile) => profile.href), "https://pypi.org/user/williamblakedev/", "https://gravatar.com/williamblakedev"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

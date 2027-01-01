@@ -14,6 +14,7 @@ export function CaseHead({ study, description, children }: { study: Study; descr
         about: study.name,
         description,
         url: `${site.url}${study.path}`,
+        image: `${site.url}${study.path}/opengraph-image`,
         inLanguage: "en-NZ",
         datePublished: site.updated.work,
         dateModified: site.updated.work,
@@ -54,7 +55,7 @@ export function meta(study: Study, title: string, description: string) {
     title,
     description,
     alternates: { canonical: study.path },
-    openGraph: { title, description, type: "article" as const, url: study.path, locale: "en_NZ", images: ["/opengraph-image"] },
-    twitter: { card: "summary_large_image" as const, title, description, images: ["/opengraph-image"] },
+    openGraph: { title, description, type: "article" as const, url: study.path, locale: "en_NZ" },
+    twitter: { card: "summary_large_image" as const, title, description },
   };
 }

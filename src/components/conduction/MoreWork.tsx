@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
-const ORDER = ["isncsci-mcp", "Trivia on Tap"];
+const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -36,6 +36,11 @@ export function MoreWork() {
                   {"demo" in p && (
                     <Link href={p.demo} className="way mt-1 mr-7">
                       Score an exam
+                    </Link>
+                  )}
+                  {"post" in p && (
+                    <Link href={p.post} className="link mt-1 inline-flex min-h-11 items-center text-base">
+                      How it works
                     </Link>
                   )}
                   {"npm" in p && (
