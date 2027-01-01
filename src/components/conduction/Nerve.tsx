@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/content/site";
 import type { Level } from "@/lib/conduction/figures";
@@ -195,6 +196,11 @@ export function Nerve() {
         {c.tryIt}
       </p>
       <Stack items={c.stack} />
+      <p className="rise mt-6">
+        <Link href="/work/health-nz" className="link inline-flex min-h-11 items-center text-[1.125rem]">
+          How we built it
+        </Link>
+      </p>
       <figure className="rise mt-16 max-w-[34rem]">
         <div data-light="photo">
         <Image

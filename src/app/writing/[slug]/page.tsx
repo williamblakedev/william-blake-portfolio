@@ -83,7 +83,8 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
 </h1>
         <div
           className="prose-body post mt-12 max-w-[42rem]"
-          dangerouslySetInnerHTML={{ __html: renderPost(post) }}
+          // Long code scrolls sideways, so the keyboard has to be able to reach it.
+          dangerouslySetInnerHTML={{ __html: renderPost(post).replaceAll("<pre>", '<pre tabindex="0">') }}
         />
         <p className="prose-body mt-12 max-w-[42rem]">
           If you want more of these in your Google results, <FavouriteLink>add this site to your favourites</FavouriteLink>.
