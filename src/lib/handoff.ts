@@ -2,17 +2,23 @@
 // off one page and sets them down on the next, over the top of both.
 
 let body: typeof import("./conduction/unfold") | null = null;
-/** The body's part is fetched ahead, so a click never waits for it. */
+let photo: typeof import("./conduction/shot") | null = null;
+/** Both are fetched ahead, so a click never waits for them. */
 export function ready() {
   void import("./conduction/unfold").then((m) => (body = m).prepare(), () => {});
+  void import("./conduction/shot").then((m) => (photo = m).prepare(), () => {});
 }
 
-const HEALTH = "/work/health-nz";
+/** Case studies the home page opens into. */
+export const OPENS: Record<string, (canvas: HTMLCanvasElement, to: string) => Flight | null> = {
+  "/work/health-nz": (canvas, to) => body?.unfold(canvas, to) ?? null,
+  "/work/top-energy": (canvas, to) => photo?.shoot(canvas, to) ?? null,
+};
 
 const inView = (r: DOMRect) => r.bottom > 64 && r.top < window.innerHeight && r.width > 0;
 
 export type Flight = {
-  kind: "nerve" | "title";
+  kind: "nerve" | "shot" | "title";
   /** The new page is in place. */
   land(back: boolean): void;
   stop(): void;
@@ -56,7 +62,8 @@ function title(el: HTMLElement): Flight | null {
 
 /** What can be carried from this page to that one, if anything on screen can. `link` is missing for the browser's own Back and Forward. */
 export function handoff(canvas: HTMLCanvasElement, from: string, to: string, link?: Element): Flight | null {
-  if ((from === "/" && to === HEALTH) || (from === HEALTH && to === "/" && !link)) return body?.unfold(canvas, to) ?? null;
+  if (from === "/" && OPENS[to]) return OPENS[to](canvas, to);
+  if (to === "/" && OPENS[from] && !link) return OPENS[from](canvas, to);
   const words = link ? link.querySelector<HTMLElement>("[data-post]") : document.querySelector<HTMLElement>("main h1 [data-post]");
   return words ? title(words) : null;
 }

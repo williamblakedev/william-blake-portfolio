@@ -5,30 +5,20 @@
 
 import { pose } from "./canvas";
 import { KIND, spine } from "./figures";
+import { clamp, ease, fly, REST, smooth, type At as Spot, type Scene } from "./flight";
 
-const HEALTH = "/work/health-nz";
 /** Points along each line: enough for a hand to keep its shape. */
 const N = 44;
-const TRAVEL = 1050;
-const RETURN = 950;
 /** How the timeline is shared out: lines set off in turn, each from its root to its tip. */
 const LAG = 0.2;
 const WHIP = 0.18;
 const EACH = 1 - LAG - WHIP;
-/** After landing, each line rests and then fades into the one drawn on the page. */
-const REST = 0.3;
-const SETTLE = 240;
 
 type Role = "arm" | "neck" | "rib" | "leg" | "skin" | "vertebra" | "cord";
 type Line = { role: Role; side: -1 | 1; n: number; x: number[]; y: number[]; z: number[]; turn: boolean; lag: number; trig: number; speed: number; base: number };
 type Body = { key: string; lines: Line[]; axis: number; top: number; foot: number };
 /** From the root to the tip. */
 type Place = [number, number, number, number];
-
-const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-/** Gets going quickly and takes its time to settle. */
-const ease = (t: number) => 1 - (1 - t ** 1.7) ** 3.4;
 
 let body: Body | null = null;
 
@@ -156,8 +146,7 @@ function shape(l: Line, b: Body, at: { left: number; top: number; turn: number }
   if (!to || t <= 0) return;
   const when = (i: number) => {
     const k = clamp((t - l.lag - (i / (N - 1)) * WHIP) / EACH);
-    // The way home is the same move the other way round, so it has to settle at the body's end.
-    return home ? 1 - ease(1 - k) : ease(k);
+    return ease(k, home);
   };
   const [x0, y0, x1, y1] = to;
   // The outline is too crooked to straighten: it would thrash about.
@@ -199,47 +188,12 @@ function shape(l: Line, b: Body, at: { left: number; top: number; turn: number }
   }
 }
 
-type Ghost = { from: HTMLElement; copy: HTMLElement; rect: DOMRect };
+type At = Spot & { left: number; top: number; turn: number; body: Body };
 
-/** A copy of what's leaving, to hold over the new page for a moment so nothing blinks out. */
-function ghostOf(selector: string): Ghost[] {
-  const el = document.querySelector<HTMLElement>(selector);
-  if (!el) return [];
-  const copy = el.cloneNode(true) as HTMLElement;
-  // As it is now, even if it was still appearing: nothing in the copy plays its entrance again.
-  const parts = ".rise, .org, h1, h1 + p, .case-facts > div, .worksheet, .worksheet ~ *, .worksheet-score";
-  const was = el.querySelectorAll(parts);
-  copy.querySelectorAll<HTMLElement>(parts).forEach((x, i) => {
-    x.classList.remove("rise");
-    x.style.animation = "none";
-    x.style.opacity = getComputedStyle(was[i]).opacity;
-  });
-  copy.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-  copy.querySelectorAll("script").forEach((x) => x.remove());
-  copy.inert = true;
-  copy.ariaHidden = "true";
-  copy.dataset.ghost = "";
-  return [{ from: el, copy, rect: el.getBoundingClientRect() }];
-}
-
-/** Under the menu bar, where the original last was. */
-function show({ copy, rect: r }: Ghost) {
-  Object.assign(copy.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0", zIndex: "39", pointerEvents: "none" });
-  document.body.append(copy);
-  copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" }).finished.then(() => copy.remove(), () => {});
-}
-
-type At = { left: number; top: number; turn: number };
-/** Where the body and the page's lines are, or last were: only one of the two pages is there at a time. */
-type Going = { to: string; at: At; page: Page | null; landed: boolean; p: number; alpha: number; ghosts: Ghost[]; home: boolean; ending: boolean; since: number };
-let going: Going | null = null;
-let raf = 0;
-
-function draw(ctx: CanvasRenderingContext2D, b: Body, g: Going) {
-  const { p, at, page } = g;
-  const dpr = ctx.canvas.width / window.innerWidth;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+const draw: Scene<At, Page>["draw"] = (ctx, at, page, g) => {
+  if (!at) return;
+  const { p } = g;
+  const b = at.body;
   ctx.globalCompositeOperation = "lighter";
   ctx.lineCap = ctx.lineJoin = "round";
   const trace = (from: number, to: number) => {
@@ -296,116 +250,34 @@ function draw(ctx: CanvasRenderingContext2D, b: Body, g: Going) {
     ctx.lineWidth = 1.8;
     ctx.stroke();
   }
-}
+};
 
-function end(canvas: HTMLCanvasElement) {
-  cancelAnimationFrame(raf);
-  going?.ghosts.forEach((g) => g.copy.remove());
-  going = null;
-  pose.show = 1;
-  delete canvas.dataset.on;
-  // A full-screen canvas is a lot of memory to keep for nothing.
-  canvas.width = canvas.height = 1;
-}
+/** Kept for the way back, when the case study is all there is to measure at first. */
+let before: At | null = null;
+
+const scene: Scene<At, Page> = {
+  kind: "nerve",
+  path: "/work/health-nz",
+  ms: [1050, 950],
+  home() {
+    const now = stageNow();
+    if (!now) return before;
+    const { rect, lx } = now;
+    return (before = { rect, left: rect.left, top: rect.top, turn: pose.turn, body: bodyFor(rect.width, rect.height, lx - rect.left) });
+  },
+  page: pageNow,
+  leaves({ top, body: b }) {
+    const seen = Math.min(top + b.foot, window.innerHeight) - Math.max(top + b.top, 0);
+    return seen >= (b.foot - b.top) * 0.3;
+  },
+  reaches: ({ top, body: b }) => top + b.foot >= 64 && top + b.top <= window.innerHeight,
+  returns: (p) => p.facts[p.facts.length - 1].bottom >= 64,
+  leaving: (toPage) => [{ selector: toPage ? "#nerve .col-text" : "main .over-grid" }],
+  show: (amount) => void (pose.show = amount),
+  draw,
+};
 
 /** Work out the body ahead of time, so the click doesn't wait for it. */
-export function prepare() {
-  const now = stageNow();
-  if (now) bodyFor(now.rect.width, now.rect.height, now.lx - now.rect.left);
-}
+export const prepare = () => void scene.home();
 
-export function unfold(canvas: HTMLCanvasElement, to: string) {
-  const root = document.documentElement;
-  const out = to === HEALTH;
-  const stage = stageNow();
-  // Turned round before it finished: carry on from here.
-  const turned = going && going.to !== to ? going : null;
-  const page = pageNow() ?? turned?.page ?? null;
-  if (out) {
-    if (!stage || root.dataset.gl !== "on") return null;
-    const b = bodyFor(stage.rect.width, stage.rect.height, stage.lx - stage.rect.left);
-    const [top, foot] = [stage.rect.top + b.top, stage.rect.top + b.foot];
-    const seen = Math.min(foot, window.innerHeight) - Math.max(top, 0);
-    if (!turned && seen < (foot - top) * 0.3) return null;
-  } else if (!page || page.facts[page.facts.length - 1].bottom < 64) return null;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  cancelAnimationFrame(raf);
-  going?.ghosts.forEach((g) => g.copy.remove());
-  const ghosts = ghostOf(out ? "#nerve .col-text" : "main .over-grid");
-  const at = stage ? { left: stage.rect.left, top: stage.rect.top, turn: pose.turn } : (turned?.at ?? { left: 0, top: 0, turn: pose.turn });
-  const me: Going = (going = { to, at, page, landed: false, p: turned?.p ?? (out ? 0 : 1.04), alpha: turned?.alpha ?? 0.5, ghosts, home: turned?.home ?? !out, ending: false, since: 0 });
-  // Not finer than the eye can follow in motion.
-  const dpr = Math.min(window.devicePixelRatio, 1.5);
-  const size = () => {
-    const [w, h] = [Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr)];
-    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
-  };
-  size();
-  canvas.dataset.on = "";
-  let last = performance.now();
-  let waited = 0;
-  let pace = 16;
-
-  const frame = (now: number) => {
-    raf = requestAnimationFrame(frame);
-    // One slow frame holds the motion up rather than making it jump. A slow device just gets fewer of them.
-    const gap = Math.max(0, now - last);
-    const dt = Math.min(gap, Math.max(34, pace * 1.25));
-    pace += (gap - pace) * 0.3;
-    last = now;
-    const here = stageNow();
-    if (here) {
-      // Back at home, the browser can take a frame or two to scroll to where it was left.
-      const found = out || waited > 400 || (here.rect.bottom > 0 && here.rect.top < window.innerHeight);
-      if (found) me.at = { left: here.rect.left, top: here.rect.top, turn: pose.turn };
-      bodyFor(here.rect.width, here.rect.height, here.lx - here.rect.left);
-    }
-    me.page = pageNow() ?? me.page;
-    // The page can still be scrolled while the next one loads.
-    if (!me.landed) for (const g of me.ghosts) if (g.from.isConnected) g.rect = g.from.getBoundingClientRect();
-    if (me.ending) {
-      me.alpha -= dt / 140;
-      pose.show = 1 - Math.max(0, me.alpha);
-    } else if (!me.landed || out) {
-      me.alpha = Math.min(1, me.alpha + dt / 90);
-      if (me.landed) me.p += dt / TRAVEL;
-      if (me.p >= 1 + REST) return end(canvas);
-    } else {
-      me.alpha = Math.min(1, me.alpha + dt / 90);
-      waited += dt;
-      const gl = root.dataset.gl;
-      // Hold still while the canvas starts. Without one, or with the body out of sight, there's nothing to go back to.
-      if (gl === "on") {
-        if (!body || me.at.top + body.foot < 64 || me.at.top + body.top > window.innerHeight) me.ending = true;
-        else me.p = Math.max(0, me.p - dt / RETURN);
-      } else if (gl || waited > 1500) me.ending = true;
-      if (me.p === 0) {
-        me.since += dt;
-        me.alpha = 1 - smooth(clamp(me.since / SETTLE));
-        pose.show = smooth(clamp(me.since / (SETTLE * 0.7)));
-      }
-    }
-    if (me.alpha <= 0 || (!out && me.p === 0 && me.since >= SETTLE)) return end(canvas);
-    size();
-    if (body) draw(ctx, body, me);
-  };
-  if (body) draw(ctx, body, me);
-  raf = requestAnimationFrame(frame);
-
-  return {
-    kind: "nerve" as const,
-    land() {
-      if (going !== me) return;
-      me.landed = true;
-      // The engine leaves the body out until its lines are back.
-      pose.show = out ? 1 : 0;
-      me.ghosts.forEach(show);
-    },
-    /** Called off. It fades, unless another flight picks it up from here. */
-    stop() {
-      if (going === me) me.ending = true;
-    },
-  };
-}
+export const unfold = (canvas: HTMLCanvasElement, to: string) => fly(canvas, scene, to);

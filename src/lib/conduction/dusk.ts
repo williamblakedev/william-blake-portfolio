@@ -130,12 +130,13 @@ export class Dusk {
     return [this.sky, this.bar];
   }
 
-  draw(s: Scene, res: readonly number[], time: number, floor: readonly number[]) {
+  draw(s: Scene, res: readonly number[], time: number, floor: readonly number[], poles = true) {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     this.sky.use({ uRes: res, uOff: s.off, uSize: s.size, uHorizon: s.horizon, uSun: s.sun, uNight: s.night, uTime: time, uFloor: floor });
     this.quad.draw();
+    if (!poles) return void gl.enable(gl.CULL_FACE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     this.bar.use({ uRes: res, uOff: s.off });

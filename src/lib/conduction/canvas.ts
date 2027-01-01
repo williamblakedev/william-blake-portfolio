@@ -4,7 +4,12 @@
 const OPTIONS: WebGLContextAttributes = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" };
 
 /** How far the body is turned right now, how far the signal has run through it and where it's cut, and how much of it to show while its lines are elsewhere (unfold.ts). */
-export const pose = { turn: 0, signal: 1, cut: 1, show: 1 };
+export const pose = { turn: 0, signal: 1, cut: 1, show: 1, /** The power line: how far the signal is down its first pole (0 to 1), and which pole is broken. */ grid: 1, pole: 1 };
+
+/** The sunset without its poles, and how far down the screen its horizon was. */
+export type Sky = { picture: HTMLCanvasElement; y: number };
+/** Takes one, while the home page is drawing it (shot.ts). */
+export const lens: { sky: (() => Sky | null) | null } = { sky: null };
 
 let kept: HTMLCanvasElement | null = null;
 
@@ -19,6 +24,11 @@ export function takeCanvas(): HTMLCanvasElement {
   kept.className = "pointer-events-none fixed inset-0 z-0 h-full w-full";
   kept.setAttribute("aria-hidden", "true");
   return kept;
+}
+
+/** Out of sight while something else stands in for it (shot.ts). */
+export function hideCanvas(hidden: boolean) {
+  if (kept) kept.style.visibility = hidden ? "hidden" : "";
 }
 
 /** Off the page, and down to one pixel so it holds almost no memory. */

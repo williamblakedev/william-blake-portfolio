@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { fetchEngine } from "@/lib/conduction/canvas";
-import { handoff, ready, type Flight } from "@/lib/handoff";
+import { handoff, OPENS, ready, type Flight } from "@/lib/handoff";
 
 /** Where the signal rests on screen, as in PageLine.tsx and engine.ts. */
 const HEAD_AT = 0.6;
@@ -70,8 +70,8 @@ export function Carry() {
       const line = document.querySelector(".page-line") ?? document.getElementById("line-ref");
       if (!line) return;
       const flight = handoff(hand, location.pathname, to.path, to.link);
-      // The nerves are the light this time. Two at once would be a tangle.
-      if (flight?.kind === "nerve") {
+      // The flight is the light this time. Two at once would be a tangle.
+      if (flight && flight.kind !== "title") {
         const mine = { path: to.path, run: Promise.resolve(), flight };
         trip.current = mine;
         giveUp = window.setTimeout(() => trip.current === mine && clear(), GIVE_UP);
@@ -136,8 +136,8 @@ export function Carry() {
     if (!going || going.path !== pathname) return;
     const root = document.documentElement;
     const { flight, back } = going;
-    root.dataset.arrive = flight?.kind === "nerve" && pathname !== "/" ? "nerve" : back ? "back" : flight?.kind === "title" ? "title" : pathname === "/" ? "home" : "page";
-    if (flight?.kind === "nerve") root.dataset.unfold = "";
+    root.dataset.arrive = flight && flight.kind !== "title" && pathname !== "/" ? flight.kind : back ? "back" : flight?.kind === "title" ? "title" : pathname === "/" ? "home" : "page";
+    if (flight && flight.kind !== "title") root.dataset.unfold = flight.kind;
     flight?.land(!!back);
     const leave = () => {
       delete root.dataset.arrive;
@@ -172,7 +172,7 @@ export function Carry() {
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname !== "/" && pathname !== "/work/health-nz") return;
+    if (pathname !== "/" && !OPENS[pathname]) return;
     // Once the page has settled: it's only needed for leaving.
     const timer = window.setTimeout(ready, 1200);
     return () => clearTimeout(timer);

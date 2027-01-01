@@ -1,4 +1,4 @@
-import { open, pose } from "./canvas";
+import { lens, open, pose } from "./canvas";
 import { Break, type BreakState } from "./break";
 import { barMesh, Dusk, type Scene } from "./dusk";
 import * as F from "./figures";
@@ -293,6 +293,7 @@ export class Engine {
   private last = 0;
   private glow: Glow | null = null;
   private dusk: Dusk;
+  private scene: Scene | null = null;
   // Slow devices step down: first the glow goes, then the resolution.
   private quality = 2;
   private pace = { last: 0, slow: 0, n: 0 };
@@ -357,10 +358,31 @@ export class Engine {
     // Only now can the canvas draw the paper, so draw it before the page's own sheet goes.
     loop();
     this.setPaper();
+    lens.sky = this.sky;
   }
+
+  /** Copied straight after it's drawn, as the canvas doesn't keep its picture. Then the whole frame again, so the poles never blink. */
+  private sky = () => {
+    if (this.disposed || !this.scene || this.gl.isContextLost()) return null;
+    const { gl, scene } = this;
+    const { w, h } = this.size;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(...PAGE, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.dusk.draw(scene, [w, h], this.now(), PAGE, false);
+    const copy = document.createElement("canvas");
+    // It's all soft, so it doesn't need to be any finer.
+    copy.width = w;
+    copy.height = h;
+    copy.getContext("2d")?.drawImage(this.canvas, 0, 0, w, h);
+    this.frame();
+    return { picture: copy, y: scene.off[1] + scene.horizon };
+  };
 
   dispose() {
     this.disposed = true;
+    if (lens.sky === this.sky) lens.sky = null;
     cancelAnimationFrame(this.raf);
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerdown", this.onDown);
@@ -821,6 +843,8 @@ export class Engine {
         // Dusk goes to night while the signal runs.
         const s = track ?? r;
         const p = clamp01(-s.top / Math.max(1, s.height - H * 0.72));
+        pose.grid = (l.signal - fig.uEntry) / (fig.uExit - fig.uEntry);
+        pose.pole = h.params.pole ?? 1;
         scene = { bars: l.bars, off: u.uOff, size: [r.width, r.height], horizon: fig.horizon, sun: fig.sun!, night: smooth(p) };
         // The unlit wires are already there, in black.
         u.uInk = [0, 0, 0];
@@ -854,6 +878,7 @@ export class Engine {
     if (this.glow) gl.clearColor(0, 0, 0, 1);
     else gl.clearColor(...PAGE, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    this.scene = scene;
     if (scene) this.dusk.draw(scene, [W, H], t, this.glow ? [0, 0, 0] : PAGE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);

@@ -516,32 +516,101 @@ export function spine(w: number, h: number, lx: number, text = 1): Figure {
 /** A straight black shape against the sky: from x, y, width to x, y, width. */
 export type Bar = [number, number, number, number, number, number];
 
+/** Where the poles are seen from. Distances are at the nearest pole, in px; the next ones are `gap` further each. */
+export type View = {
+  /** x of the nearest pole, and of the point the line runs away to. */
+  px: number;
+  vx: number;
+  /** Eye level, and the top and foot of a pole from there. */
+  hy: number;
+  ty: number;
+  by: number;
+  gap: number;
+  arm: number;
+  drop: number;
+  sag: number;
+  thick: number;
+  /** For the small parts: crossarm, braces and insulators. */
+  size: number;
+};
+
+/** The home page's view of the line. */
+export function sceneOf(w: number, h: number, lx: number, phone: boolean): { view: View; count: number } {
+  const hy = h * (phone ? 0.55 : 0.7);
+  const ty = h * (phone ? 0.265 : 0.17) - hy;
+  return {
+    count: phone ? 4 : 6,
+    view: {
+      // On phones the line runs down the screen's edge, so the first pole stands in from it.
+      px: phone ? w * 0.8 : lx,
+      vx: phone ? -w * 0.06 : -w * 0.02,
+      hy,
+      ty,
+      by: h * (phone ? 0.1 : 0.2),
+      gap: phone ? 0.6 : 0.62,
+      arm: phone ? w * 0.13 : Math.min(118, w * 0.066),
+      drop: -ty * 0.05,
+      sag: -ty * 0.15,
+      thick: phone ? 11 : 17,
+      size: 1,
+    },
+  };
+}
+
+/** Something `side` across from the poles and `y` from eye level, `k` poles away. */
+function seen(v: View, side: number, y: number, k: number): [number, number, number] {
+  const s = 1 / (1 + k * v.gap);
+  return [v.vx + (v.px - v.vx + side) * s, v.hy + y * s, s];
+}
+
+/** A wire hanging between two places along the line. Negative is towards the reader. */
+export function wireOf(v: View, side: number, from: number, to: number): { pts: number[]; bars: Bar[] } {
+  const y = side ? v.ty + v.drop : v.ty;
+  const pts: number[] = [];
+  const bars: Bar[] = [];
+  const steps = Math.max(10, Math.round(70 / (1 + Math.max(0, from))));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, wy, s] = seen(v, side * v.arm * 0.9, y + v.sag * 4 * t * (1 - t), from + (to - from) * t);
+    pts.push(x, wy);
+    if (i) bars.push([pts[i * 2 - 2], pts[i * 2 - 1], 2.3 * s, x, wy, 2.3 * s]);
+  }
+  return { pts, bars };
+}
+
+/** The pole `k` places away. */
+export function poleBars(v: View, k: number, fault: boolean): Bar[] {
+  const [x, top, near] = seen(v, 0, v.ty, k);
+  const [, base] = seen(v, 0, v.by, k);
+  const s = near * v.size;
+  const a = v.arm * near;
+  const armY = top + v.drop * 1.9 * near;
+  const beam = 9 * s;
+  const bars: Bar[] = [[x, top - 10 * near, v.thick * 0.62 * near, x, base + 6 * near, v.thick * near]];
+  if (fault) {
+    // The crossarm has split at the pole, and one side hangs.
+    bars.push([x - a * 1.08, armY, beam, x + 3 * s, armY, beam], [x + 4 * s, armY + 4 * s, beam, x + a * 0.82, armY + a * 0.62, beam]);
+    bars.push([x + 2 * s, armY - 7 * s, 3 * s, x + 12 * s, armY + 1 * s, 2 * s]);
+  } else {
+    bars.push([x - a * 1.08, armY, beam, x + a * 1.08, armY, beam]);
+    bars.push([x + a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
+  }
+  bars.push([x - a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
+  // Insulators, holding the wires clear of the wood.
+  for (const side of fault ? [-1] : [-1, 1]) bars.push([x + side * a * 0.9, armY, 6 * s, x + side * a * 0.9, top + v.drop * near - 2 * s, 9 * s]);
+  return bars;
+}
+
 /** `broken` is the pole with the split crossarm, or -1 for none. Left out, it's the second. */
 export function grid(w: number, h: number, lx: number, phone: boolean, broken?: number): Figure {
   const wide = !phone;
-  const count = wide ? 6 : 4;
+  const { view, count } = sceneOf(w, h, lx, phone);
+  const { px, hy, ty, by, arm, drop } = view;
   const faulty = broken === undefined ? 1 : Math.min(broken, count - 1);
-  const hy = h * (wide ? 0.7 : 0.55);
-  // On phones the line runs down the screen's edge, so the first pole stands in from it.
-  const px = wide ? lx : w * 0.8;
-  const vx = wide ? -w * 0.02 : -w * 0.06;
-  const ty = h * (wide ? 0.17 : 0.265) - hy;
-  const by = h * (wide ? 0.2 : 0.1);
-  const gap = wide ? 0.62 : 0.6;
-  const arm = wide ? Math.min(118, w * 0.066) : w * 0.13;
-  const drop = -ty * 0.05;
-  const sag = -ty * 0.15;
-  const thick = wide ? 17 : 11;
-
-  /** Something `side` across from the poles and `y` from eye level, `k` poles away. */
-  const seen = (side: number, y: number, k: number): [number, number, number] => {
-    const s = 1 / (1 + k * gap);
-    return [vx + (px - vx + side) * s, hy + y * s, s];
-  };
 
   const main = new Path().move(lx, 0);
-  const [, topY] = seen(0, ty, 0);
-  const [, baseY] = seen(0, by, 0);
+  const [, topY] = seen(view, 0, ty, 0);
+  const [, baseY] = seen(view, 0, by, 0);
   if (wide) main.line(lx, topY);
   else main.cubic(lx, topY * 0.55, px, topY * 0.45, px, topY);
   const atTop = main.mark();
@@ -558,17 +627,10 @@ export function grid(w: number, h: number, lx: number, phone: boolean, broken?: 
   const reach = uTop + (uBase - uTop) * 0.92;
   const arrive: number[] = [uTop];
   for (const side of [-1, 0, 1]) {
-    const y = side ? ty + drop : ty;
     const span = (from: number, to: number) => {
-      const pts: number[] = [];
-      const steps = Math.max(10, Math.round(70 / (1 + Math.max(0, from))));
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const [x, wy, s] = seen(side * arm * 0.9, y + sag * 4 * t * (1 - t), from + (to - from) * t);
-        pts.push(x, wy);
-        if (i) bars.push([pts[i * 2 - 2], pts[i * 2 - 1], 2.3 * s, x, wy, 2.3 * s]);
-      }
-      return pts;
+      const wire = wireOf(view, side, from, to);
+      bars.push(...wire.bars);
+      return wire.pts;
     };
     const away: number[] = [];
     const ends: number[] = [];
@@ -587,25 +649,11 @@ export function grid(w: number, h: number, lx: number, phone: boolean, broken?: 
 
   const poles: Pole[] = [];
   for (let k = count + 2; k >= 0; k--) {
-    const [x, top, s] = seen(0, ty, k);
-    const [, base] = seen(0, by, k);
+    const [x, top, s] = seen(view, 0, ty, k);
+    const [, base] = seen(view, 0, by, k);
     const fault = k === faulty;
-    const a = arm * s;
-    const armY = top + drop * 1.9 * s;
-    bars.push([x, top - 10 * s, thick * 0.62 * s, x, base + 6 * s, thick * s]);
-    const beam = 9 * s;
-    if (fault) {
-      // The crossarm has split at the pole, and one side hangs.
-      bars.push([x - a * 1.08, armY, beam, x + 3 * s, armY, beam], [x + 4 * s, armY + 4 * s, beam, x + a * 0.82, armY + a * 0.62, beam]);
-      bars.push([x + 2 * s, armY - 7 * s, 3 * s, x + 12 * s, armY + 1 * s, 2 * s]);
-    } else {
-      bars.push([x - a * 1.08, armY, beam, x + a * 1.08, armY, beam]);
-      bars.push([x + a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
-    }
-    bars.push([x - a * 0.62, armY, 4 * s, x, armY + a * 0.5, 4 * s]);
-    // Insulators, holding the wires clear of the wood.
-    for (const side of fault ? [-1] : [-1, 1]) bars.push([x + side * a * 0.9, armY, 6 * s, x + side * a * 0.9, top + drop * s - 2 * s, 9 * s]);
-    if (k < count) poles[k] = { x, top, base, u: arrive[k], fault, arm: a, armY };
+    bars.push(...poleBars(view, k, fault));
+    if (k < count) poles[k] = { x, top, base, u: arrive[k], fault, arm: arm * s, armY: top + drop * 1.9 * s };
   }
 
   return {
