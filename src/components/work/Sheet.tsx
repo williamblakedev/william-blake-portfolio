@@ -46,7 +46,7 @@ export function Sheet() {
           </div>
           <div aria-live="polite">
             <dt className="readout text-ink-2">{copy.inApp}</dt>
-            <dd className="display worksheet-sum">{checked ? total : <span aria-label="not worked out yet">?</span>}</dd>
+            <dd className="display worksheet-sum">{checked ? total : <><span aria-hidden="true">?</span><span className="sr-only">not worked out yet</span></>}</dd>
           </div>
         </dl>
       </div>
