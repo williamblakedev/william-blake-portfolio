@@ -109,6 +109,7 @@ export const site = {
         "MCP servers that let an AI agent look after a home server without a shell, with a 27-scenario test of whether models use them safely.",
       stack: ["Python", "MCP", "Docker", "PyPI"],
       href: "https://github.com/williamblakedev/homelab-mcp",
+      source: { language: "Python", license: "https://spdx.org/licenses/MIT" },
       post: "/writing/homelab-mcp-allowlists",
     },
     {
@@ -129,6 +130,7 @@ export const site = {
         "An MCP server that classifies spinal cord injury exams with the Praxis Spinal Cord Institute’s algorithm, so the model never does the maths. Missing scores come back as errors, not guesses. For education and software testing, not clinical use.",
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
       href: "https://github.com/williamblakedev/isncsci-mcp",
+      source: { language: "TypeScript", license: "https://spdx.org/licenses/Apache-2.0" },
       demo: "/isncsci",
       npm: "https://www.npmjs.com/package/isncsci-mcp",
     },
@@ -140,6 +142,7 @@ export const site = {
         "Clinx turns lab reports into data, shows where every value came from, and asks a person when it might be wrong. Upload your own anonymised report, or try a sample. Tested on synthetic reports only.",
       stack: ["Python", "FastAPI", "PostgreSQL", "Next.js", "Claude API", "MCP"],
       href: "https://github.com/williamblakedev/Clinx",
+      source: { language: "Python", license: "https://www.gnu.org/licenses/agpl-3.0.html" },
       demo: "/clinx",
     },
   ],
