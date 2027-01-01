@@ -29,15 +29,20 @@ const SYSTEM = `You untangle messy text for a visitor to a software engineer's w
 
 const Drawn = z.object({
   thing: z.string().describe("What you drew, in one to three plain words, with no article."),
+  // Thought through first, the parts come out the right size. Nobody sees it.
+  plan: z.string().describe("The view, then each part's place and size. Under 60 words."),
   strokes: z.array(z.string()).describe("3 to 9 pen strokes, each an SVG path."),
 });
 
 const DRAW = `You draw for a website whose whole look is one line of light. Someone hands over a messy message. Pick the one physical thing it is most about, and draw that thing so that anyone names it at a glance.
 
 - Name the thing in one to three plain words, in the language of the message. A thing you can touch: a pump, a bicycle, a dog. If the message is about something with no body, such as a bill or a software fault, pick the object that stands for it best.
-- Draw it with 3 to 9 pen strokes in a box 100 wide and 100 high, y pointing down. Fill the box: the drawing should reach within 6 of at least two opposite sides.
+- First write the plan: the view, then each part with where it sits and how big it is next to the others, as in life. A trailer's wheel is a third of its height, not all of it.
+- Then draw it with 3 to 9 pen strokes in a box 100 wide and 100 high, y pointing down. Fill the box: the drawing should reach within 6 of at least two opposite sides.
 - Each stroke is an SVG path using only absolute M, L, C, Q and Z, with one M at the start. Plain numbers, at most one decimal.
 - Outline first, in its most recognisable view, then only the two or three details that make it this thing and not another. Correct proportions matter more than detail. Curves for round things, straight lines for straight ones, and parts that touch in life must touch here.
+- Draw only edges you could see: where one part is in front of another, stop the line behind it. Lines don't cross, and nothing is drawn twice, side by side.
+- Keep the shape simple and bold, like a road sign. If the message says what's wrong with the thing, leave that out unless the thing is still named at a glance with it.
 - Order the strokes the way a hand would, each starting near where the last ended.
 - No letters, numbers, faces on objects, shading, hatching, frames or background.
 - Nothing sexual, hateful or gory, no weapons, and no real person. If the message is about illness, death or harm, draw a quiet everyday object from it, such as a cup or a chair.
@@ -64,38 +69,32 @@ async function draw(client: Anthropic, mess: string, signal: AbortSignal): Promi
   }
 }
 
-/** How long a finished answer waits for its drawing. */
-const WAIT = 2500;
+/** How long a drawing can take. Most need two to five seconds, and the odd one ten. */
+const DRAWN = 12_000;
 
-/** Null when there's no usable answer. Nothing here logs what was pasted. */
-export async function untangle(mess: string, signal?: AbortSignal): Promise<Answer | null> {
+/** Null when there's no usable answer. The drawing comes on its own, in its own time. */
+export async function untangle(mess: string, signal: AbortSignal): Promise<{ answer: Answer; figure: Promise<Figure | null> } | null> {
   const client = new Anthropic({ timeout: 25_000, maxRetries: 1 });
-  // Both at once, so the drawing costs no time of its own.
-  const late = new AbortController();
-  const figure = draw(client, mess, signal ? AbortSignal.any([signal, late.signal]) : late.signal);
-  const reply = await client.beta.messages
-    .parse(
-    {
-      model: "claude-sonnet-5-6",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM,
-      messages: [{ role: "user", content: `<text>\n${mess}\n</text>` }],
-      output_config: { effort: "low", format: betaZodOutputFormat(Draft) },
-    },
-    { signal },
-    )
-    .catch((e) => {
-      late.abort();
-      throw e;
-    });
-  if (reply.stop_reason !== "end_turn" || !reply.parsed_output) {
-    late.abort();
-    return null;
+  const stop = new AbortController();
+  const figure = draw(client, mess, AbortSignal.any([signal, stop.signal, AbortSignal.timeout(DRAWN)]));
+  try {
+    const reply = await client.beta.messages.parse(
+      {
+        model: "claude-sonnet-5-6",
+        max_tokens: 4000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: SYSTEM,
+        messages: [{ role: "user", content: `<text>\n${mess}\n</text>` }],
+        output_config: { effort: "low", format: betaZodOutputFormat(Draft) },
+      },
+      { signal },
+    );
+    if (reply.stop_reason === "end_turn" && reply.parsed_output) return { answer: check(mess, reply.parsed_output), figure };
+  } catch (e) {
+    stop.abort();
+    throw e;
   }
-  const timer = setTimeout(() => late.abort(), WAIT);
-  const drawn = await figure;
-  clearTimeout(timer);
-  return { ...check(mess, reply.parsed_output), figure: drawn };
+  stop.abort();
+  return null;
 }

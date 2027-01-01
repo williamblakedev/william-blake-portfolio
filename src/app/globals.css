@@ -3847,6 +3847,11 @@ main :is(h1, h2, h3) {
   animation: untangle-end 0.4s 0.7s ease both;
 }
 
+/* Out of the way of the loose end. */
+.untangle[data-state="ready"] .untangle-status {
+  inset: 1.6rem auto auto var(--gut);
+}
+
 .untangle[data-state="failed"] .untangle-status {
   inset: 38% 0 auto;
   width: min(100% - 2 * var(--gut), 34rem);

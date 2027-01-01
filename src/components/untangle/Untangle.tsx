@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { site } from "@/content/site";
 import { KINDS, type Answer, type Item } from "@/lib/untangle/answer";
-import { outline, read } from "@/lib/untangle/figure";
+import { outline, read, type Figure } from "@/lib/untangle/figure";
 import { glyphsIn, Knot } from "@/lib/untangle/knot";
 import type { Job } from "./Mess";
 
@@ -14,6 +14,23 @@ const SETTLE = 2200;
 const GROW = 900;
 /** Nobody has to find the loose end. It gives by itself in the end. */
 const PATIENCE = 9000;
+/** Sooner with a drawing, as that's something to watch until then. */
+const LOOKED = 5500;
+
+/** The lines of a reply, each as it arrives. */
+async function* linesOf(body: ReadableStream<Uint8Array>) {
+  const from = body.getReader();
+  const text = new TextDecoder();
+  let rest = "";
+  for (;;) {
+    const { done, value } = await from.read();
+    rest += done ? text.decode() : text.decode(value, { stream: true });
+    const lines = rest.split("\n");
+    rest = done ? "" : lines.pop()!;
+    for (const l of lines) if (l.trim()) yield JSON.parse(l) as unknown;
+    if (done) return;
+  }
+}
 
 type State = "tangle" | "ready" | "open" | "failed";
 
@@ -28,6 +45,8 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [state, setState] = useState<State>("tangle");
   const [answer, setAnswer] = useState<Answer | null>(null);
+  /** What Claude drew. Undefined until it's known whether there is one. */
+  const [figure, setFigure] = useState<Figure | null>();
   const [why, setWhy] = useState("failed");
   const [picked, setPicked] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -85,10 +104,28 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
         still || job.hung?.hand ? 0 : Math.max(0, (job.hung ? GROW : SETTLE) - (performance.now() - began)),
       );
     };
-    if (job.saved) got(job.saved);
+    if (job.saved) {
+      got(job.saved);
+      setFigure(job.saved.figure ?? null);
+    }
     else
       fetch("/api/untangle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mess: job.mess }), signal: stop.signal })
-        .then(async (r) => (r.ok ? got(await r.json()) : fail((await r.json().catch(() => null))?.why ?? "failed")))
+        .then(async (r) => {
+          if (!r.ok || !r.body) return fail((await r.json().catch(() => null))?.why ?? "failed");
+          let answered = false;
+          try {
+            for await (const line of linesOf(r.body)) {
+              if (answered) setFigure(line as Figure | null);
+              else got(line as Answer);
+              answered = true;
+            }
+          } catch {
+            // Cut off after the answer: there's only no drawing.
+            if (!answered) return fail("failed");
+          }
+          if (!answered) fail("failed");
+          else if (!stop.signal.aborted) setFigure((f) => f ?? null);
+        })
         .catch(() => fail("failed"));
     return () => {
       clearTimeout(held);
@@ -101,28 +138,31 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
   }, [job, still]);
 
   const patience = useRef(0);
+  const long = figure ? LOOKED : PATIENCE;
   const wait = useCallback(function again() {
     clearTimeout(patience.current);
     patience.current = window.setTimeout(() => {
       if (knot.current?.turning) again();
       else if (knot.current && !knot.current.held) knot.current.settle(true);
-    }, PATIENCE);
-  }, []);
+    }, long);
+  }, [long]);
 
   // The answer is laid out, unseen, so the knot knows where each word belongs.
   useLayoutEffect(() => {
     if (state !== "ready") return;
     const land = () => knot.current?.land(glyphsIn(said.current!, said.current!.getBoundingClientRect()));
     land();
-    if (answer?.figure) knot.current?.show(outline(answer.figure));
     handle.current?.focus({ preventScroll: true });
-    wait();
     window.addEventListener("resize", land);
-    return () => {
-      clearTimeout(patience.current);
-      window.removeEventListener("resize", land);
-    };
-  }, [state, wait, answer]);
+    return () => window.removeEventListener("resize", land);
+  }, [state]);
+
+  useLayoutEffect(() => {
+    if (state !== "ready") return;
+    if (figure) knot.current?.show(outline(figure));
+    wait();
+    return () => clearTimeout(patience.current);
+  }, [state, figure, wait]);
 
   useEffect(() => {
     if (state === "open") heading.current?.focus({ preventScroll: true });
@@ -233,15 +273,15 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
                 ),
               )}
             </div>
-            {answer?.figure ? (
+            {figure ? (
               <figure className="untangle-figure">
                 {/* Drawn from the points that were read, not from what came back. */}
                 <svg viewBox="-4 -4 108 108" aria-hidden="true">
-                  {answer.figure.strokes.map((s, n) => (
+                  {figure.strokes.map((s, n) => (
                     <polyline key={n} pathLength={1} points={(read(s) ?? []).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
                   ))}
                 </svg>
-                <figcaption>{copy.drew(answer.figure.thing)}</figcaption>
+                <figcaption>{copy.drew(figure.thing)}</figcaption>
               </figure>
             ) : null}
           </div>
@@ -309,7 +349,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       </div>
       {still ? null : <canvas ref={canvas} className="untangle-knot" aria-hidden="true" />}
       <p className="untangle-status" role="status">
-        {state === "tangle" ? copy.working : state === "ready" && answer?.figure ? <span className="sr-only">{copy.drew(answer.figure.thing)}</span> : state === "failed" ? copy.why[why as keyof typeof copy.why] ?? copy.why.failed : ""}
+        {state === "tangle" ? copy.working : state === "ready" && figure ? <span className="sr-only">{copy.drew(figure.thing)}</span> : state === "ready" && figure === undefined ? copy.drawing : state === "failed" ? copy.why[why as keyof typeof copy.why] ?? copy.why.failed : ""}
       </p>
       {state === "failed" ? (
         <button type="button" className="go untangle-back cursor-pointer" onClick={() => dialog.current?.close()}>

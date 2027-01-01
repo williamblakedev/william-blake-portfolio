@@ -49,8 +49,12 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The smallest the words along a drawing are set, in px, and what marks the ones with no room. */
-const READ = 10;
+const READ = 15;
+/** How far off the thread the words of a drawing sit, in px. */
+const CLEAR = 3;
 const OUT = 2;
+/** How level a line has to be to carry words: the cosine of its slope. */
+const UPRIGHT = 0.4;
 /** How long a drawing holds before it goes on by itself, in ms, and how long the thread takes to make it, in s. */
 const LOOK = 1900;
 const MAKE = 2.1;
@@ -97,10 +101,12 @@ export class Ball {
   atlas = document.createElement("canvas");
   cell = 0;
   cols = 1;
+  /** Half as thick as the thread is along a drawing, in px. */
+  thick = 5;
   /** Goes up each time the letters are drawn afresh. */
   inked = 0;
   /** The drawing, if there is one: evenly spaced points along its strokes, and where each letter sits on them. */
-  private form: { x: Float32Array; y: Float32Array; stroke: Uint16Array; n: number; spots: Float32Array; size: number } | null = null;
+  private form: { x: Float32Array; y: Float32Array; stroke: Uint16Array; n: number; spots: Float32Array; way: Float32Array; size: number } | null = null;
   private offsets: number[] = [];
   /** Where the word each letter is in starts. */
   private starts: number[] = [];
@@ -123,6 +129,7 @@ export class Ball {
 
   /** Wind it for a window this size, with letters drawn at `scale` of full size. */
   measure(W: number, H: number, k: number, scale = 1) {
+    this.thick = W < 900 ? 3.5 : 5;
     // A short mess is set larger, so it still makes a proper knot.
     const room = Math.min(W * 0.42, H * 0.31);
     this.size = (W < 900 ? 15 : 20 * Math.max(1, room / 279)) * Math.min(1.5, Math.max(1, Math.sqrt(900 / this.n)));
@@ -179,7 +186,7 @@ export class Ball {
     const ends = lines.map((line) => line.reduce((sum, p, i) => sum + (i ? Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) : 0), 0));
     const total = ends.reduce((a, b) => a + b, 0);
     const n = Math.ceil(total * px * 0.7);
-    const form = { x: new Float32Array(n), y: new Float32Array(n), stroke: new Uint16Array(n), n, spots: new Float32Array(this.n), size: 1 };
+    const form = { x: new Float32Array(n), y: new Float32Array(n), stroke: new Uint16Array(n), n, spots: new Float32Array(this.n), way: new Float32Array(n), size: 1 };
     let i = 0;
     let before = 0;
     lines.forEach((line, k) => {
@@ -211,7 +218,7 @@ export class Ball {
     const { n, starts, offsets, size } = this;
     const step = long / (form.n - 1);
     // The way the line runs at each point, and how far on it next breaks off or turns a corner.
-    const way = new Float32Array(form.n);
+    const { way } = form;
     for (let i = 0; i < form.n; i++) {
       const b = i + 1 < form.n && form.stroke[i + 1] === form.stroke[i] ? i + 1 : i;
       const a = b === i ? i - 1 : i;
@@ -222,6 +229,23 @@ export class Ball {
       const turn = Math.abs(way[i + 1] - way[i]) % TURN;
       clear[i] = form.stroke[i + 1] !== form.stroke[i] || Math.min(turn, TURN - turn) > 0.5 ? 0 : clear[i + 1] + step;
     }
+    // Words only go where they read the right way up, and where no other part of the drawing runs through them.
+    const box = 24;
+    const cells = new Map<number, number[]>();
+    const cellOf = (x: number, y: number) => Math.round(x / box) * 4096 + Math.round(y / box);
+    for (let i = 0; i < form.n; i += 3) {
+      const k = cellOf(form.x[i], form.y[i]);
+      const there = cells.get(k);
+      if (there) there.push(i);
+      else cells.set(k, [i]);
+    }
+    const crossed = (x: number, y: number, k: number, room: number) => {
+      for (let u = -1; u < 2; u++)
+        for (let v = -1; v < 2; v++)
+          for (const i of cells.get(cellOf(x + u * box, y + v * box)) ?? [])
+            if ((form.stroke[i] !== form.stroke[k] || Math.abs(i - k) * step > room * 4) && length(form.x[i] - x, form.y[i] - y) < room) return true;
+      return false;
+    };
     // Whole words, but a link, or a language without spaces, in pieces that can turn a corner.
     const words: { from: number; to: number; left: number; w: number }[] = [];
     for (let a = 0, b = 0; a < n; a = b) {
@@ -252,13 +276,15 @@ export class Ball {
         while (!set) {
           const i = Math.round(at / step);
           if (i >= form.n) break;
-          let ok = clear[i] >= Math.max(0, w) * big;
+          let ok = clear[i] >= Math.max(0, w) * big && Math.cos(way[i]) > UPRIGHT;
           const mine: [number, number][] = [];
           for (let g = from; ok && g < to; g++) {
             const spot = at + (offsets[g] - left) * big;
             const k = Math.min(form.n - 1, Math.round(spot / step));
-            const x = form.x[k] + Math.sin(way[k]) * size * big * 0.5;
-            const y = form.y[k] - Math.cos(way[k]) * size * big * 0.5;
+            const off = size * big * 0.5 + this.thick + CLEAR;
+            const x = form.x[k] + Math.sin(way[k]) * off;
+            const y = form.y[k] - Math.cos(way[k]) * off;
+            ok = Math.cos(way[k]) > UPRIGHT && !crossed(x, y, k, size * big * 0.4 + this.thick);
             for (let u = -1; ok && u < 2; u++)
               for (let v = -1; ok && v < 2; v++) {
                 const there = taken.get(key(x + u * near, y + v * near));
@@ -334,7 +360,7 @@ export class Ball {
       gap[i] = i && e > 0.25 && form.stroke[j] !== before ? 1 : 0;
       before = form.stroke[j];
       pe[i] = e;
-      pz[i] = mix(pz[i], 0.8, e);
+      pz[i] = mix(pz[i], 0.1, e);
       px[i] = x;
       py[i] = y;
     }
@@ -345,14 +371,9 @@ export class Ball {
       if (e <= 0) continue;
       if (form.spots[g] === OUT) gl[g] *= 1 - Math.min(1, e * 2);
       const mid = Math.min(form.n - 1, Math.round(f * (form.n - 1)));
-      const reach = Math.max(1, Math.round(this.size * form.size * 0.35));
-      let a = mid;
-      let b = mid;
-      while (b - mid < reach && b + 1 < form.n && form.stroke[b + 1] === form.stroke[mid]) b++;
-      while (mid - a < reach && a > 0 && form.stroke[a - 1] === form.stroke[mid]) a--;
-      const angle = Math.atan2(form.y[b] - form.y[a], form.x[b] - form.x[a]);
+      const angle = form.way[mid];
       // Sitting on the line, as on a ruled page.
-      const up = this.size * form.size * 0.5;
+      const up = this.size * form.size * 0.5 + this.thick + CLEAR;
       gx[g] = mix(gx[g], cx + form.x[mid] + Math.sin(angle) * up, e);
       gy[g] = mix(gy[g], cy + form.y[mid] - Math.cos(angle) * up, e);
       ga[g] = mix(ga[g], angle + TURN * Math.round((ga[g] - angle) / TURN), e);
@@ -591,6 +612,8 @@ export class Knot {
 
   /** The thread turns into this before it comes straight. */
   show(drawing: Outline) {
+    // Too late, if the words are on their way to the page.
+    if (this.pull > 0.2) return;
     this.drawing = drawing;
     this.fit();
     // A flick can be over before this gets here.
@@ -831,7 +854,7 @@ export class Knot {
       const on = hung ? 1 : smooth(clamp01((t - 0.6) / 1.5));
       const gone = Math.max(smooth(clamp01(pull * 1.5)), smooth(clamp01(drawn * 2.5)));
       const alpha = 1 - smooth(clamp01(pull * 3.2));
-      fib.bundle(ball, t, { rad, strands, alpha, upto: (drawn > 0 ? Math.min(points, s + 2 + (points - s) * (1 - gone)) : s + (points - s) * (1 - gone)) * on, seed: ball.seed });
+      fib.bundle(ball, t, { rad, strands, thick: ball.thick, alpha, upto: (drawn > 0 ? Math.min(points, s + 2 + (points - s) * (1 - gone)) : s + (points - s) * (1 - gone)) * on, seed: ball.seed });
       // From there on it runs under the words, wherever they go.
       if (pull > 0) fib.bundle(ball.beneath(this.under), t, { rad: 1, strands: 5, alpha: smooth(clamp01(pull * 3.2)) * 0.8 * (1 - smooth(clamp01((pull - 0.5) / 0.35))) });
       if (ended) fib.bundle(this.loose.clear().curve(...end, 1), t, { rad: 2, strands: 5, alpha: ended });

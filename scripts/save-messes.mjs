@@ -9,7 +9,8 @@ for (const m of all) {
   const t = Date.now();
   const r = await fetch(`${origin}/api/untangle`, { method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify({ mess: m.mess }) });
   if (!r.ok) throw new Error(`${m.name}: ${r.status} ${await r.text()}`);
-  const answer = await r.json();
+  const [answer, figure] = (await r.text()).trim().split("\n").map((l) => JSON.parse(l));
+  answer.figure = figure;
   if (!answer.figure) throw new Error(`${m.name}: no drawing came back`);
   m.answer = only ? { ...m.answer, figure: answer.figure } : answer;
   console.log(m.name, `${Date.now() - t} ms`, JSON.stringify(m.answer, null, 1));

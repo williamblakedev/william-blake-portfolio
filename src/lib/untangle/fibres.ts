@@ -6,7 +6,7 @@ import { Program } from "@/lib/conduction/gl";
 /** A path for fibres to follow, in px. `pe` is how far each point has gone from knot to drawing; `gap` marks a point with no thread leading to it. */
 export type Strand = { px: Float32Array; py: Float32Array; pz: Float32Array; at: Float32Array; pe: Float32Array; gap: Uint8Array; points: number };
 export type Letters = { n: number; gx: Float32Array; gy: Float32Array; ga: Float32Array; gs: Float32Array; gl: Float32Array; ge: Float32Array; cellOf: Uint16Array; cell: number; atlas: HTMLCanvasElement; cols: number };
-export type Bundle = { /** px, where it's a knot. */ rad: number; strands: number; alpha: number; /** How much of it is there, from its start. */ upto?: number; /** And from where. */ from?: number; keen?: number; seed?: number };
+export type Bundle = { /** px, where it's a knot. */ rad: number; strands: number; alpha: number; /** How much of it is there, from its start. */ upto?: number; /** px, where it's a drawing. */ thick?: number; /** And from where. */ from?: number; keen?: number; seed?: number };
 
 const COLS = 1024;
 
@@ -15,6 +15,7 @@ uniform sampler2D uPath;
 uniform vec2 uRes;
 uniform float uPoints;
 uniform float uRad;
+uniform float uThick;
 uniform float uTime;
 uniform float uSeed;
 uniform float uK;
@@ -45,9 +46,9 @@ void main() {
   float r2 = hash(s * 1.7 + 5.0);
   float angle = r2 * 6.2831 + p.w * (0.006 + 0.012 * r1) + uTime * (0.1 + 0.1 * r1);
   // Loose in the knot, drawn tight in the drawing.
-  float r = mix(uRad * sqrt(r1) * (1.0 + 0.12 * sin(p.w * 0.03 + r2 * 40.0)), 2.1 * r1, q.x);
+  float r = mix(uRad * sqrt(r1) * (1.0 + 0.12 * sin(p.w * 0.03 + r2 * 40.0)), uThick * sqrt(r1), q.x);
   float side = float(gl_VertexID % 2) * 2.0 - 1.0;
-  float z = clamp(p.z + sin(angle) * 0.22 * (1.0 - q.x), -1.1, 1.1);
+  float z = clamp(p.z + sin(angle) * mix(0.22, 1.0, q.x), -1.1, 1.1);
   float hw = 0.55 + 0.35 * r2 + 0.15 * q.x + 0.75 / uK;
   vec2 at = p.xy + n * (cos(angle) * r + side * hw);
   gl_Position = vec4(at.x / uRes.x * 2.0 - 1.0, 1.0 - at.y / uRes.y * 2.0, 0.0, 1.0);
@@ -85,12 +86,13 @@ void main() {
   float run = fract(vAt / 620.0 - uTime * (0.07 + 0.07 * vSeed.x) + vSeed.y * 7.0);
   float hot = smoothstep(0.86, 0.99, run) * step(0.55, vSeed.x);
   vec3 col = mix(uAmber * 0.42, uInk, near);
-  // Amber where it's a drawing, with a few pale ones left in so it's still thread.
-  col = mix(col, mix(uAmber, uInk, step(0.78, vSeed.y) * 0.75) * (0.8 + 0.35 * vSeed.x), vE);
+  // Warmer where it's a drawing, and still lit from the front.
+  vec3 drawn = mix(uAmber * 0.4, mix(uAmber * 1.1, uInk, step(0.6, vSeed.y) * 0.85), near);
+  col = mix(col, drawn, vE);
   col = mix(col, mix(uAmber * 1.15, uInk, vE), hot);
   float knot = (0.13 + 0.2 * vSeed.y) * mix(0.2, 1.25, near * near) * (1.0 + 1.8 * hot + 0.5 * uKeen);
   // In the drawing they lie on top of each other, so each gives less.
-  float a = edge * uAlpha * mix(knot, 1.0 - pow(0.004, 1.0 / uStrands), vE);
+  float a = edge * uAlpha * mix(knot, (1.0 - pow(0.00002, 1.0 / uStrands)) * mix(0.55, 1.5, near) * (1.0 + hot), vE);
   gl_FragColor = vec4(col * a, a * mix(0.6, 1.0, vE));
 }
 `;
@@ -234,7 +236,7 @@ export class Fibres {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  bundle(s: Strand, t: number, { rad, strands, alpha, from = 0, upto = s.points, keen = 0, seed = 0 }: Bundle) {
+  bundle(s: Strand, t: number, { rad, strands, alpha, from = 0, upto = s.points, keen = 0, seed = 0, thick = 2 }: Bundle) {
     const count = Math.floor(upto) - from;
     if (this.lost || alpha < 0.004 || count < 2) return;
     const { gl } = this;
@@ -259,7 +261,7 @@ export class Fibres {
       for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     }
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, rows * 2, gl.RGBA, gl.FLOAT, d);
-    this.strand.use({ uRes: this.res, uPoints: Math.min(s.points, Math.floor(upto)), uRad: rad, uTime: t, uSeed: seed, uK: this.k, uAlpha: alpha, uKeen: keen, uStrands: strands, uInk: this.ink, uAmber: this.amber });
+    this.strand.use({ uRes: this.res, uPoints: Math.min(s.points, Math.floor(upto)), uRad: rad, uThick: thick, uTime: t, uSeed: seed, uK: this.k, uAlpha: alpha, uKeen: keen, uStrands: strands, uInk: this.ink, uAmber: this.amber });
     this.strand.texture("uPath", 0, this.path);
     gl.bindVertexArray(this.bare);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, from * 2, count * 2, strands);

@@ -174,6 +174,7 @@ export const site = {
       working: "Finding the thread",
       pull: "Pull the loose end",
       gave: "What you gave me",
+      drawing: "Claude is still drawing it.",
       drew: (thing: string) => `What Claude drew from it: ${thing}`,
       kinds: { do: "To do", when: "Dates", know: "Good to know", ask: "Still unclear" },
       quote: "From",

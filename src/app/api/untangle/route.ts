@@ -44,8 +44,22 @@ export async function POST(req: Request) {
   if (over(who, EACH) || over("everyone", DAY)) return no("busy", 429);
 
   try {
-    const answer = await untangle(mess, req.signal);
-    return answer ? Response.json(answer, { headers: { "Cache-Control": "no-store" } }) : no("failed", 502);
+    const gone = new AbortController();
+    const got = await untangle(mess, AbortSignal.any([req.signal, gone.signal]));
+    if (!got) return no("failed", 502);
+    // The answer on one line as soon as it's here, and the drawing on the next when that is.
+    const line = (v: unknown) => new TextEncoder().encode(`${JSON.stringify(v)}\n`);
+    const body = new ReadableStream({
+      async start(out) {
+        out.enqueue(line(got.answer));
+        const figure = await got.figure;
+        if (gone.signal.aborted) return;
+        out.enqueue(line(figure));
+        out.close();
+      },
+      cancel: () => gone.abort(),
+    });
+    return new Response(body, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store" } });
   } catch (e) {
     // The kind of error only: its message could repeat what was pasted.
     if (!req.signal.aborted) console.error("untangle:", e instanceof Error ? e.name : "unknown", (e as { status?: number }).status ?? "");
