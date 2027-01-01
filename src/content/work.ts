@@ -58,8 +58,8 @@ export const healthNz = {
   part: {
     title: "What I did, and what I didn’t",
     body: [
-      "I ran the project: the schedule, who did what, the coding standards, the documentation, and talking to the clinicians. I built much of the patient records, clinician profiles and dashboard, looked after the database, and reworked the exam screen and its body diagram.",
-      "It was a team’s work. The others built the PDF export, the phone layout and the first body diagram, and had a hand in most of the rest.",
+      "I ran the project: the schedule, who did what, the coding standards, the documentation, and talking to the clinicians. I built much of the patient records, clinician profiles and dashboard, looked after the database, and reworked the exam screen and how it saves.",
+      "It was a team’s work. The others built the first login, the PDF export, the phone layout and the body diagram that lights up with the scores. I’d built a 3D body for that, and theirs is the one in the app.",
     ],
   },
   hard: {
