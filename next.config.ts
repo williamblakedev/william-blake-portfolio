@@ -23,9 +23,14 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Kept apart from other sites' windows, and loads nothing from elsewhere that hasn't agreed to it. On files too, as a PDF in a frame needs it.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Pages only: other sites and readers may show the pictures.
+      { source: "/((?!api/|_next/|.*\\.|.*opengraph-image|.*twitter-image).*)", headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }] },
       ...demo("/isncsci"),
       // Uploads are read by its own server, and the page pictures it sends back are data: addresses the page fetches.
       ...demo("/clinx", ["data:", "https://clinx-live-982829180733.us-west1.run.app"]),
