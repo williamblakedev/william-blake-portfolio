@@ -65,7 +65,7 @@ export function Nav() {
     menuButton.current?.focus({ preventScroll: true });
     setOpen(false);
   };
-  const current = (href: string) => (href === "/writing" && pathname.startsWith("/writing") ? "page" : undefined);
+  const current = (href: string) => (pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined);
 
   return (
     <>
@@ -150,16 +150,11 @@ export function Nav() {
               ))}
             </ul>
             <ul className="phone-menu-more label" style={{ "--i": site.nav.length } as React.CSSProperties}>
-              {[
-                { label: "About", href: "/about" },
-                { label: "Freelance", href: "/services" },
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={choose} className="nav-link inline-flex min-h-11 items-center">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link href="/about" aria-current={current("/about")} onClick={choose} className="nav-link inline-flex min-h-11 items-center">
+                  About
+                </Link>
+              </li>
               <li>
                 <a href={site.cv} onClick={choose} className="-mx-2 inline-flex min-h-11 items-center px-2 text-signal" download>
                   CV

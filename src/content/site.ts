@@ -5,7 +5,7 @@ export const site = {
   location: "Auckland, New Zealand",
   url: "https://williamblake.dev",
   email: "william.blake021@gmail.com",
-  linkedin: "https://www.linkedin.com/in/williamblake-dev",
+  linkedin: "https://www.linkedin.com/in/williamblakedev",
   githubProfile: "https://github.com/williamblakedev",
   huggingFace: "https://huggingface.co/williamblakedev",
   devTo: "https://dev.to/williamblakedev",
@@ -69,7 +69,7 @@ export const site = {
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
       points: [
-        "Helped build a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
+        "Trained a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
         "Supported the company’s Copilot rollout with guides on safe, effective use.",
       ],
@@ -232,7 +232,7 @@ export const site = {
       role: "Digital Systems Engineer, summer internship",
       dates: "Nov 2025 to Feb 2026",
       title: "Reading faults off a photo of a pole.",
-      body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I helped build a model that looks for the damage in photos.",
+      body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I trained a model that looks for the damage in photos.",
       stat: "accuracy and recall on pole-imagery fault detection",
       tryIt: "An illustration. Pick any pole to break it.",
       breakPole: "Break pole",
@@ -403,7 +403,7 @@ export const site = {
             "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you’re working on and we can talk about how I can help.",
           links: [
             { label: "Email", href: "mailto:william.blake021@gmail.com" },
-            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev", me: true },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblakedev", me: true },
           ],
         },
       ],
@@ -448,7 +448,7 @@ export const site = {
         role: "Digital Systems Engineer, summer internship",
         figure: "95%",
         label: "accuracy and recall, finding faults in photos of power poles",
-        body: "Top Energy runs the power lines across Northland. Crews checked poles in person, so I helped build a model on Azure that looks for damage in photos. A partner company measured it. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
+        body: "Top Energy runs the power lines across Northland. Crews checked poles in person, so I trained a model on Azure that looks for damage in photos. A partner company measured it. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
       },
       study: {
         org: "Auckland University of Technology",
@@ -530,9 +530,9 @@ export const site = {
     more: { "Health New Zealand": "/work/health-nz", "Top Energy": "/work/top-energy" } as Record<string, string>,
   },
   services: {
-    title: ["Hand over the job.", "Keep the yes."],
+    title: ["AI assistants for New Zealand small businesses."],
     intro:
-      "I build AI assistants for small teams, as freelance projects. They work in the tools you already have, do the part you’d rather not, and change nothing until you approve it.",
+      "Hand over the job. Keep the yes. I build AI assistants for small teams, as freelance projects. They work in the tools you already have, do the part you’d rather not, and change nothing until you approve it.",
     note: "The examples below are made up. The evidence beside each one is real.",
     offers: {
       ask: {
@@ -719,6 +719,7 @@ export const site = {
   // Root-relative so the links also work from /services.
   nav: [
     { label: "Work", href: "/#work" },
+    { label: "Freelance", href: "/services" },
     { label: "Writing", href: "/writing" },
     { label: "Background", href: "/#background" },
     { label: "Contact", href: "/#contact" },
@@ -729,7 +730,7 @@ export type Site = typeof site;
 
 // Accounts that are William's: linked with rel="me" and listed as sameAs in the Person data.
 export const profiles = [
-  { label: "LinkedIn", handle: "williamblake-dev", href: site.linkedin },
+  { label: "LinkedIn", handle: site.handle, href: site.linkedin },
   { label: "GitHub", handle: site.handle, href: site.githubProfile },
   { label: "Hugging Face", handle: site.handle, href: site.huggingFace },
   { label: "DEV", handle: site.handle, href: site.devTo },
