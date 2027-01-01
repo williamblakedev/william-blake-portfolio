@@ -10,6 +10,7 @@ export const site = {
   huggingFace: "https://huggingface.co/williamblakedev",
   devTo: "https://dev.to/williamblakedev",
   npm: "https://www.npmjs.com/~williamblakedev",
+  orcid: "https://orcid.org/0009-0000-8617-6370",
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   /** Under every post: who wrote it. */
@@ -705,6 +706,7 @@ export const profiles = [
   { label: "Hugging Face", handle: site.handle, href: site.huggingFace },
   { label: "DEV", handle: site.handle, href: site.devTo },
   { label: "npm", handle: site.handle, href: site.npm },
+  { label: "ORCID", handle: "0009-0000-8617-6370", href: site.orcid },
 ] as const;
 
 // Ties the Person in the layout and the author of each post into one entity.
