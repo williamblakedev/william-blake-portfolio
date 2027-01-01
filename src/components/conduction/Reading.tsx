@@ -87,14 +87,16 @@ export function Reading() {
           <div key="flag" className="mt-5">
             <p className="label text-signal">{c.flag}</p>
             <p className="mt-2 max-w-[18rem] text-[1.125rem] leading-snug text-ink">{c.why[row.check]}</p>
-            <button type="button" className="link mt-2 min-h-11 cursor-pointer text-[1.0625rem]" onClick={() => choose(null)}>
-              {c.fix} {row.page}
-            </button>
-            {row.test === c.post.test ? (
-              <Link href={c.post.href} className="link is-quiet flex min-h-11 w-max items-center text-[1.0625rem]">
-                {c.post.label}
-              </Link>
-            ) : null}
+            <div className="mt-2 flex flex-wrap gap-x-7">
+              <button type="button" className="way" onClick={() => choose(null)}>
+                {c.fix} {row.page}
+              </button>
+              {row.test === c.post.test ? (
+                <Link href={c.post.href} className="way is-side">
+                  {c.post.label}
+                </Link>
+              ) : null}
+            </div>
           </div>
         )}
       </div>

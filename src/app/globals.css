@@ -172,23 +172,68 @@ body {
 .link {
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 122, 46, 0.55);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.26em;
+  text-decoration-color: rgba(255, 122, 46, 0.6);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
   /* Gaps round the letters' tails froze Chrome for 0.1 s the first time it drew one. The line sits just below them instead. */
   text-decoration-skip-ink: none;
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
+    color 0.3s ease,
+    text-decoration-color 0.3s ease,
+    text-underline-offset 0.35s var(--glide);
 }
 
 .link:disabled {
   text-decoration: none;
 }
 
-.link.is-quiet {
+/* A way on, or something to press, that isn't the main one (.go). Light runs along its line as you reach for it, and off the end as you leave. */
+.way {
+  position: relative;
+  display: inline-block;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-block: 0.52em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 112;
+  font-size: clamp(1.1875rem, 1.08rem + 0.36vw, 1.4375rem);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: left;
+  text-wrap: balance;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.way::before,
+.way::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.34em;
+  height: 2px;
+  background: var(--signal);
+}
+
+.way::before {
+  opacity: 0.45;
+}
+
+.way::after {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--glide);
+}
+
+/* Code, packages and smaller jobs, beside one of the above. */
+.way.is-side {
   color: var(--ink-2);
-  text-decoration-color: var(--rule-strong);
+}
+
+.way.is-side::before {
+  background: var(--rule-strong);
+  opacity: 1;
 }
 
 /* The way on. A few words set large, on a line that's drawn again when you reach for it. */
@@ -307,6 +352,16 @@ body {
   .post a:hover {
     color: var(--signal-hot);
     text-decoration-color: var(--signal);
+    text-underline-offset: 0.3em;
+  }
+
+  .way:hover {
+    color: var(--signal-hot);
+  }
+
+  .way:hover::after {
+    transform: none;
+    transform-origin: left;
   }
 
   .title-link:hover {
@@ -373,13 +428,20 @@ body {
   transform: none;
 }
 
+/* The keyboard gets the same answer. */
+.way:focus-visible::after,
+.way:active::after {
+  transform: none;
+  transform-origin: left;
+}
+
 /* Pressed: the light answers at once. */
-:is(.link, .title-link, .nav-link, .go, .hero-go, .post a):active {
+:is(.way, .link, .title-link, .nav-link, .go, .hero-go, .post a):active {
   color: var(--signal);
   transition-duration: 0s;
 }
 
-:is(.link, .title-link, .nav-link, .go, .hero-go, .pick, .post a, .approval-switch button) {
+:is(.way, .link, .title-link, .nav-link, .go, .hero-go, .pick, .post a, .approval-switch button) {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -402,9 +464,14 @@ body {
 .post a {
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--signal);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-decoration-color: rgba(255, 122, 46, 0.6);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: none;
+  transition:
+    color 0.3s ease,
+    text-decoration-color 0.3s ease,
+    text-underline-offset 0.35s var(--glide);
 }
 
 .post ul {
@@ -1533,6 +1600,7 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
 @media (prefers-reduced-motion: reduce) {
   .pick::after,
   .hero-go-line,
+  .way::after,
   .approval-switch button::before {
     transition: none;
   }
@@ -1542,6 +1610,11 @@ html:not([data-paper="gl"]) .paper.is-short .paper-sheet {
   .pick::before,
   .pick::after,
   .go::after,
+  .way::before,
+  .way.is-side::before,
+  .way::after,
+  .result-text::before,
+  .result-text::after,
   .hero-go-line {
     forced-color-adjust: none;
     background: LinkText;
@@ -3043,17 +3116,41 @@ main :is(h1, h2, h3) {
   display: inline-block;
   margin-top: 0.2rem;
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
+  position: relative;
+  padding-bottom: 0.3em;
+  font-variation-settings: "wdth" 108;
+  font-size: clamp(1.15rem, 1.02rem + 0.44vw, 1.45rem);
+  font-weight: 680;
   line-height: 1.3;
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--signal);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  text-decoration-skip-ink: none;
+  transition: color 0.3s ease;
+}
+
+/* As for .way. */
+.result-text::before,
+.result-text::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--signal);
+}
+
+.result-text::before {
+  opacity: 0.45;
+}
+
+.result-text::after {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--glide);
+}
+
+.result:is(:active, :focus-visible) .result-text::after {
+  transform: none;
+  transform-origin: left;
 }
 
 .result:active .result-text {
@@ -3062,7 +3159,12 @@ main :is(h1, h2, h3) {
 
 @media (hover: hover) {
   .result:hover .result-text {
-    color: var(--signal);
+    color: var(--signal-hot);
+  }
+
+  .result:hover .result-text::after {
+    transform: none;
+    transform-origin: left;
   }
 }
 
@@ -4056,4 +4158,78 @@ main :is(h1, h2, h3) {
 .pole-spot[data-under] .pole-tag {
   top: calc(100% + 6px);
   bottom: auto;
+}
+
+/* ---------- A demo, opened inside the site (Demo.tsx) ---------- */
+
+/* Over the nav, as each has its own. Clear until it has something to show, so nothing goes blank. */
+.demo {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+}
+
+/* The nav still shows through until then, so it still works. */
+.demo:not([data-ready]) {
+  pointer-events: none;
+}
+
+.demo iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  opacity: 0;
+}
+
+.demo[data-ready] iframe {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Out from the line, as every page does. */
+  .demo[data-ready] iframe {
+    animation: open-demo 0.7s var(--glide) backwards;
+  }
+
+  /* The demo does that itself, once it's there. */
+  html[data-arrive] main.demo {
+    animation: none;
+  }
+}
+
+@keyframes open-demo {
+  from {
+    clip-path: inset(0 calc(100% - var(--line-x)) 0 var(--line-x));
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* One page at a time, for the eye and for screen readers. */
+html:has(.demo) {
+  overflow: hidden;
+}
+
+/* The demo takes up no room itself, and the line needs some to run down while it comes. */
+html:has(.demo) body > div:has(> .demo) {
+  height: 100vh;
+}
+
+html:has(.demo) body > footer {
+  display: none;
+}
+
+html[data-demo] body > :is(header, a[href="#main"]) {
+  visibility: hidden;
+}
+
+/* The link and the note beside it. */
+.dusk-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.5rem;
 }

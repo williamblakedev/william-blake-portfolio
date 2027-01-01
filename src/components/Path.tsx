@@ -37,7 +37,7 @@ export function Path() {
           </div>
           <div className="past-line">
             <p className={body}>{health.body}</p>
-            <Link href="/work/health-nz" className="link mt-3 inline-flex min-h-11 items-center text-[1.0625rem]">
+            <Link href="/work/health-nz" className="way mt-3">
               How we built it
             </Link>
           </div>
@@ -51,7 +51,7 @@ export function Path() {
           <h2 className="org !text-[1.5rem]">{energy.org}</h2>
           <When role={energy.role} dates={dates(energy.org)} />
           <p className={`mt-5 ${body}`}>{energy.body}</p>
-          <Link href="/work/top-energy" className="link mt-3 inline-flex min-h-11 items-center text-[1.0625rem]">
+          <Link href="/work/top-energy" className="way mt-3">
             How it was trained
           </Link>
         </div>

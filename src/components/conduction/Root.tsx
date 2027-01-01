@@ -81,6 +81,7 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
           if (cancelled) return;
           const lit = reduced ? null : new Light();
           light = lit;
+          const first = !hasCanvas();
           canvas = takeCanvas();
           canvas.addEventListener("webglcontextlost", onLost);
           holder.append(canvas);
@@ -89,6 +90,8 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
           await started.start();
           // Unmounted, or the context was lost, while the shaders compiled.
           if (engine !== started || cancelled) return;
+          // Come to by a link, with the words already up: the light rises behind them rather than snapping on.
+          if (first && !reduced && root.dataset.arrive && !root.dataset.unfold) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-out" });
           root.dataset.gl = "on";
         })
         .catch(() => {

@@ -21,12 +21,11 @@ const nextConfig: NextConfig = {
       { source: "/William-Blake-CV.pdf", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },
-  // Self-contained pages, each built from demo/ in its own repo: isncsci-mcp and Clinx.
+  // Self-contained pages, each built from demo/ in its own repo: isncsci-mcp and Clinx. A visit gets the file itself.
+  // The router's own requests (they carry an rsc header) get the page in src/app, which opens it without a reload.
   async rewrites() {
-    return [
-      { source: "/isncsci", destination: "/isncsci/index.html" },
-      { source: "/clinx", destination: "/clinx/index.html" },
-    ];
+    const visit = (path: string) => ({ source: path, destination: `${path}/index.html`, missing: [{ type: "header" as const, key: "rsc" }] });
+    return { beforeFiles: [visit("/isncsci"), visit("/clinx")], afterFiles: [], fallback: [] };
   },
   // One canonical host for search engines: www → apex.
   async redirects() {

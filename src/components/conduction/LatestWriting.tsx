@@ -33,8 +33,8 @@ export function LatestWriting() {
             </p>
           </div>
         </article>
-        <p className="rise mt-2 text-base">
-          <Link href="/writing" className="link inline-flex min-h-11 items-center">
+        <p className="rise mt-2">
+          <Link href="/writing" className="way">
             All posts
           </Link>
         </p>

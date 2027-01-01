@@ -8,7 +8,7 @@ export function Background() {
   const edu = site.experience.find((e) => e.kind === "education");
   const { background } = site.conduction;
   return (
-    <section id="background" aria-labelledby="background-title" className="relative pb-[5vh]">
+    <section id="background" aria-labelledby="background-title" className="relative scroll-mt-[-14vh] pb-[5vh]">
       <Rail />
       {edu && "image" in edu ? (
         <div className="photo-open">
@@ -44,9 +44,9 @@ export function Background() {
               custom MCP servers
             </Link>
           </p>
-          <p className="mt-4 text-[1.0625rem]">
-            <Link href="/about" className="link">
-              More about me, and where to find me online
+          <p className="mt-4">
+            <Link href="/about" className="way">
+              More about me
             </Link>
           </p>
         </div>

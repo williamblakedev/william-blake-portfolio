@@ -55,9 +55,9 @@ export default function TopEnergyPage() {
         <Link href={c.next.href} data-line-end="link" className="go mt-6">
           {c.next.label}
         </Link>
-        <p className="mt-8 text-[1.0625rem]">
-          <Link href="/work/health-nz" className="link inline-flex min-h-11 items-center">
-            Next: Health New Zealand’s spinal cord exams
+        <p className="mt-7">
+          <Link href="/work/health-nz" className="way">
+            Next: Health New Zealand
           </Link>
         </p>
       </div>

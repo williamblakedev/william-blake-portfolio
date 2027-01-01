@@ -66,12 +66,12 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <article>
-        <p className="readout flex flex-wrap gap-x-6 gap-y-1 text-ink-2">
-          <Link href="/writing" className="text-signal hover:text-signal-hot">
-            Writing
+        <p className="readout flex flex-wrap items-center gap-x-6 gap-y-1 text-ink-2">
+          <Link href="/writing" className="way">
+            All writing
           </Link>
           <time dateTime={post.published}>{formatDate(post.published)}</time>
-          <Link href="/about" rel="author" className="hover:text-ink">
+          <Link href="/about" rel="author" className="nav-link inline-flex min-h-11 items-center">
             By {site.name}
           </Link>
         </p>
@@ -83,7 +83,8 @@ export default async function PostPage({ params }: PageProps<"/writing/[slug]">)
         <div
           className="prose-body post mt-12 max-w-[42rem]"
           // Long code scrolls sideways, so the keyboard has to be able to reach it.
-          dangerouslySetInnerHTML={{ __html: renderPost(post).replaceAll("<pre>", '<pre tabindex="0">') }}
+          // Links to the rest of the site stay in it (Carry.tsx).
+          dangerouslySetInnerHTML={{ __html: renderPost(post).replaceAll("<pre>", '<pre tabindex="0">').replaceAll(`href="${site.url}/`, 'href="/') }}
         />
         <p className="prose-body mt-12 max-w-[42rem]">
           If you want more of these in your Google results, <FavouriteLink>add this site to your favourites</FavouriteLink>.

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { fetchEngine } from "@/lib/conduction/canvas";
 import { handoff, OPENS, ready, type Flight } from "@/lib/handoff";
@@ -13,6 +13,8 @@ const HOME_AT = 0.15;
 const BEND = 46;
 /** Length of the light, the same as the tip it turns into. */
 const TAIL = 180;
+/** Demos with their own code (Demo.tsx), until they've been fetched ahead. */
+const DEMOS = new Set(["/clinx", "/isncsci"]);
 /** Stop waiting for a page that never comes. */
 const GIVE_UP = 8000;
 
@@ -44,6 +46,7 @@ function target(e: MouseEvent): { link: Element; path: string; rest: number } | 
  */
 export function Carry() {
   const pathname = usePathname();
+  const router = useRouter();
   const ref = useRef<SVGSVGElement>(null);
   const handRef = useRef<HTMLCanvasElement>(null);
   const trip = useRef<{ path: string; run: Promise<unknown>; flight?: Flight | null; back?: boolean } | null>(null);
@@ -66,7 +69,19 @@ export function Carry() {
       if (!to) return;
       // This also calls off any page that was still on its way.
       clear();
-      if (to.path === location.pathname || still.matches) return;
+      const { hash, href } = to.link as HTMLAnchorElement;
+      if (to.path === location.pathname) {
+        // Already here. The router would stay where it is, so this goes to the place again.
+        const place = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : document.documentElement;
+        if (hash ? hash === location.hash : true) place?.scrollIntoView({ block: "start" });
+        return;
+      }
+      // Links in a post are plain HTML, and would reload everything.
+      if (to.link.closest(".post")) {
+        e.preventDefault();
+        router.push(href.slice(location.origin.length));
+      }
+      if (still.matches) return;
       const line = document.querySelector(".page-line") ?? document.getElementById("line-ref");
       if (!line) return;
       const flight = handoff(hand, location.pathname, to.path, to.link);
@@ -95,9 +110,16 @@ export function Carry() {
     // Before the link's own handler, which cancels the click to change the page itself.
     window.addEventListener("click", onClick, true);
     const onOver = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || location.pathname === "/") return;
+      if (e.pointerType !== "mouse") return;
       const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
-      if (link && link.origin === location.origin && link.pathname === "/") fetchEngine();
+      if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+      if (link.pathname === "/") fetchEngine();
+      if (DEMOS.has(link.pathname)) {
+        DEMOS.delete(link.pathname);
+        const ahead = document.createElement("link");
+        Object.assign(ahead, { rel: "prefetch", href: link.pathname });
+        document.head.append(ahead);
+      }
     };
     window.addEventListener("pointerover", onOver, { passive: true });
     // Back from a page outside the app, such as Clinx: the browser may bring this one back as it was left.
@@ -126,7 +148,7 @@ export function Carry() {
       clearTimeout(backTimer);
       clear();
     };
-  }, []);
+  }, [router]);
 
   // In the same frame as the new page, so it never shows at full brightness first.
   useLayoutEffect(() => {
@@ -136,7 +158,7 @@ export function Carry() {
     if (!going || going.path !== pathname) return;
     const root = document.documentElement;
     const { flight, back } = going;
-    root.dataset.arrive = flight && flight.kind !== "title" && pathname !== "/" ? flight.kind : back ? "back" : flight?.kind === "title" ? "title" : pathname === "/" ? "home" : "page";
+    root.dataset.arrive = flight && flight.kind !== "title" && pathname !== "/" ? flight.kind : back || (flight && flight.kind !== "title") ? "back" : flight?.kind === "title" ? "title" : pathname === "/" ? "home" : "page";
     if (flight && flight.kind !== "title") root.dataset.unfold = flight.kind;
     flight?.land(!!back);
     const leave = () => {

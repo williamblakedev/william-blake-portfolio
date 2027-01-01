@@ -15,6 +15,9 @@ export const OPENS: Record<string, (canvas: HTMLCanvasElement, to: string) => Fl
   "/work/top-energy": (canvas, to) => photo?.shoot(canvas, to) ?? null,
 };
 
+/** Where on the home page each of them opens from. */
+const SCENES: Record<string, string> = { "/work/health-nz": "#nerve", "/work/top-energy": "#grid" };
+
 const inView = (r: DOMRect) => r.bottom > 64 && r.top < window.innerHeight && r.width > 0;
 
 export type Flight = {
@@ -63,7 +66,8 @@ function title(el: HTMLElement): Flight | null {
 /** What can be carried from this page to that one, if anything on screen can. `link` is missing for the browser's own Back and Forward. */
 export function handoff(canvas: HTMLCanvasElement, from: string, to: string, link?: Element): Flight | null {
   if (from === "/" && OPENS[to]) return OPENS[to](canvas, to);
-  if (to === "/" && OPENS[from] && !link) return OPENS[from](canvas, to);
+  // By a link only if it goes to that same scene.
+  if (to === "/" && OPENS[from] && (!link || (link as HTMLAnchorElement).hash === SCENES[from])) return OPENS[from](canvas, to);
   const words = link ? link.querySelector<HTMLElement>("[data-post]") : document.querySelector<HTMLElement>("main h1 [data-post]");
   return words ? title(words) : null;
 }

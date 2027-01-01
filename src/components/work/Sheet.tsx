@@ -60,7 +60,7 @@ export function Sheet() {
         <p className="mt-1 flex flex-wrap items-center gap-x-5">
           <button
             type="button"
-            className="link inline-flex min-h-11 cursor-pointer items-center text-[1.0625rem]"
+            className="way"
             onClick={() => {
               if (checked) setScores(copy.rows.map((r) => r.score));
               setTouched(false);

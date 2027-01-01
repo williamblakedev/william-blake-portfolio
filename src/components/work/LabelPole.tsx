@@ -95,7 +95,7 @@ export function LabelPole() {
         </p>
         <button
           type="button"
-          className="link mt-1 inline-flex min-h-11 cursor-pointer items-center text-[1.0625rem]"
+          className="way mt-1"
           onClick={() => setFound(done ? [] : copy.spots.map((s) => s.id))}
         >
           {done ? copy.again : copy.show}
