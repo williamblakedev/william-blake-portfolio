@@ -152,7 +152,7 @@ export const site = {
       name: "William Blake",
       role: "Software engineer, Auckland",
       say: "I build AI agents, apps and data pipelines.",
-      now: "In use at Dimension Software and Health New Zealand.",
+      now: "Built for Dimension Software and Health New Zealand.",
       breakLabel: "Break the line",
       mendLabel: "Mend the line",
       broken: "Broken.",
@@ -340,6 +340,27 @@ export const site = {
         caption: "A synthetic sample from Clinx. Fictional patient.",
       },
     },
+    misread: {
+      title: "Smudge it.",
+      body: "A scan can lose a decimal point and still look fine. I trained a small model to catch that. It’s running in your browser now, so drag across the number and try to fool it.",
+      alt: "A large printed number that smears when you drag across it, with light running from the ink down to what the model reads",
+      // Ones it reads correctly clean, and gets wrong without their point.
+      numbers: ["4.5", "0.62", "12.4", "6.05"],
+      waiting: "Reading.",
+      right: "sure, and right.",
+      wrong: "sure, and wrong.",
+      nothing: "Nothing left to read.",
+      reads: "It reads",
+      pageSaid: "The page said",
+      tryIt: "Drag across the ink.",
+      another: "Print another",
+      forMe: "Smudge it for me",
+      failed: "The model couldn’t start in this browser.",
+      // The weaker result stays next to the better one.
+      honest: "327,278 parameters, and nothing leaves this page. In testing it caught 97.9% of misreads on familiar scans and 76% on unfamiliar ones, all on made-up pages.",
+      post: "/writing/detect-ocr-misread-numbers",
+      model: "https://huggingface.co/williamblakedev/misread-number-detector",
+    },
     more: {
       title: "The rest of the work",
     },
@@ -386,12 +407,13 @@ export const site = {
     },
     record: {
       // By how many things the visitor broke.
-      titles: ["You broke one thing.", "You broke two things.", "You broke three things.", "You broke everything."],
+      titles: ["You broke one thing.", "You broke two things.", "You broke three things.", "You broke four things.", "You broke everything."],
       some: "Here’s what happened each time.",
       line: { name: "The line", did: "You snapped the line.", then: "It found a way round.", out: "It’s still out." },
       reading: { name: "The lab report", did: "You misread" },
       cord: { name: "The nerve", did: "You cut the cord below", then: "Everything under it went quiet. That’s how the exam finds the level." },
       pole: { name: "The power line", did: "You split the crossarm on pole", then: "The check went to look, and found it." },
+      misread: { name: "The model", did: "You fooled my model:", then: "sure." },
     },
     contact: {
       title: "If it has to work, let’s talk.",

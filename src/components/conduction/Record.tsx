@@ -27,6 +27,7 @@ function Broken() {
     { ...c.reading, did: row ? `${c.reading.did} ${row.test}: ${row.page} → ${row.misread}.` : null, then: row ? reading.why[row.check] : "" },
     { ...c.cord, did: broken.cord ? `${c.cord.did} ${broken.cord}.` : null, then: c.cord.then },
     { ...c.pole, did: broken.pole ? `${c.pole.did} ${broken.pole}.` : null, then: c.pole.then },
+    { ...c.misread, did: broken.misread ? `${c.misread.did} ${broken.misread.page} → ${broken.misread.text}.` : null, then: broken.misread ? `It was ${broken.misread.sure} ${c.misread.then}` : "" },
   ];
   const count = items.filter((i) => i.did).length;
   const marks = items.map((i) => (i.did ? 1 : 0)).join("");
