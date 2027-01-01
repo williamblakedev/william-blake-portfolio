@@ -342,7 +342,7 @@ export const site = {
     },
     misread: {
       title: "Smudge it.",
-      body: "A scan can lose a decimal point and still look fine. I trained a small model to catch that. It’s running in your browser now, so drag across the number and try to fool it.",
+      body: "A scan can lose a decimal point and still look fine. I trained a small model to catch that, and this is the part that reads, running in your browser. Drag across the number and try to fool it.",
       alt: "A large printed number that smears when you drag across it, with light running from the ink down to what the model reads",
       // Ones it reads correctly clean, and gets wrong without their point.
       numbers: ["4.5", "0.62", "12.4", "6.05"],
@@ -357,7 +357,7 @@ export const site = {
       forMe: "Smudge it for me",
       failed: "The model couldn’t start in this browser.",
       // The weaker result stays next to the better one.
-      honest: "327,278 parameters, and nothing leaves this page. In testing it caught 97.9% of misreads on familiar scans and 76% on unfamiliar ones, all on made-up pages.",
+      honest: "327,278 parameters, and nothing leaves this page. The full detector checks this reading against the OCR’s. On made-up test pages it caught 97.9% of misreads on familiar scans, and 76% on unfamiliar ones.",
       post: "/writing/detect-ocr-misread-numbers",
       model: "https://huggingface.co/williamblakedev/misread-number-detector",
     },

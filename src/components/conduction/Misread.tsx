@@ -18,6 +18,7 @@ export function Misread() {
   const [said, setSaid] = useState<Said | null>(null);
   const [failed, setFailed] = useState(false);
   const [n, setN] = useState(0);
+  const [aloud, setAloud] = useState("");
 
   useEffect(() => {
     const el = canvas.current!;
@@ -30,7 +31,7 @@ export function Misread() {
     const touch = () => (touched = true);
     const down = (e: PointerEvent) => s?.down(e);
     const move = (e: PointerEvent) => s?.move(e);
-    const up = () => s?.up();
+    const up = (e: PointerEvent) => s?.up(e);
     const leave = () => s?.leave();
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
@@ -46,8 +47,11 @@ export function Misread() {
       async ([e]) => {
         if (!e.isIntersecting) return;
         near.disconnect();
-        const [{ Smudge }] = await Promise.all([import("@/lib/reader/smudge"), document.fonts.ready]);
+        const got = await Promise.all([import("@/lib/reader/smudge"), document.fonts.ready]).catch(() => null);
         if (gone) return;
+        if (!got) return setFailed(true);
+        el.dataset.ready = "";
+        const [{ Smudge }] = got;
         s = smudge.current = new Smudge(el, still, (said) => (said ? setSaid(said) : setFailed(true)));
         size.observe(el);
         view.observe(el);
@@ -91,6 +95,14 @@ export function Misread() {
     if (said?.byHand && wrong && said.text) noteBroken({ misread: { page: said.page, text: said.text, sure: percent(said.sure) } });
   }, [said, wrong]);
 
+  // Read out once it settles, not on every change along the way.
+  useEffect(() => {
+    if (!said) return;
+    const text = `${said.text ? `${c.reads} ${said.text}, ${percent(said.sure)} ${wrong ? c.wrong : c.right}` : c.nothing} ${c.pageSaid} ${said.page}.`;
+    const timer = window.setTimeout(() => setAloud(text), 700);
+    return () => clearTimeout(timer);
+  }, [said, wrong, c]);
+
   const another = () => {
     setN((n + 1) % c.numbers.length);
     smudge.current?.print(c.numbers[(n + 1) % c.numbers.length]);
@@ -123,7 +135,7 @@ export function Misread() {
                   {!said || !wrong ? c.tryIt : `${c.pageSaid} ${said.page}.`}
                 </p>
                 <p className="sr-only" role="status">
-                  {said ? `${said.text ? `${c.reads} ${said.text}, ${percent(said.sure)} ${wrong ? c.wrong : c.right}` : c.nothing} ${c.pageSaid} ${said.page}.` : ""}
+                  {aloud}
                 </p>
                 <p className="mt-4 flex flex-col items-start">
                   <button type="button" className="way" onClick={another}>

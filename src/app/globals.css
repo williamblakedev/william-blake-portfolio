@@ -4296,11 +4296,14 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   width: 100%;
   height: clamp(30rem, 74vh, 46rem);
   font-family: var(--font-archivo), system-ui, sans-serif;
-  cursor: none;
   /* A finger going up or down still scrolls the page. */
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.misread-canvas[data-ready] {
+  cursor: none;
 }
 
 .misread-rule {

@@ -49,7 +49,11 @@ export class Smudge {
   private stroke: { path: [number, number][]; last: [number, number]; r: number; from: number; ms: number } | null = null;
   private at: [number, number] | null = null;
   private held = false;
+  /** The finger doing the smearing. Any other is ignored. */
+  private finger = -1;
   private byHand = false;
+  /** Which print this is. An answer about an earlier one is out of date. */
+  private run = 0;
   private raf = 0;
   private seen = false;
   private gone = false;
@@ -61,6 +65,13 @@ export class Smudge {
     private say: (s: Said | null) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
+    // Started now, so the weights are here by the time the number is.
+    try {
+      this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+      this.worker.onerror = () => this.say(null);
+    } catch {
+      this.say(null);
+    }
   }
 
   /** Lay the page out again for the space there is. Any smudges go, as they were made at another size. */
@@ -83,6 +94,7 @@ export class Smudge {
     if (!this.w) this.resize();
     if (!this.w) return;
     this.page = page;
+    this.run++;
     this.byHand = false;
     this.stroke = null;
     this.held = false;
@@ -132,7 +144,7 @@ export class Smudge {
 
   /** Smear it without a pointer: through the point if there is one, or else across the middle. */
   smear(byHand: boolean) {
-    if (this.printing) return;
+    if (this.printing || !this.page) return;
     this.byHand = byHand;
     const u = this.size;
     const [x, y] = this.point ?? [this.box.x + this.box.w * 0.5, this.box.y + this.box.h * 0.3];
@@ -161,22 +173,24 @@ export class Smudge {
   }
 
   down(e: PointerEvent) {
-    if (e.button || this.printing) return;
+    if (e.button || this.printing || this.held) return;
     this.stroke = null;
     this.held = true;
+    this.finger = e.pointerId;
     this.at = this.where(e);
     this.canvas.setPointerCapture(e.pointerId);
     this.wake();
   }
 
   move(e: PointerEvent) {
+    if (this.held && e.pointerId !== this.finger) return;
     // Every position since the last frame, so a fast drag leaves no gaps.
     const all = e.getCoalescedEvents?.() ?? [];
     for (const p of all.length ? all : [e]) {
       const to = this.where(p);
       if (this.held && this.at) {
-        if (Math.hypot(to[0] - this.at[0], to[1] - this.at[1]) > 0.5) this.byHand = true;
-        this.drag(this.at, to);
+        // Only ink that moves counts as their doing.
+        if (this.drag(this.at, to)) this.byHand = true;
       }
       this.at = to;
     }
@@ -184,7 +198,8 @@ export class Smudge {
     this.wake();
   }
 
-  up() {
+  up(e: PointerEvent) {
+    if (!this.held || e.pointerId !== this.finger) return;
     this.held = false;
     this.ask();
   }
@@ -202,7 +217,9 @@ export class Smudge {
   private drag(a: [number, number], b: [number, number], r = this.radius()) {
     const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const steps = Math.min(60, Math.ceil(far / (r * 0.3)));
-    for (let n = 1; n <= steps; n++) this.push(a[0] + ((b[0] - a[0]) * n) / steps, a[1] + ((b[1] - a[1]) * n) / steps, (b[0] - a[0]) / steps, (b[1] - a[1]) / steps, r);
+    let moved = false;
+    for (let n = 1; n <= steps; n++) if (this.push(a[0] + ((b[0] - a[0]) * n) / steps, a[1] + ((b[1] - a[1]) * n) / steps, (b[0] - a[0]) / steps, (b[1] - a[1]) / steps, r)) moved = true;
+    return moved;
   }
 
   private push(x: number, y: number, dx: number, dy: number, r: number) {
@@ -211,7 +228,8 @@ export class Smudge {
     const y0 = Math.max(0, Math.floor(y - r));
     const x1 = Math.min(bw, Math.ceil(x + r));
     const y1 = Math.min(bh, Math.ceil(y + r));
-    if (x1 <= x0 || y1 <= y0) return;
+    if (x1 <= x0 || y1 <= y0) return false;
+    let change = 0;
     const w = x1 - x0;
     const wet = new Float32Array(w * (y1 - y0));
     const warm = new Float32Array(w * (y1 - y0));
@@ -235,6 +253,7 @@ export class Smudge {
           continue;
         }
         wet[q] = from(ink, i - dx * k, j - dy * k);
+        change = Math.max(change, Math.abs(wet[q] - ink[j * bw + i]));
         warm[q] = Math.min(1, from(heat, i - dx * k, j - dy * k) + k * moved * 0.9);
       }
     }
@@ -243,6 +262,7 @@ export class Smudge {
       heat.set(warm.subarray((j - y0) * w, (j - y0 + 1) * w), j * bw + x0);
     }
     this.paint(x0, y0, w, y1 - y0);
+    return change > 0.1;
   }
 
   private paint(x: number, y: number, w: number, h: number) {
@@ -286,28 +306,26 @@ export class Smudge {
   }
 
   private ask() {
-    if (this.gone) return;
+    if (this.gone || !this.worker) return;
     if (this.busy) {
       this.stale = true;
       return;
     }
-    if (!this.worker) {
-      try {
-        this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-      } catch {
-        return this.say(null);
-      }
-      this.worker.onerror = () => this.say(null);
-    }
     const { x, width, used } = this.look();
     const id = ++this.asked;
+    // What was true when it was asked: the answer may be a while.
+    const { run, byHand } = this;
+    const whole = !this.printing;
     this.busy = true;
     this.worker.onmessage = (e: MessageEvent<Reading & { id: number; failed?: boolean }>) => {
       if (this.gone || e.data.id !== id) return;
       this.busy = false;
       if (e.data.failed) return this.say(null);
-      // A number printed since was a different picture, so its answer is the one to wait for.
-      this.heard(e.data, used);
+      if (run === this.run) {
+        this.heard(e.data, used);
+        // Half a number isn't worth announcing.
+        if (whole) this.say({ text: e.data.text, sure: e.data.sure, page: this.page, byHand });
+      }
       if (this.stale) {
         this.stale = false;
         this.ask();
@@ -361,7 +379,6 @@ export class Smudge {
       f.to.y1 = reached ? top : (this.bh / s + top) / 2 + f.sway * 22;
       f.to.light = y > 0 ? 0.1 + value * (reached ? 0.9 : 0.35) : 0;
     }
-    if (!this.printing) this.say({ text: r.text, sure: r.sure, page: this.page, byHand: this.byHand });
     this.wake();
   }
 
@@ -453,7 +470,7 @@ export class Smudge {
 
     // The finger.
     const finger = this.stroke?.last ?? this.at;
-    if (finger && finger[1] < this.bh) {
+    if (finger) {
       ctx.beginPath();
       ctx.arc(finger[0] / s, finger[1] / s, (this.stroke?.r ?? this.radius()) / s, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(255,122,46,${this.held || this.stroke ? 0.9 : 0.55})`;
