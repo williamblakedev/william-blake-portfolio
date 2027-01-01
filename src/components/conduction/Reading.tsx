@@ -72,7 +72,9 @@ export function Reading() {
       </figure>
 
       <div className="verdict" role="status">
-        <p className="label text-ink-2">{bad === null ? <span key="right">{c.right}</span> : <span key="read">{c.read}</span>}</p>
+        <p className="label text-ink-2"><span key={`${row.test} ${bad === null}`}>
+            {row.test}, {bad === null ? c.right : c.read}
+          </span></p>
         <p key={`${bad}`} className={`verdict-number display ${bad === null ? "text-ink" : "is-wrong"}`}>
           {bad === null ? row.page : row.misread}
         </p>

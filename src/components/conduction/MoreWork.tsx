@@ -35,7 +35,12 @@ export function MoreWork() {
                   <p className="readout mt-2 leading-relaxed text-ink-3">{p.stack.join(", ")}</p>
                   {"demo" in p && (
                     <a href={p.demo} className="link mt-1 inline-flex min-h-11 items-center text-base">
-                      Try it in your browser
+                      Score an exam in your browser
+                    </a>
+                  )}
+                  {"npm" in p && (
+                    <a href={p.npm} className="link mt-1 ml-6 inline-flex min-h-11 items-center text-base" target="_blank" rel="noreferrer">
+                      npm
                     </a>
                   )}
                   {"play" in p && (

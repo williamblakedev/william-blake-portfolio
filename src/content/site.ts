@@ -106,6 +106,7 @@ export const site = {
       stack: ["TypeScript", "MCP", "Node.js", "npm"],
       href: "https://github.com/williamblakedev/isncsci-mcp",
       demo: "/isncsci",
+      npm: "https://www.npmjs.com/package/isncsci-mcp",
     },
     {
       name: "Clinx",
@@ -294,9 +295,9 @@ export const site = {
           { test: "White cell count", page: "7.2", misread: "72", check: "range", y: 632 },
           { test: "Creatinine", page: "189", misread: "18.9", check: "range", y: 665 },
         ],
-        read: "The scan was read as",
-        right: "Read correctly",
-        flag: "Check first",
+        read: "misread as",
+        right: "read correctly",
+        flag: "Clinx catches it",
         why: {
           twice: "Two readings of this scan disagree about this row.",
           range: "The decimal places don’t match the printed range.",
@@ -636,7 +637,6 @@ export const site = {
   // Root-relative so the links also work from /services.
   nav: [
     { label: "Work", href: "/#work" },
-    { label: "Projects", href: "/#more" },
     { label: "Writing", href: "/writing" },
     { label: "Background", href: "/#background" },
     { label: "Contact", href: "/#contact" },
