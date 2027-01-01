@@ -272,7 +272,7 @@ export class Engine {
   private t0 = performance.now();
   private size = { w: 0, h: 0, dpr: 0 };
   private mouse = { x: -9999, y: -9999, on: 0, target: 0 };
-  private click = { x: -9999, y: -9999, t: -100 };
+  private click = { x: -9999, y: -9999, t: -100, k: 1 };
   private fibres: number;
   private segments: number;
   private order: StageHandle[] = [];
@@ -342,6 +342,7 @@ export class Engine {
     document.fonts.addEventListener("loadingdone", this.onFonts);
     // Something a line reaches for has moved without its stage changing size.
     window.addEventListener("conduction:moved", this.onFonts);
+    window.addEventListener("conduction:pulse", this.onPulse);
   }
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
@@ -380,6 +381,7 @@ export class Engine {
     window.removeEventListener("blur", this.onLeave);
     document.fonts.removeEventListener("loadingdone", this.onFonts);
     window.removeEventListener("conduction:moved", this.onFonts);
+    window.removeEventListener("conduction:pulse", this.onPulse);
     for (const l of this.live.values()) {
       l.mesh?.dispose();
       l.bars?.dispose();
@@ -485,6 +487,12 @@ export class Engine {
     if (on) this.powerTimer = window.setTimeout(() => delete dataset.power, 1400);
   }
 
+  /** Something else on the page sends a pulse, from where it is. */
+  private onPulse = (e: Event) => {
+    // Quieter than a click: there are words over the line to read.
+    if (!this.reduced) this.click = { ...(e as CustomEvent<{ x: number; y: number }>).detail, t: this.now(), k: 0.3 };
+  };
+
   private onClick = (e: MouseEvent) => {
     // A key press has no detail, and always counts.
     if (this.pulled && e.detail > 0) e.stopPropagation();
@@ -504,7 +512,7 @@ export class Engine {
       if ((h.kind !== "hero" && h.kind !== "ending") || !h.el) continue;
       const r = h.el.getBoundingClientRect();
       if (e.clientY >= r.top && e.clientY <= r.bottom) {
-        this.click = { x: e.clientX, y: e.clientY, t: this.now() };
+        this.click = { x: e.clientX, y: e.clientY, t: this.now(), k: 1 };
         const at = h.kind === "hero" && e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
         if (at !== null) {
           this.broke.press(at);
@@ -871,6 +879,7 @@ export class Engine {
         uMouseOn: this.mouse.on,
         uClickPos: [this.click.x, this.click.y],
         uClickT: this.click.t,
+        uClickK: this.click.k,
         uSeg: this.segments,
         uConv: 5 / this.fibres,
       });

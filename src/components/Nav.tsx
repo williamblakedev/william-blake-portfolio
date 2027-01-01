@@ -91,7 +91,10 @@ export function Nav() {
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className="label inline-flex h-11 items-center whitespace-nowrap text-ink transition-colors hover:text-signal-hot"
+                // The home page opens on the name, so it isn't said twice.
+                className={`label inline-flex h-11 items-center whitespace-nowrap text-ink transition duration-300 hover:text-signal-hot focus-visible:opacity-100 ${
+                  pathname === "/" && !scrolled && !open ? "opacity-0" : ""
+                }`}
               >
                 William Blake
               </Link>

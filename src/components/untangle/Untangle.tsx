@@ -8,9 +8,9 @@ import { glyphsIn, Knot } from "@/lib/untangle/knot";
 import type { Job } from "./Mess";
 
 /** Long enough to see the knot form, even when the answer is already here. */
-const SETTLE = 2300;
+const SETTLE = 2200;
 /** Nobody has to find the loose end. It gives by itself in the end. */
-const PATIENCE = 6500;
+const PATIENCE = 9000;
 
 type State = "tangle" | "ready" | "open" | "failed";
 
@@ -53,13 +53,17 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
       const style = getComputedStyle(d);
       const paper = getComputedStyle(sheet.current!);
       knot.current = new Knot(canvas.current!, job.from, getComputedStyle(said.current!).fontFamily, { light: style.getPropertyValue("--ink"), dark: paper.getPropertyValue("--ink"), thread: style.getPropertyValue("--signal") }, {
-        frame(open, end) {
-          sheet.current?.style.setProperty("--shut", `${(1 - open) * 50}%`);
+        frame(open, shape, end) {
+          if (sheet.current) sheet.current.style.clipPath = shape;
           d.toggleAttribute("data-lit", open > 0.9);
           d.toggleAttribute("data-pulled", (knot.current?.pull ?? 0) > 0.05);
           if (handle.current) handle.current.style.transform = `translate(${end.x}px, ${end.y}px)`;
         },
-        straight: () => setState("open"),
+        straight() {
+          // Not removed: until React catches up, the stylesheet still has it shut.
+          if (sheet.current) sheet.current.style.clipPath = "none";
+          setState("open");
+        },
       });
     }
     const fail = (reason: string) => {
@@ -92,10 +96,13 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
   }, [job, still]);
 
   const patience = useRef(0);
-  const wait = () => {
+  const wait = useCallback(function again() {
     clearTimeout(patience.current);
-    patience.current = window.setTimeout(() => knot.current && !knot.current.held && knot.current.settle(true), PATIENCE);
-  };
+    patience.current = window.setTimeout(() => {
+      if (knot.current?.turning) again();
+      else if (knot.current && !knot.current.held) knot.current.settle(true);
+    }, PATIENCE);
+  }, []);
 
   // The answer is laid out, unseen, so the knot knows where each word belongs.
   useLayoutEffect(() => {
@@ -109,7 +116,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
       clearTimeout(patience.current);
       window.removeEventListener("resize", land);
     };
-  }, [state]);
+  }, [state, wait]);
 
   useEffect(() => {
     if (state === "open") heading.current?.focus({ preventScroll: true });
@@ -124,6 +131,8 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
     const s = said.current!.getBoundingClientRect();
     const rects = from.getClientRects();
     const a = rects[rects.length - 1];
+    // Closing: the words have gone, and this was still to come.
+    if (!a) return;
     const b = to.getBoundingClientRect();
     // Stacked, on a phone, there's no gap to cross.
     if (b.left < s.right || a.bottom < s.top || a.top > s.bottom) return setWire("");
@@ -160,7 +169,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
     grab.current = null;
     if (!g || !knot.current) return;
     // A tap counts: it's a button too.
-    const straight = g.moved < 6 || knot.current.pull > 0.22;
+    const straight = g.moved < 6 || knot.current.asked > 0.22;
     knot.current.settle(straight);
     if (!straight) wait();
   };
@@ -267,7 +276,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
             if (!knot.current || e.button) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             grab.current = { x: e.clientX, y: e.clientY, ex: knot.current.end.x, ey: knot.current.end.y, moved: 0 };
-            knot.current.held = true;
+            knot.current.draw(knot.current.end.x, knot.current.end.y);
           }}
           onPointerMove={(e) => {
             const g = grab.current;
@@ -275,8 +284,7 @@ export function Untangle({ job, onClose }: { job: Job; onClose: () => void }) {
             const dx = e.clientX - g.x;
             const dy = e.clientY - g.y;
             g.moved = Math.max(g.moved, Math.hypot(dx, dy));
-            knot.current.end = { x: g.ex + dx, y: g.ey + dy };
-            knot.current.pull = Math.min(0.96, Math.hypot(dx, dy) / (Math.min(window.innerWidth, window.innerHeight) * 0.5));
+            knot.current.draw(g.ex + dx, g.ey + dy);
           }}
           onPointerUp={drop}
           onPointerCancel={drop}

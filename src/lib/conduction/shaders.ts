@@ -237,6 +237,7 @@ uniform vec2 uMouse;
 uniform float uMouseOn;
 uniform vec2 uClickPos;
 uniform float uClickT;
+uniform float uClickK;
 uniform float uSeg;
 uniform vec4 uBreak; // where along it, how far apart the ends are, how far the fibres spread, cable radius there
 
@@ -313,7 +314,7 @@ void main() {
   vNear = uMouseOn * exp(-dm * dm / 26000.0);
   float age = uTime - uClickT;
   float ring = length(f.xy - uClickPos) - age * 720.0;
-  vRing = exp(-ring * ring / 500.0) * exp(-age * 1.4) * step(0.0, age);
+  vRing = uClickK * exp(-ring * ring / 500.0) * exp(-age * 1.4) * step(0.0, age);
 
   vSide = side;
   vHw = hw;

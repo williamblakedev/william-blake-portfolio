@@ -30,7 +30,9 @@ export function Hero() {
       <div className="col-wide relative h-full">
         <div className="hero-head display-name enter" style={{ "--d": "320ms" } as React.CSSProperties}>
           <h1 id="hero-name">
-            <span className="hero-kicker label">{hero.kicker}</span>{" "}
+            <span className="hero-kicker">
+              <span className="hero-who">{hero.name}</span> <span className="hero-role">{hero.role}</span>
+            </span>{" "}
             {hero.line.map((l, i) => (
               <span key={l} className="block">
                 {i === hero.line.length - 1 ? (
@@ -62,7 +64,6 @@ export function Hero() {
             <span className="hero-go-line" aria-hidden="true" />
           </a>
           <span className="readout gl-room flex min-h-11 items-center gap-[0.3em] text-ink-3">
-            {state === "whole" ? <span className="hidden motion-safe:[@media(hover:hover)]:inline">{hero.hint}</span> : null}
             <span className="sr-only" role="status">
               {state === "broken" ? hero.broken : state === "mended" ? hero.mended : ""}
             </span>

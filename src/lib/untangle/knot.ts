@@ -46,6 +46,15 @@ const MOST = 2400;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Math.hypot is many times slower, and this runs a few thousand times a frame. */
+const length = (x: number, y: number) => Math.sqrt(x * x + y * y);
+
+/** Where each line of letters starts, then where the last one ends. */
+function rowsOf(glyphs: readonly Glyph[]) {
+  const rows = [0];
+  for (let i = 1; i < glyphs.length; i++) if (Math.abs(glyphs[i].y - glyphs[i - 1].y) > glyphs[i].size * 0.7) rows.push(i);
+  return [...rows, glyphs.length];
+}
 
 export type Tones = { light: string; dark: string; thread: string };
 
@@ -75,27 +84,68 @@ export class Knot {
   private py = new Float32Array(MOST);
   private pz = new Float32Array(MOST);
   private at = new Float32Array(MOST);
-  private lean = { x: 0, to: 0 };
+  /** Each letter in the knot this frame: where, which way up, how big, how bright. */
+  private gx: Float32Array;
+  private gy: Float32Array;
+  private ga: Float32Array;
+  private gs: Float32Array;
+  private gl: Float32Array;
+  private bend: Float32Array;
+  private rows: number[];
+  private lieRows: number[] = [];
+  /** How fast it's being pulled. Letting go keeps the speed it had. */
+  private speed = 0;
+  private hand: { x: number; y: number } | null = null;
+  private want = 0;
+  /** Turned by a drag, it keeps going for a bit. */
+  private spin = { x: 0, y: 0, vx: 0, vy: 0, on: null as null | { x: number; y: number } };
+  private near = { x: 0, y: 0, tx: 0, ty: 0, on: 0, to: 0 };
   /** The loose end, in px. Follows a hand that has hold of it. */
   end = { x: 0, y: 0 };
-  held = false;
 
   constructor(
     private canvas: HTMLCanvasElement,
     private from: Glyph[],
     private font: string,
     private tones: Tones,
-    private on: { frame(pull: number, end: { x: number; y: number }): void; straight(): void },
+    private on: { frame(open: number, sheet: string, end: { x: number; y: number }): void; straight(): void },
   ) {
     this.c = canvas.getContext("2d")!;
+    const n = from.length;
+    [this.gx, this.gy, this.ga, this.gs, this.gl, this.bend] = Array.from({ length: 6 }, () => new Float32Array(n));
+    this.rows = rowsOf(from);
     this.measure();
     window.addEventListener("resize", this.measure);
     window.addEventListener("pointermove", this.move, { passive: true });
+    window.addEventListener("pointerup", this.drop);
+    window.addEventListener("pointercancel", this.drop);
+    document.documentElement.addEventListener("pointerleave", this.leave);
+    canvas.addEventListener("pointerdown", this.take);
     this.raf = requestAnimationFrame(this.frame);
   }
 
+  private take = (e: PointerEvent) => {
+    if (e.button) return;
+    this.spin.on = { x: e.clientX, y: e.clientY };
+    Object.assign(this.near, { tx: e.clientX, ty: e.clientY });
+  };
+
   private move = (e: PointerEvent) => {
-    if (e.pointerType === "mouse") this.lean.to = e.clientX / this.W - 0.5;
+    const { near, spin } = this;
+    if (!near.to) Object.assign(near, { x: e.clientX, y: e.clientY });
+    Object.assign(near, { tx: e.clientX, ty: e.clientY, to: e.pointerType === "mouse" && !this.hand ? 1 : 0 });
+    if (!spin.on) return;
+    spin.vx = 0.55 * spin.vx + 0.45 * (e.clientX - spin.on.x) * 0.42;
+    spin.vy = 0.55 * spin.vy + 0.45 * (e.clientY - spin.on.y) * 0.42;
+    spin.on = { x: e.clientX, y: e.clientY };
+  };
+
+  private drop = () => {
+    this.spin.on = null;
+  };
+
+  private leave = () => {
+    this.near.to = 0;
   };
 
   private measure = () => {
@@ -138,7 +188,7 @@ export class Knot {
     this.bare = 0.4 + 2 * Math.min(1, 2600 / this.long);
     this.points = 400;
     this.span = 1;
-    this.curve(0, this.reach(), 0);
+    this.curve(0, this.reach(), 0, 0);
     this.span = Math.max(0.35, (this.long * (1 + this.bare)) / this.at[this.points - 1]);
     this.points = Math.round(Math.min(MOST, Math.max(300, this.span * 90)));
   };
@@ -155,21 +205,49 @@ export class Knot {
   /** The lines the words will lie down in. */
   land(lines: Glyph[]) {
     this.lie = lines;
+    this.lieRows = rowsOf(lines);
+  }
+
+  get held() {
+    return this.hand !== null;
+  }
+
+  /** Someone is turning the knot over. */
+  get turning() {
+    return this.spin.on !== null;
+  }
+
+  /** How far it's been pulled, or is about to be: in a quick flick the thread is still catching up with the hand. */
+  get asked() {
+    return Math.max(this.pull, this.hand ? this.want : 0);
+  }
+
+  /** A hand has the loose end, this far from where it hung. The further it goes, the more it takes. */
+  draw(x: number, y: number) {
+    this.hand = { x, y };
+    this.to = null;
+    const home = this.rest();
+    const far = Math.sqrt((x - home.x) ** 2 + (y - home.y) ** 2) / (Math.min(this.W, this.H) * 0.5);
+    this.want = 0.9 * (1 - Math.exp(-1.25 * far));
   }
 
   /** Let go. It carries on straight, or goes back in the knot. */
   settle(straight: boolean) {
-    this.held = false;
+    this.hand = null;
     this.to = straight ? 1 : 0;
   }
 
   /** The path of the thread this frame, as points. */
-  private curve(t: number, r: number, turn: number) {
+  private curve(t: number, r: number, turn: number, tilt: number) {
     const { px, py, pz, at, span, points } = this;
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
-    const cx = this.W / 2;
-    const cy = this.H * 0.43;
+    const ct = Math.cos(tilt);
+    const st = Math.sin(tilt);
+    // The whole knot gives a little towards whoever is pulling.
+    const home = this.rest();
+    const cx = this.W / 2 + (this.end.x - home.x) * 0.12;
+    const cy = this.H * 0.43 + (this.end.y - home.y) * 0.12;
     for (let i = 0; i < points; i++) {
       const a = (i / (points - 1)) * span * TURN;
       // Wound like a ball of string: loop after loop, each tipped over a little from the last, and none quite round.
@@ -184,103 +262,188 @@ export class Knot {
       const y = u * Math.sin(roll) + v1 * Math.cos(roll) + 0.14 * Math.sin(a * 0.71 + 0.4);
       const rx = x * cos + z * sin;
       const rz = Math.max(-1, Math.min(1, z * cos - x * sin));
-      const near = 1 + rz * 0.16;
+      const ry = y * ct - rz * st;
+      const rd = Math.max(-1.2, Math.min(1.2, rz * ct + y * st));
+      const near = 1 + rd * 0.16;
       px[i] = cx + rx * r * near;
-      py[i] = cy + y * r * near;
-      pz[i] = rz;
+      py[i] = cy + ry * r * near;
+      pz[i] = rd;
       at[i] = i ? at[i - 1] + Math.sqrt((px[i] - px[i - 1]) ** 2 + (py[i] - py[i - 1]) ** 2) : 0;
+    }
+  }
+
+  /** How far the sheet has opened each side of the middle, at this height. It gives first, and most, level with the hand. */
+  private half(y: number, open: number) {
+    const from = (y - this.end.y) / (this.H * 0.42);
+    return (this.W / 2) * Math.min(1, open * (open + 1.5 * (1 - open) * Math.exp(-from * from)));
+  }
+
+  /**
+   * Lay rows of letters out towards where they belong. A row isn't slid there letter by letter: it unbends,
+   * keeping its length, the way thread does, so letters never run into each other.
+   */
+  private unbend(goal: readonly Glyph[], rows: readonly number[], along: (row: number) => number) {
+    const { gx, gy, ga, gs, gl, bend, size } = this;
+    for (let r = 0; r < rows.length - 1; r++) {
+      const o = along(r);
+      if (o <= 0) continue;
+      const a = rows[r];
+      const b = rows[r + 1];
+      const mid = (a + b) >> 1;
+      const keep = 1 - o;
+      // Which way the thread runs between each letter and the next, without jumps from one full turn to another.
+      for (let i = a; i < b - 1; i++) {
+        let w = Math.atan2(gy[i + 1] - gy[i], gx[i + 1] - gx[i]);
+        if (i > a) w += TURN * Math.round((bend[i - 1] - w) / TURN);
+        bend[i] = w;
+      }
+      const whole = b - a > 1 ? TURN * Math.round(bend[Math.min(mid, b - 2)] / TURN) : 0;
+      const settle = smooth(clamp01((o - 0.7) / 0.3));
+      let x = mix(gx[mid], goal[mid].x, o);
+      let y = mix(gy[mid], goal[mid].y, o);
+      const place = (i: number, way: number) => {
+        const near = way + TURN * Math.round((ga[i] - way) / TURN);
+        ga[i] = (way + (ga[i] - near)) * keep;
+        gs[i] = mix(gs[i], goal[i].size / size, o);
+        gl[i] = mix(gl[i], goal[i].shown ? 1 : 0, o);
+      };
+      const mx = x;
+      const my = y;
+      let ox = gx[mid];
+      let oy = gy[mid];
+      for (let i = mid + 1; i < b; i++) {
+        const way = bend[i - 1] - whole;
+        const long = mix(length(gx[i] - ox, gy[i] - oy), length(goal[i].x - goal[i - 1].x, goal[i].y - goal[i - 1].y), o);
+        ox = gx[i];
+        oy = gy[i];
+        x += long * Math.cos(way * keep);
+        y += long * Math.sin(way * keep);
+        gx[i] = mix(x, goal[i].x, settle);
+        gy[i] = mix(y, goal[i].y, settle);
+        place(i, way);
+      }
+      x = mx;
+      y = my;
+      ox = gx[mid];
+      oy = gy[mid];
+      for (let i = mid - 1; i >= a; i--) {
+        const way = bend[i] - whole;
+        const long = mix(length(gx[i] - ox, gy[i] - oy), length(goal[i + 1].x - goal[i].x, goal[i + 1].y - goal[i].y), o);
+        ox = gx[i];
+        oy = gy[i];
+        x -= long * Math.cos(way * keep);
+        y -= long * Math.sin(way * keep);
+        gx[i] = mix(x, goal[i].x, settle);
+        gy[i] = mix(y, goal[i].y, settle);
+        place(i, way);
+      }
+      gx[mid] = mix(mx, goal[mid].x, settle);
+      gy[mid] = mix(my, goal[mid].y, settle);
+      place(mid, b - a > 1 ? bend[Math.min(mid, b - 2)] - whole : 0);
     }
   }
 
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const dt = Math.min(0.15, (now - this.last) / 1000);
     this.last = now;
     const t = (now - this.born) / 1000;
-    if (this.to !== null && !this.held) {
-      // A little faster as it gives.
-      this.pull = this.to ? Math.min(1, this.pull + dt * (0.32 + 0.5 * this.pull)) : Math.max(0, this.pull - dt * 1.6);
-      if (this.pull === 0) this.to = null;
+    const { hand, spin, near } = this;
+    // A spring all the way, so nothing starts, stops or changes hands with a jolt.
+    if (hand || this.to !== null) {
+      const [stiff, drag] = hand ? [90, 17] : this.to ? [5.5, 4.3] : [26, 9];
+      // In small steps, so a slow device drops frames but still takes the same time.
+      const steps = Math.ceil(dt / 0.012);
+      const d = dt / (steps || 1);
+      for (let i = 0; i < steps; i++) {
+        this.speed += ((hand ? this.want : this.to!) - this.pull) * stiff * d - this.speed * drag * d;
+        this.pull = clamp01(this.pull + this.speed * d);
+      }
+      if (this.to === 1 && this.pull > 0.997) this.pull = 1;
+      if (this.to === 0 && this.pull < 0.002 && Math.abs(this.speed) < 0.02) {
+        this.pull = this.speed = 0;
+        this.to = null;
+      }
     }
-    if (!this.held) {
-      const home = this.rest();
-      const back = 1 - Math.exp(-dt * 7);
-      this.end.x += (home.x - this.end.x) * back;
-      this.end.y += (home.y - this.end.y) * back;
-    }
-    this.lean.x += (this.lean.to - this.lean.x) * (1 - Math.exp(-dt * 3));
-    const { c, k, W, H, pull, points } = this;
-    this.curve(t, this.reach() * (1 - 0.25 * pull), 0.45 * Math.sin(t * 0.35) + this.lean.x * 0.9 + pull * 0.8);
+    const goal = hand ?? this.rest();
+    const catchUp = 1 - Math.exp(-dt * (hand ? 26 : 6));
+    this.end.x += (goal.x - this.end.x) * catchUp;
+    this.end.y += (goal.y - this.end.y) * catchUp;
+    spin.x += spin.vx * dt;
+    spin.y += spin.vy * dt;
+    const slow = Math.exp(-dt * (spin.on ? 9 : 1.7));
+    spin.vx *= slow;
+    spin.vy *= slow;
+    near.on += (near.to * (1 - clamp01(this.pull * 3)) - near.on) * (1 - Math.exp(-dt * 7));
+    near.x += (near.tx - near.x) * (1 - Math.exp(-dt * 14));
+    near.y += (near.ty - near.y) * (1 - Math.exp(-dt * 14));
+
+    const { c, k, W, H, pull, points, gx, gy, ga, gs, gl, size } = this;
+    this.curve(t, this.reach() * (1 - 0.2 * pull), 0.45 * Math.sin(t * 0.35) + spin.x + pull * 0.5, 0.12 * Math.sin(t * 0.27) + spin.y);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // The page opens out from the middle as the thread comes straight.
-    const open = smooth(clamp01((pull - 0.3) / 0.6)) * (W / 2);
-    const total = this.at[points - 1] / (1 + this.bare);
     const n = this.from.length;
-    const lie = this.lie;
+    const total = this.at[points - 1] / (1 + this.bare);
     let s = 1;
-    let bx = 0;
-    let by = 0;
-    let first: { x: number; y: number } | null = null;
-    const thread = new Path2D();
-    const laid: number[] = [];
     for (let g = 0; g < n; g++) {
-      const from = this.from[g];
       const want = (this.offsets[g] / this.long) * total;
       while (s < points - 1 && this.at[s] < want) s++;
       const f = clamp01((want - this.at[s - 1]) / (this.at[s] - this.at[s - 1] || 1));
       let x = mix(this.px[s - 1], this.px[s], f);
       let y = mix(this.py[s - 1], this.py[s], f);
-      let turn = Math.atan2(this.py[s] - this.py[s - 1], this.px[s] - this.px[s - 1]);
-      let size = 1 + this.pz[s] * 0.14;
+      // The thread parts round the pointer.
+      if (near.on > 0.01) {
+        const dx = x - near.x;
+        const dy = y - near.y;
+        const d = length(dx, dy);
+        if (d < 130) {
+          const push = (26 * near.on * smooth(1 - d / 130)) / (d + 12);
+          x += dx * push;
+          y += dy * push;
+        }
+      }
+      gx[g] = x;
+      gy[g] = y;
+      ga[g] = Math.atan2(this.py[s] - this.py[s - 1], this.px[s] - this.px[s - 1]);
+      gs[g] = 1 + this.pz[s] * 0.14;
       let light = 0.34 + 0.66 * smooth(clamp01((this.pz[s] + 0.8) / 1.3));
       // Letters can't follow a bend tighter than they are, so they thin out there.
-      const e = Math.min(points - 1, s + 2);
-      const d = Math.max(0, s - 3);
-      const bend = Math.abs(Math.atan2(this.py[e] - this.py[s], this.px[e] - this.px[s]) - Math.atan2(this.py[s - 1] - this.py[d], this.px[s - 1] - this.px[d]));
-      if (s > 3) light *= 1 - 0.85 * smooth(clamp01((Math.min(bend, TURN - bend) - 0.35) / 0.6));
-      const part = g / n;
-      // Out of the box, first words first.
-      const up = smooth(clamp01((t - 0.1 - part * 0.6) / 1.15));
-      if (up < 1) {
-        x = mix(from.x, x, up);
-        y = mix(from.y, y, up) - Math.sin(up * Math.PI) * 26;
-        turn *= up;
-        size = mix(from.size / this.size, size, up);
-        light = mix(from.shown ? 0.9 : 0, light, up);
+      if (s > 3) {
+        const e = Math.min(points - 1, s + 2);
+        const d = s - 3;
+        const turn = Math.abs(Math.atan2(this.py[e] - this.py[s], this.px[e] - this.px[s]) - Math.atan2(this.py[s - 1] - this.py[d], this.px[s - 1] - this.px[d]));
+        light *= 1 - 0.85 * smooth(clamp01((Math.min(turn, TURN - turn) - 0.35) / 0.6));
       }
-      // And straight, first words first again: that's the end being pulled.
-      const o = lie ? smooth(clamp01(pull * 1.75 - part * 0.75)) : 0;
-      const goal = o > 0 ? lie![g] : undefined;
-      if (goal) {
-        x = mix(x, goal.x, o);
-        y = mix(y, goal.y, o);
-        turn *= 1 - o;
-        size = mix(size, goal.size / this.size, o);
-        light = mix(light, goal.shown ? 1 : 0, o);
-      }
-      first ??= { x, y };
-      const under = this.size * 0.62 * size;
-      const ux = x - Math.sin(turn) * under;
-      const uy = y + Math.cos(turn) * under;
-      if (up > 0.6) {
-        if (g && Math.abs(ux - bx) + Math.abs(uy - by) < 70) thread.lineTo(ux, uy);
-        else thread.moveTo(ux, uy);
-      }
-      bx = ux;
-      by = uy;
-      laid.push(x, y, turn, size, light);
+      gl[g] = light;
     }
+    // Out of the box, first line first. Then straight, first line first again: that's the end being pulled.
+    const up = this.rows.length - 1;
+    if (t < 2.2) this.unbend(this.from, this.rows, (r) => 1 - smooth(clamp01((t - 0.08 - 0.55 * (r / up)) / 1.4)));
+    const down = this.lieRows.length - 1;
+    if (this.lie && pull > 0) this.unbend(this.lie, this.lieRows, (r) => smooth(clamp01(pull * 1.6 - 0.6 * (r / down))));
 
+    const thread = new Path2D();
+    let bx = 0;
+    let by = 0;
+    for (let g = 0; g < n; g++) {
+      const under = size * 0.62 * gs[g];
+      const x = gx[g] - Math.sin(ga[g]) * under;
+      const y = gy[g] + Math.cos(ga[g]) * under;
+      if (!g) thread.moveTo(x, y);
+      else if (Math.abs(x - bx) + Math.abs(y - by) < 60) thread.lineTo(x, y);
+      // From the end of one line round to the start of the next.
+      else thread.bezierCurveTo(bx + 50 * Math.cos(ga[g - 1]), by + 50 * Math.sin(ga[g - 1]), x - 50 * Math.cos(ga[g]), y - 50 * Math.sin(ga[g]), x, y);
+      bx = x;
+      by = y;
+    }
     c.setTransform(k, 0, 0, k, 0, 0);
     c.strokeStyle = this.tones.thread;
     c.lineWidth = 1;
-    c.globalAlpha = 0.5 * clamp01((t - 0.8) / 0.8) * (1 - smooth(clamp01((pull - 0.72) / 0.28)));
+    c.globalAlpha = 0.5 * clamp01((t - 0.5) / 0.9) * (1 - smooth(clamp01((pull - 0.6) / 0.35)));
     c.stroke(thread);
     // The rest of the thread, with nothing on it. It runs out as the words come straight.
-    const gone = clamp01((t - 0.7) / 1.4);
-    const upto = Math.floor(s + (points - 1 - s) * smooth(gone) * (1 - smooth(clamp01(pull * 1.6))));
+    const upto = Math.floor(s + (points - 1 - s) * smooth(clamp01((t - 0.7) / 1.4)) * (1 - smooth(clamp01(pull * 1.5))));
     if (upto > s + 1) {
       c.globalAlpha = 0.34;
       c.beginPath();
@@ -288,28 +451,44 @@ export class Knot {
       for (let i = s + 1; i <= upto; i++) c.lineTo(this.px[i], this.py[i]);
       c.stroke();
     }
-    if (first && lie) {
-      // The loose end, slack until someone takes it.
-      const slack = (1 - pull) * 60;
+    if (this.lie) {
+      // The loose end: slack until someone takes it, and out along the thread where it leaves the words.
+      const taut = 1 - clamp01(pull * 2.2);
+      const sway = Math.sin(t * 1.3) * 10 * taut;
+      const reach = 40 + 70 * taut;
       c.lineWidth = 1.5;
-      c.globalAlpha = clamp01((t - 1) / 0.6) * (1 - smooth(clamp01((pull - 0.5) / 0.3)));
+      c.globalAlpha = clamp01((t - 1) / 0.6) * (1 - smooth(clamp01((pull - 0.5) / 0.35)));
       c.beginPath();
-      c.moveTo(first.x, first.y);
-      c.bezierCurveTo(first.x - slack, mix(first.y, this.end.y, 0.4), this.end.x + slack, mix(first.y, this.end.y, 0.7), this.end.x, this.end.y);
+      c.moveTo(gx[0], gy[0]);
+      c.bezierCurveTo(gx[0] - Math.cos(ga[0]) * reach, gy[0] - Math.sin(ga[0]) * reach, this.end.x + sway, mix(this.end.y, gy[0], 0.35), this.end.x, this.end.y);
       c.stroke();
     }
+
+    const open = smooth(clamp01((pull - 0.34) / 0.6));
     const { cell } = this;
-    for (let g = 0, i = 0; g < n; g++, i += 5) {
-      const x = laid[i];
-      const y = laid[i + 1];
-      if (laid[i + 4] < 0.01 || y < -40 || y > H + 40) continue;
-      const cos = Math.cos(laid[i + 2]) * laid[i + 3];
-      const sin = Math.sin(laid[i + 2]) * laid[i + 3];
-      c.globalAlpha = laid[i + 4];
+    for (let g = 0; g < n; g++) {
+      const x = gx[g];
+      const y = gy[g];
+      if (gl[g] < 0.01 || y < -40 || y > H + 40) continue;
+      const cos = Math.cos(ga[g]) * gs[g];
+      const sin = Math.sin(ga[g]) * gs[g];
+      c.globalAlpha = gl[g];
       c.setTransform(cos, sin, -sin, cos, x * k, y * k);
-      c.drawImage(this.atlas, this.cells.get(this.from[g].c)! * cell, Math.abs(x - W / 2) < open ? cell : 0, cell, cell, -cell / 2, -cell / 2, cell, cell);
+      c.drawImage(this.atlas, this.cells.get(this.from[g].c)! * cell, open > 0 && Math.abs(x - W / 2) < this.half(y, open) ? cell : 0, cell, cell, -cell / 2, -cell / 2, cell, cell);
     }
-    this.on.frame(open / (W / 2), this.end);
+    let sheet = "";
+    if (open > 0) {
+      const left: string[] = [];
+      const right: string[] = [];
+      for (let i = 0; i <= 24; i++) {
+        const y = (i / 24) * H;
+        const half = this.half(y, open);
+        left.unshift(`${(W / 2 - half).toFixed(1)}px ${y.toFixed(1)}px`);
+        right.push(`${(W / 2 + half).toFixed(1)}px ${y.toFixed(1)}px`);
+      }
+      sheet = `polygon(${[...right, ...left].join()})`;
+    }
+    this.on.frame(open, sheet, this.end);
     if (pull >= 1) {
       cancelAnimationFrame(this.raf);
       this.on.straight();
@@ -317,6 +496,10 @@ export class Knot {
   };
 
   dispose() {
+    window.removeEventListener("pointerup", this.drop);
+    window.removeEventListener("pointercancel", this.drop);
+    document.documentElement.removeEventListener("pointerleave", this.leave);
+    this.canvas.removeEventListener("pointerdown", this.take);
     cancelAnimationFrame(this.raf);
     window.removeEventListener("resize", this.measure);
     window.removeEventListener("pointermove", this.move);

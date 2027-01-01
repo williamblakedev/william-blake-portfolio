@@ -1,6 +1,6 @@
 [
   {
-    "name": "Site visit",
+    "name": "a site visit",
     "mess": "ok quick one from the site, pump 2 is still tripping, third time this week. think its the float switch not the motor but dont quote me. Raj has the spare, hes away till thurs. council want the report by the 14th not the 21st like I said before. also someone left gate 4 open again?? need photos before we touch anything. oh and invoice 3381 never got paid",
     "answer": {
       "gist": "Pump 2 keeps tripping, and the council report is now due on the 14th.",
@@ -52,7 +52,7 @@
     }
   },
   {
-    "name": "Group chat",
+    "name": "a group chat",
     "mess": "Mel: ok who's doing saturday\nDan: cant do sat sorry, sunday works\nMel: sunday then. 2pm?\nPriya: 2 is tight can we say 3\nMel: fine 3. Dan can you bring the trailer\nDan: its at my brothers, will ask\nPriya: does anyone have a key??\nMel: agent has it, they shut at 12 sat\nPriya: I'm in town sat morning",
     "answer": {
       "gist": "Meet Sunday at 3pm, but the key needs collecting Saturday before noon.",
@@ -104,7 +104,7 @@
     }
   },
   {
-    "name": "Email",
+    "name": "an email",
     "mess": "Hi, following up on my email from Monday (not the login one, the other one). The export still cuts off at 500 rows but only the one with dates in it, the plain one is fine. Month end is the 31st so really we need it by the 29th. Also Karen says she never got the training link? And are we being charged for the extra seats, I thought we agreed on 12 but the bill says 15.",
     "answer": {
       "gist": "The dated export still cuts off at 500 rows and is needed by the 29th.",

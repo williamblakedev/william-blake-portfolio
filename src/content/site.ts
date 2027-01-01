@@ -121,22 +121,22 @@ export const site = {
   // The home page: one line of light that becomes each piece of work.
   conduction: {
     hero: {
-      kicker: "William Blake, software engineer in Auckland",
+      name: "William Blake",
+      role: "Software engineer, Auckland",
       line: ["Give me", "the messy", "part."],
-      hint: "Click to send a pulse. Hold to",
-      breakLabel: "break the line",
-      mendLabel: "mend the line",
+      breakLabel: "Break the line",
+      mendLabel: "Mend the line",
       broken: "Broken.",
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
     },
     /** The box in the hero, and what happens to what's put in it (components/untangle). */
     mess: {
-      label: "Use this mess, or paste your own.",
-      picks: "Which mess",
-      own: "Your own",
+      label: "Type or paste something rambling",
+      borrow: "Nothing to hand? Borrow",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
+      empty: "It needs something to work with. Type a few messy sentences.",
       short: "A little more than that. A few sentences is plenty.",
       long: (n: number) => `That’s ${n.toLocaleString("en-NZ")} characters. Up to 1,500 fits.`,
       dialog: "Your mess, untangled",
