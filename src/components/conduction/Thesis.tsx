@@ -13,7 +13,7 @@ export function Thesis() {
         </p>
         <nav aria-label={thesis.label} className="results">
           {thesis.results.map((r) => (
-            <a key={r.href} href={r.href} className="result">
+            <a key={r.href} href={r.href} className="result" data-show={"show" in r ? r.show : undefined}>
               <span className="result-from">{r.from}</span>
               <span className="result-text">{r.text}</span>
             </a>

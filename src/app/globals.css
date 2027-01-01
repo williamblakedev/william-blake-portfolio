@@ -3141,6 +3141,9 @@ main :is(h1, h2, h3) {
 /* ---------- What a mess comes back as (Thesis.tsx) ---------- */
 
 .results {
+  /* Above the next chapter's layer, which reaches up over the bottom of this one. */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem 1rem;

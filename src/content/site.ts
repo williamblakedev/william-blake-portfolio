@@ -201,8 +201,8 @@ export const site = {
       results: [
         { href: "#work", from: "An AI agent’s request", text: "Restart, approved" },
         { href: "#clinx", from: "A scanned lab report", text: "Platelets 148" },
-        { href: "#nerve", from: "A spinal cord exam", text: "Injury level T5" },
-        { href: "#grid", from: "A photo of a pole", text: "Split crossarm" },
+        { href: "#nerve", from: "A spinal cord exam", text: "Injury level T5", show: "T5" },
+        { href: "#grid", from: "A photo of a pole", text: "Split crossarm", show: "fault" },
       ],
     },
     nerve: {

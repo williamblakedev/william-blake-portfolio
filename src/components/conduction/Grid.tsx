@@ -7,6 +7,7 @@ import type { Pole } from "@/lib/conduction/figures";
 import type { FrameInfo } from "@/lib/conduction/engine";
 import { noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
+import { useAsked } from "./useAsked";
 
 /** The frame round the top of a pole: its corner, width and height. */
 const frame = (p: Pole) => {
@@ -33,8 +34,9 @@ export function Grid() {
     if (!f.visible || !poles.length || !scan || !tagRef.current) return;
     let reached = -1;
     for (let i = 0; i < poles.length; i++) if (poles[i].u <= f.signal + 1e-4) reached = i;
+    // -3 holds it through the journey here from a link.
     if (picked.current && picked.current.from === -2) picked.current.from = reached;
-    if (picked.current && picked.current.from !== reached) picked.current = null;
+    if (picked.current && picked.current.from !== -3 && picked.current.from !== reached) picked.current = null;
     const at = picked.current?.pole ?? reached;
     if (at === shown.current) return;
     shown.current = at;
@@ -69,6 +71,22 @@ export function Grid() {
   };
 
   const fault = poles?.findIndex((p) => p.fault) ?? -1;
+
+  const arrive = useRef(0);
+  useEffect(() => () => clearTimeout(arrive.current), []);
+  useAsked(!!poles?.length, (show) => {
+    if (show !== "fault") return;
+    const pole = fault < 0 ? 1 : fault;
+    const held = { pole, from: -3 };
+    picked.current = held;
+    shown.current = -2;
+    if (handleRef.current) handleRef.current.params.pole = pole;
+    // Once there, the check follows the signal again.
+    clearTimeout(arrive.current);
+    arrive.current = window.setTimeout(() => {
+      held.from = -2;
+    }, 3000);
+  });
 
   return (
     <section id="grid" ref={sectionRef} aria-labelledby="grid-title" data-chapter={c.org} className="dusk relative">
