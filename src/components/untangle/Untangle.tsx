@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { site } from "@/content/site";
 import { KINDS, type Answer, type Item } from "@/lib/untangle/answer";
+import { outline, read } from "@/lib/untangle/figure";
 import { glyphsIn, Knot } from "@/lib/untangle/knot";
 import type { Job } from "./Mess";
 
@@ -60,7 +61,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
         frame(open, shape, end) {
           if (sheet.current) sheet.current.style.clipPath = shape;
           d.toggleAttribute("data-lit", open > 0.9);
-          d.toggleAttribute("data-pulled", (knot.current?.pull ?? 0) > 0.05);
+          d.toggleAttribute("data-pulled", !!knot.current?.going);
           if (handle.current) handle.current.style.transform = `translate(${end.x}px, ${end.y}px)`;
         },
         straight() {
@@ -113,6 +114,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
     if (state !== "ready") return;
     const land = () => knot.current?.land(glyphsIn(said.current!, said.current!.getBoundingClientRect()));
     land();
+    if (answer?.figure) knot.current?.show(outline(answer.figure));
     handle.current?.focus({ preventScroll: true });
     wait();
     window.addEventListener("resize", land);
@@ -120,7 +122,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       clearTimeout(patience.current);
       window.removeEventListener("resize", land);
     };
-  }, [state, wait]);
+  }, [state, wait, answer]);
 
   useEffect(() => {
     if (state === "open") heading.current?.focus({ preventScroll: true });
@@ -231,6 +233,17 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
                 ),
               )}
             </div>
+            {answer?.figure ? (
+              <figure className="untangle-figure">
+                {/* Drawn from the points that were read, not from what came back. */}
+                <svg viewBox="-4 -4 108 108" aria-hidden="true">
+                  {answer.figure.strokes.map((s, n) => (
+                    <polyline key={n} pathLength={1} points={(read(s) ?? []).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} />
+                  ))}
+                </svg>
+                <figcaption>{copy.drew(answer.figure.thing)}</figcaption>
+              </figure>
+            ) : null}
           </div>
           {answer ? (
             <div ref={list} className="untangle-answer">
@@ -296,7 +309,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       </div>
       {still ? null : <canvas ref={canvas} className="untangle-knot" aria-hidden="true" />}
       <p className="untangle-status" role="status">
-        {state === "tangle" ? copy.working : state === "failed" ? copy.why[why as keyof typeof copy.why] ?? copy.why.failed : ""}
+        {state === "tangle" ? copy.working : state === "ready" && answer?.figure ? <span className="sr-only">{copy.drew(answer.figure.thing)}</span> : state === "failed" ? copy.why[why as keyof typeof copy.why] ?? copy.why.failed : ""}
       </p>
       {state === "failed" ? (
         <button type="button" className="go untangle-back cursor-pointer" onClick={() => dialog.current?.close()}>

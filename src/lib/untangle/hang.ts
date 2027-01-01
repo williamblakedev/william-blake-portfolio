@@ -3,6 +3,7 @@
 
 import { pause } from "@/lib/pause";
 import { lettersOf } from "./answer";
+import { Cord, Fibres } from "./fibres";
 import { Ball, type Hung, type Near, type Tones } from "./knot";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -11,7 +12,11 @@ const smooth = (v: number) => v * v * (3 - 2 * v);
 type One = { ball: Ball; spot: HTMLElement; seed: number; x: number; y: number; r: number; /** 0 to 1: being looked at, and being there at all. */ keen: number; here: number; turn: number; tilt: number };
 
 export class Hang {
-  private c: CanvasRenderingContext2D;
+  private fib: Fibres | null;
+  private c: CanvasRenderingContext2D | null;
+  private run = new Cord(200);
+  /** How far the page has brought them up the screen: 0 as they come in, 1 once they're well up it. */
+  private up = 0;
   private all: One[] = [];
   private k = 1;
   private W = 0;
@@ -54,7 +59,8 @@ export class Hang {
     private tones: Tones,
     private still: boolean,
   ) {
-    this.c = canvas.getContext("2d")!;
+    this.fib = Fibres.on(canvas, tones, () => this.draw());
+    this.c = this.fib ? null : canvas.getContext("2d");
     this.k = Math.min(2, window.devicePixelRatio || 1);
   }
 
@@ -155,6 +161,9 @@ export class Hang {
     // Behind the full-size one there's nothing to see.
     if ("held" in document.documentElement.dataset) return;
     this.t += dt;
+    // The line brings the thread, so the scroll winds them, and unwinds them on the way back.
+    const top = this.canvas.getBoundingClientRect().top / window.innerHeight;
+    this.up += (clamp01((0.95 - top) / 0.7) - this.up) * (1 - Math.exp(-dt * 7));
     const { near } = this;
     near.on += (near.to - near.on) * (1 - Math.exp(-dt * 7));
     near.x += (near.tx - near.x) * (1 - Math.exp(-dt * 14));
@@ -162,27 +171,50 @@ export class Hang {
     this.all.forEach((o, n) => {
       o.keen += ((n === this.keen ? 1 : 0) - o.keen) * (1 - Math.exp(-dt * 6));
       // One after another, left to right.
-      if (n !== this.taken && (this.t > n * 0.22 || o.here)) o.here = Math.min(1, o.here + dt / 1.3);
+      const wound = clamp01((this.up - n * 0.16) / 0.6);
+      if (n !== this.taken) o.here += (wound - o.here) * (1 - Math.exp(-dt * 6));
       o.turn += dt * (0.16 + 0.5 * o.keen) * (n % 2 ? -1 : 1);
     });
     this.draw();
   };
 
   private draw() {
-    const { c, k, near, t, tones } = this;
+    const { c, fib, k, near, t, tones } = this;
     const box = this.canvas.getBoundingClientRect();
     const at = { x: near.x - box.left, y: near.y - box.top, on: near.on };
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
     for (const o of this.all) {
       // It winds itself up out of loose loops.
       const r = this.radius(o) * (1 + 0.5 * (1 - smooth(o.here)) ** 2);
       o.ball.curve(t, r, o.turn, this.tilt(o), o.x, o.y);
       o.ball.place(at, r / o.ball.reach);
     }
+    if (fib) {
+      fib.clear(this.W, this.H, k);
+      this.run.clear();
+      this.cord((...p) => this.run.curve(...p));
+      fib.bundle(this.run, t, { rad: 3.5, strands: 12, alpha: 0.95 * this.lead(), seed: 9 });
+      for (const o of this.all) {
+        if (o.here < 0.01) continue;
+        const { ball } = o;
+        const there = smooth(o.here);
+        fib.bundle(ball, t, { rad: this.radius(o) * 0.105, strands: this.W < 600 ? 20 : 30, alpha: Math.min(1, there * 1.6), upto: ball.points * there, keen: o.keen, seed: o.seed });
+        fib.letters(ball, smooth(clamp01(o.here * 1.8 - 0.8)) * (0.9 + 0.3 * o.keen), Math.min(1, (o.r / ball.reach) * 1.2));
+      }
+      return;
+    }
+    if (!c) return;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, this.canvas.width, this.canvas.height);
     c.setTransform(k, 0, 0, k, 0, 0);
     c.strokeStyle = tones.thread;
-    this.cord();
+    c.lineWidth = 1.5;
+    c.globalAlpha = 0.75 * this.lead();
+    c.beginPath();
+    this.cord((x0, y0, ...p) => {
+      c.moveTo(x0, y0);
+      c.bezierCurveTo(...p);
+    });
+    c.stroke();
     for (const o of this.all) {
       if (!o.here) continue;
       const { ball } = o;
@@ -207,12 +239,8 @@ export class Hang {
   }
 
   /** The one thread: from knot to knot, slack between them, and off to the line. */
-  private cord() {
-    const { c, all, W } = this;
-    const lead = smooth(clamp01(this.still ? 1 : this.t / 1.6));
-    c.lineWidth = 1.5;
-    c.globalAlpha = 0.75 * lead;
-    c.beginPath();
+  private cord(curve: (...p: [number, number, number, number, number, number, number, number]) => void) {
+    const { all, W } = this;
     all.forEach((o, n) => {
       const next = all[n + 1];
       const { ball } = o;
@@ -223,15 +251,18 @@ export class Hang {
       const y1 = next ? (next.here ? next.ball.gy[0] : next.y) : o.y + this.H * 0.16;
       const sag = 26 + 8 * Math.sin(this.t * 0.9 + n);
       const gap = x1 - x0;
-      c.moveTo(x0, y0);
-      if (next) c.bezierCurveTo(x0 + gap * 0.35, y0 + sag, x1 - gap * 0.35, y1 + sag, x1, y1);
+      if (next) curve(x0, y0, x0 + gap * 0.35, y0 + sag, x1 - gap * 0.35, y1 + sag, x1, y1);
       // Into the line the way the line itself bends: along, then down.
-      else c.bezierCurveTo(x0 + gap * 0.55, y0 + sag * 0.5, W - 1, y0 + sag * 0.5, W - 1, y1);
+      else curve(x0, y0, x0 + gap * 0.55, y0 + sag * 0.5, W - 1, y0 + sag * 0.5, W - 1, y1);
     });
-    c.stroke();
+  }
+
+  private lead() {
+    return this.still ? 1 : smooth(clamp01(this.up * 1.8));
   }
 
   dispose() {
+    this.fib?.dispose();
     cancelAnimationFrame(this.raf);
     this.watch?.disconnect();
     this.size?.disconnect();

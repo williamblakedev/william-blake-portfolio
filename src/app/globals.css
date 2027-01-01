@@ -3715,6 +3715,41 @@ main :is(h1, h2, h3) {
   text-decoration-thickness: 2px;
 }
 
+/* The same drawing the thread made, kept beside the words it came from. */
+.untangle-figure {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.untangle-figure svg {
+  flex: none;
+  width: 7.5rem;
+  height: 7.5rem;
+  overflow: visible;
+}
+
+.untangle-figure polyline {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.untangle-figure figcaption {
+  max-width: 14ch;
+  padding-bottom: 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.untangle:not([data-state="open"]) .untangle-figure {
+  opacity: 0;
+}
+
 .untangle-gist {
   font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.5rem);
   line-height: 1;
@@ -3915,7 +3950,7 @@ main :is(h1, h2, h3) {
   }
 
   .untangle-said {
-    max-height: calc(100svh - 12rem);
+    max-height: max(9rem, calc(100svh - 22rem));
     font-size: clamp(1.2rem, 1rem + 0.55vw, 1.55rem);
   }
 
