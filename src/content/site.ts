@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/williamblakedev/william-blake-portfolio",
   cv: "/William-Blake-CV.pdf",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01" },
+  updated: { home: "2027-01-01", about: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01", work: "2027-01-01" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
@@ -50,8 +50,8 @@ export const site = {
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
       points: [
-        "Set the technical direction, managed the Supabase PostgreSQL database, and built the clinician dashboard and profile section.",
-        "Owned work through requirements, implementation, testing, go-live and support, rather than treating ship as the end.",
+        "Set the technical direction, managed the Supabase PostgreSQL database, and built much of the clinician dashboard and profile section.",
+        "Owned work from requirements through implementation and testing to the handover. Health New Zealand now runs a production version.",
         "Learned a dense clinical domain fast enough to ship tools people could trust; sat with non-technical users and iterated on awkward flows.",
         "Collaborated through design conversations, reviews and documentation; used Cursor and Claude daily with judgement about where AI helps and where it needs a human.",
       ],
@@ -65,7 +65,7 @@ export const site = {
       imageAlt: "Top Energy Outage Centre map of Northland with planned and unplanned outages",
       imagePosition: "center center",
       points: [
-        "Shipped a pole-imagery fault-detection model at 95% accuracy and recall, replacing days of manual work.",
+        "Helped build a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
         "Led practical Copilot adoption: used AI to move faster, reviewed generated code before it shipped, and shared that judgement with the team.",
       ],
@@ -182,7 +182,7 @@ export const site = {
       title: "Twenty-eight levels. No room to be roughly right.",
       body: [
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
-        "I led the five-person team that built the assessment tool now used in production at Health New Zealand, from the first sessions with clinicians through go-live and support.",
+        "I led the five-person team that built an app for it, from the first sessions with clinicians to the handover. Health New Zealand now runs a production version.",
       ],
       tool: {
         title: "The exam sheet in use",
@@ -202,7 +202,7 @@ export const site = {
       role: "Digital Systems Engineer, summer internship",
       dates: "Nov 2025 to Feb 2026",
       title: "Reading faults off a photo of a pole.",
-      body: "Top Energy runs the lines across Northland. Checking photos of its poles for faults was days of manual work, so I built a model on Azure that does it.",
+      body: "Top Energy runs the lines across Northland. Its crews found damaged poles by going out and looking, so I helped build a model that looks for the damage in photos.",
       stat: "accuracy and recall on pole-imagery fault detection",
       tryIt: "An illustration. Pick any pole to break it.",
       breakPole: "Break pole",
@@ -388,7 +388,7 @@ export const site = {
       health: {
         org: "Health New Zealand",
         role: "R&D Lead Engineer, AUT capstone",
-        body: "In my last year of study I led a team of five building the ISNCSCI Assessment Tool, which clinicians use to classify spinal cord injuries. I sat with them, learned the exam, ran the database and saw it through go-live. It’s used in production.",
+        body: "In my last year of study I led a team of five building the ISNCSCI Assessment Tool, for clinicians classifying spinal cord injuries. I sat with them, learned the exam, ran the database and saw it through to handover. Health NZ now runs a production version.",
         photo: { src: "/images/health-nz.jpg", alt: "William Blake with the Health New Zealand spinal cord injury assessment team" },
       },
       energy: {
@@ -396,7 +396,7 @@ export const site = {
         role: "Digital Systems Engineer, summer internship",
         figure: "95%",
         label: "accuracy and recall, finding faults in photos of power poles",
-        body: "Top Energy runs the power lines across Northland. I built the model on Azure and it replaced days of manual checking. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
+        body: "Top Energy runs the power lines across Northland. Crews checked poles in person, so I helped build a model on Azure that looks for damage in photos. A partner company measured it. I also built integrations across SharePoint, Entra and FME that had to keep working when the source systems were messy.",
       },
       study: {
         org: "Auckland University of Technology",
@@ -480,8 +480,8 @@ export const site = {
       sort: {
         title: "One list, not nine spreadsheets.",
         body: "I pull your scattered sheets, exports and documents into one clean database that an assistant can rely on, with a dashboard on top if you want one.",
-        proof: "I ran the database and built the dashboard for an assessment tool in production at Health New Zealand.",
-        links: [{ label: "See that project", href: "/#nerve" }],
+        proof: "I ran the database and built much of the dashboard for an assessment tool. Health New Zealand now runs a production version.",
+        links: [{ label: "See that project", href: "/work/health-nz" }],
         example: { before: ["Smith Building Ltd", "SMITH BLDG", "smith building (new)"], after: "Smith Building", then: "One customer. Every job, invoice and phone number in one place." },
       },
       read: {
@@ -497,8 +497,8 @@ export const site = {
       run: {
         title: "Do the boring part overnight.",
         body: "Matching orders, chasing invoices, writing the weekly report: I connect the systems that don’t talk to each other. The work is waiting for your yes in the morning, with anything odd set aside.",
-        proof: "At Top Energy, a model I built replaced days of checking photos of power poles by hand.",
-        links: [{ label: "See the poles", href: "/#grid" }],
+        proof: "At Top Energy I built integrations across SharePoint, Entra and FME that had to keep working when the data was messy.",
+        links: [{ label: "See that work", href: "/work/top-energy" }],
         example: {
           rows: [
             { at: "2:00", did: "Orders matched to stock" },

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { site } from "@/content/site";
 
 function When({ role, dates }: { role: string; dates: string }) {
@@ -34,7 +35,12 @@ export function Path() {
             <h2 className={`${name} text-[clamp(2.1rem,1.3rem+2.5vw,3.9rem)]`}>{health.org}</h2>
             <When role={health.role} dates={dates(health.org)} />
           </div>
-          <p className={`past-line ${body}`}>{health.body}</p>
+          <div className="past-line">
+            <p className={body}>{health.body}</p>
+            <Link href="/work/health-nz" className="link mt-3 inline-flex min-h-11 items-center text-[1.0625rem]">
+              How we built it
+            </Link>
+          </div>
         </div>
       </article>
 
@@ -45,6 +51,9 @@ export function Path() {
           <h2 className="org !text-[1.5rem]">{energy.org}</h2>
           <When role={energy.role} dates={dates(energy.org)} />
           <p className={`mt-5 ${body}`}>{energy.body}</p>
+          <Link href="/work/top-energy" className="link mt-3 inline-flex min-h-11 items-center text-[1.0625rem]">
+            How it was trained
+          </Link>
         </div>
         <div className="order-1">
           <p className="display path-figure">{energy.figure}</p>

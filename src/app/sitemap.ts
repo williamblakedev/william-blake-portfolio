@@ -31,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    { url: `${site.url}/work/health-nz`, lastModified: site.updated.work, images: [`${site.url}/images/health-nz.jpg`] },
+    { url: `${site.url}/work/top-energy`, lastModified: site.updated.work },
     { url: `${site.url}/isncsci`, lastModified: site.updated.isncsci },
     { url: `${site.url}/clinx`, lastModified: site.updated.clinx },
     { url: `${site.url}/writing`, lastModified: posts[0].published },
