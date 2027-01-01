@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Anchors } from "@/lib/conduction/figures";
 import type { FrameInfo, StageHandle, StageKind } from "@/lib/conduction/engine";
-import { hasCanvas, leaveCanvas, takeCanvas } from "@/lib/conduction/canvas";
+import { hasCanvas, leaveCanvas, open, takeCanvas } from "@/lib/conduction/canvas";
+import { pause } from "@/lib/pause";
 
 /** Resolves once the page has painted, or straight away if it already has. */
 function painted() {
@@ -79,12 +80,16 @@ export function ConductionRoot({ children }: { children: React.ReactNode }) {
       Promise.all([import("@/lib/conduction/engine"), import("@/lib/conduction/light"), painted(), settled()])
         .then(async ([{ Engine }, { Light }]) => {
           if (cancelled) return;
-          const lit = reduced ? null : new Light();
-          light = lit;
           const first = !hasCanvas();
           canvas = takeCanvas();
           canvas.addEventListener("webglcontextlost", onLost);
           holder.append(canvas);
+          // Opening WebGL, then setting it up: each long enough on a phone to need its own turn.
+          open(canvas);
+          await pause();
+          if (cancelled) return;
+          const lit = reduced ? null : new Light();
+          light = lit;
           const started = new Engine(canvas, handles, line, reduced, lit);
           engine = started;
           await started.start();

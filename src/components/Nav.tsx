@@ -37,7 +37,8 @@ export function Nav() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    // A frame later: asking while the page is starting makes the browser lay it all out early.
+    const first = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // Wayfinding: name the chapter whose section crosses the middle of the screen.
@@ -53,6 +54,7 @@ export function Nav() {
     );
     chapters.forEach((c) => io.observe(c));
     return () => {
+      cancelAnimationFrame(first);
       window.removeEventListener("scroll", onScroll);
       io.disconnect();
     };

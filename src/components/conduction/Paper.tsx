@@ -6,6 +6,15 @@ import { Rail } from "./Rail";
 /** The line of light opens out into a sheet of paper, and closes back into the line below it. */
 export function Paper({ id, labelledBy, kind, className = "", children }: { id: string; labelledBy: string; kind: "clinx" | "paper"; className?: string; children: React.ReactNode }) {
   const core = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLElement>(null);
+
+  // The canvas only draws the sheet near the screen. Further off it keeps its own paper, so anything reading the page sees dark ink on paper, not on black.
+  useEffect(() => {
+    const el = sheet.current!;
+    const io = new IntersectionObserver((entries) => el.toggleAttribute("data-near", entries[entries.length - 1].isIntersecting), { rootMargin: "50% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // The nav turns to paper while there's paper under it.
   useEffect(() => {
@@ -26,7 +35,7 @@ export function Paper({ id, labelledBy, kind, className = "", children }: { id: 
   }, []);
 
   return (
-    <section id={id} aria-labelledby={labelledBy} className={`paper relative ${className}`}>
+    <section ref={sheet} id={id} aria-labelledby={labelledBy} className={`paper relative ${className}`}>
       <div data-sheet="" className="paper-sheet" />
       <Rail kind={kind} />
       <div ref={core} className="paper-core" aria-hidden="true" />

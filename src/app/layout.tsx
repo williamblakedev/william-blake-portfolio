@@ -21,13 +21,22 @@ const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
   axes: ["opsz"],
-  style: ["normal", "italic"],
 });
 
-// Instrument readouts only.
+// Its italic, for a few lines and for emphasis in posts. Apart, so pages without any don't wait for it.
+const newsreaderItalic = Newsreader({
+  variable: "--font-newsreader-italic",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  style: "italic",
+  preload: false,
+});
+
+// Code only, so only pages with code fetch it.
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  preload: false,
 });
 
 const title = `${site.name} — ${site.title}, Auckland`;
@@ -121,7 +130,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-NZ"
       data-scroll-behavior="smooth"
-      className={`${archivo.variable} ${newsreader.variable} ${jetbrains.variable} h-full`}
+      className={`${archivo.variable} ${newsreader.variable} ${newsreaderItalic.variable} ${jetbrains.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-bg text-ink">

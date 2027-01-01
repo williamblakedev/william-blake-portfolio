@@ -32,11 +32,13 @@ export function Knots({ busy, onTake }: { /** The one being untangled, or -1. */
         close.disconnect();
         const style = getComputedStyle(el);
         void import("./Untangle");
-        void Promise.all([import("@/lib/untangle/hang"), document.fonts.load(`20px ${style.fontFamily}`, "a").catch(() => {})]).then(([{ Hang }]) => {
+        void Promise.all([import("@/lib/untangle/hang"), document.fonts.load(`20px ${style.fontFamily}`, "a").catch(() => {})]).then(async ([{ Hang }]) => {
           if (gone) return;
           const light = style.getPropertyValue("--ink");
           const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          hang.current = new Hang(el, spots.current as HTMLElement[], messes.map((m) => m.mess), { light, dark: light, thread: style.getPropertyValue("--signal") }, still);
+          const made = await Hang.make(el, spots.current as HTMLElement[], messes.map((m) => m.mess), { light, dark: light, thread: style.getPropertyValue("--signal") }, still, () => gone);
+          if (!made) return;
+          hang.current = made;
           setDrawn(true);
         }, () => {});
       },
