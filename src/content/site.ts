@@ -5,7 +5,7 @@ export const site = {
   location: "Auckland, New Zealand",
   url: "https://williamblake.dev",
   email: "william.blake021@gmail.com",
-  linkedin: "https://www.linkedin.com/in/williamblake-dev",
+  linkedin: "https://www.linkedin.com/in/williamblakedev",
   githubProfile: "https://github.com/williamblakedev",
   huggingFace: "https://huggingface.co/williamblakedev",
   devTo: "https://dev.to/williamblakedev",
@@ -379,7 +379,7 @@ export const site = {
             "Email is the fastest way to reach me: william.blake021@gmail.com. You can also message me on LinkedIn. Tell me what you’re working on and we can talk about how I can help.",
           links: [
             { label: "Email", href: "mailto:william.blake021@gmail.com" },
-            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblake-dev", me: true },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/williamblakedev", me: true },
           ],
         },
       ],
@@ -505,9 +505,9 @@ export const site = {
     more: { "Health New Zealand": "/work/health-nz", "Top Energy": "/work/top-energy" } as Record<string, string>,
   },
   services: {
-    title: ["Hand over the job.", "Keep the yes."],
+    title: ["AI assistants for New Zealand small businesses."],
     intro:
-      "I build AI assistants for small teams, as freelance projects. They work in the tools you already have, do the part you’d rather not, and change nothing until you approve it.",
+      "Hand over the job. Keep the yes. I build AI assistants for small teams, as freelance projects. They work in the tools you already have, do the part you’d rather not, and change nothing until you approve it.",
     note: "The examples below are made up. The evidence beside each one is real.",
     offers: {
       ask: {
@@ -694,6 +694,7 @@ export const site = {
   // Root-relative so the links also work from /services.
   nav: [
     { label: "Work", href: "/#work" },
+    { label: "Freelance", href: "/services" },
     { label: "Writing", href: "/writing" },
     { label: "Background", href: "/#background" },
     { label: "Contact", href: "/#contact" },
@@ -704,7 +705,7 @@ export type Site = typeof site;
 
 // Accounts that are William's: linked with rel="me" and listed as sameAs in the Person data.
 export const profiles = [
-  { label: "LinkedIn", handle: "williamblake-dev", href: site.linkedin },
+  { label: "LinkedIn", handle: site.handle, href: site.linkedin },
   { label: "GitHub", handle: site.handle, href: site.githubProfile },
   { label: "Hugging Face", handle: site.handle, href: site.huggingFace },
   { label: "DEV", handle: site.handle, href: site.devTo },
