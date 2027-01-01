@@ -30,7 +30,7 @@ It never sees the name of the test or a normal range. That's deliberate. A resul
 
 ## Where the data came from
 
-Real lab reports are private, so I made my own data: [97,500 numbers on 6,500 invented clinic pages](https://huggingface.co/datasets/williamblakedev/misread-clinical-numbers), damaged to look like poor scans and read by [Tesseract](https://github.com/tesseract-ocr/tesseract) 5.4.0. In 5,285 of them, OCR returned a valid-looking number that isn't the one on the page.
+The data is made up, so there's nobody's health information in it: [97,500 numbers on 6,500 invented clinic pages](https://huggingface.co/datasets/williamblakedev/misread-clinical-numbers), damaged to look like poor scans and read by [Tesseract](https://github.com/tesseract-ocr/tesseract) 5.4.0. In 5,285 of them, OCR returned a valid-looking number that isn't the one on the page.
 
 Two test sets were locked before training and scored once. One has new pages in the same style. The other uses five fonts and two kinds of damage, fax and photocopy, that appear nowhere else.
 
@@ -44,7 +44,9 @@ Two test sets were locked before training and scored once. One has new pages in 
 | Caught by checking as many with Tesseract's confidence | 29.6% | 51.9% |
 | Lost decimal points caught | 347 of 352 | 193 of 447 |
 
-On unfamiliar scans it still beats OCR's own confidence by a fair way. It also misses more than half of the lost decimal points, which are the mistakes I care about most. Heavy photocopying can erase the point, and then there's nothing left to see.
+On unfamiliar scans it still beats OCR's own confidence by a fair way. It also misses more than half of the lost decimal points, which can change a value by ten times or more. Heavy photocopying can erase the point, and then there's nothing left to see.
+
+Tesseract's confidence isn't the best free option, either. Running Tesseract twice and comparing did better. On unfamiliar scans its average precision, which sums up how well the real mistakes rank above the false alarms, was 0.538. Confidence alone got 0.492, and this model got 0.826.
 
 There's a more sensitive setting. It catches 89% on the unfamiliar set, but flags 35.7% of readings to do it, and about half of those flags are wrong.
 
@@ -73,5 +75,5 @@ It trained on a CPU in 36 minutes, so you don't need special hardware to have a 
 - Ask a checker how well an answer fits, not only what it would have said.
 - Don't show it the answer, or it may learn to agree.
 - Lock a test set that looks different from your training data, and quote that result next to the good one.
-- Compare against the free option. Here that was the confidence score OCR already gives you.
+- Compare against the free options. Here those were OCR's own confidence, and running it twice.
 - Count the mistakes that matter separately. An overall 76% would have hidden 193 of 447.

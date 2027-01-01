@@ -22,6 +22,7 @@ const markdown = new Marked({
       if (lang !== "steps") return false;
       const steps = text.split("\n").filter(Boolean).map((line) => {
         const at = line.indexOf(": ");
+        if (at < 1) throw new Error(`a steps line needs "Name: what happens there", not "${line}"`);
         return `<li><strong>${escape(curl(line.slice(0, at)))}</strong> ${escape(curl(line.slice(at + 2)))}</li>`;
       });
       return `<ol class="steps">${steps.join("")}</ol>\n`;

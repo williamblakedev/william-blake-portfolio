@@ -70,7 +70,7 @@ export const site = {
       points: [
         "Helped build a model that finds faults in photos of power poles, measured at 95% accuracy and recall by a partner company.",
         "Delivered integrations across SharePoint, Entra and FME that had to keep working when source systems were messy.",
-        "Led practical Copilot adoption: used AI to move faster, reviewed generated code before it shipped, and shared that judgement with the team.",
+        "Supported the company’s Copilot rollout with guides on safe, effective use.",
       ],
     },
     {
