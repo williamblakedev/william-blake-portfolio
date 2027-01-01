@@ -3151,6 +3151,12 @@ main :is(h1, h2, h3) {
   margin-right: 1.5rem;
 }
 
+/* Landed on from the hero, with what led up to it still in view. */
+#platelets,
+#ask {
+  scroll-margin-top: 38vh;
+}
+
 .result {
   display: block;
   min-height: 44px;

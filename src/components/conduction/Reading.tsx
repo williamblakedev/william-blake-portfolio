@@ -53,6 +53,8 @@ export function Reading() {
                   picks.current[i] = el;
                 }}
                 type="button"
+                // The hero names this row, and links to it.
+                id={r.test === "Platelets" ? "platelets" : undefined}
                 className="report-pick"
                 aria-pressed={bad === i}
                 style={{ top: `${(r.y / 830) * 100}%` }}

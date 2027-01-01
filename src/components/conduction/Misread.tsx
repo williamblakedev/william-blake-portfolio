@@ -100,7 +100,7 @@ export function Misread() {
   // Read out once it settles, not on every change along the way.
   useEffect(() => {
     if (!said) return;
-    const text = `${said.text ? `${c.reads} ${said.text}, ${percent(said.sure)} ${wrong ? c.wrong : c.right}` : c.nothing} ${c.pageSaid} ${said.page}.`;
+    const text = `${wrong && !said.byHand ? `${c.shown} ` : ""}${said.text ? `${c.reads} ${said.text}, ${percent(said.sure)} ${wrong ? c.wrong : c.right}` : c.nothing} ${c.pageSaid} ${said.page}.`;
     const timer = window.setTimeout(() => setAloud(text), 700);
     return () => clearTimeout(timer);
   }, [said, wrong, c]);
