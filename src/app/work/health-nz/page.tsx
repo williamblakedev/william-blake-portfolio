@@ -6,7 +6,7 @@ import { healthNz as c } from "@/content/work";
 import { site } from "@/content/site";
 
 const description =
-  "How a team of five AUT students, led by William Blake, took Health New Zealand’s spinal cord exams off paper: what was slow, how the app works, and what was hard.";
+  "How a team of five AUT students, led by William Blake, built Health New Zealand an app for its paper spinal cord exams: what was slow, how it works and what was hard.";
 
 export const metadata = meta(c, `Health New Zealand spinal cord exam app — ${site.name}`, description);
 

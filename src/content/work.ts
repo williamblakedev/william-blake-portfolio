@@ -50,7 +50,7 @@ export const healthNz = {
     title: "How it works",
     items: [
       { title: "The sums aren’t ours.", body: "The totals and the grade come from isncsci, an open-source library built for this exam. We didn’t write our own version of rules a clinician relies on." },
-      { title: "Finished means finished.", body: "An exam can be saved as a draft and picked up later. Once it’s final it’s locked, and every save along the way is kept as a version." },
+      { title: "Finished means finished.", body: "An exam can be saved as a draft and picked up later. Once it’s final it’s locked. Every save is numbered, with who made it and when." },
       { title: "Someone did that.", body: "In May I moved saving and registering patients off the browser and onto the server, where each change is logged with who made it." },
       { title: "No real patients.", body: "Everything we built and tested ran on made-up data. Ours was a proof of concept, handed over with notes on what it needed before real use." },
     ],
