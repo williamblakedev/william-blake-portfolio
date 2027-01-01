@@ -104,7 +104,9 @@ async function sculpt(client: Anthropic, mess: string, signal: AbortSignal, send
       for (; sent < wires.length; sent++) send({ wire: wires[sent] });
     }
     return (await stream.finalMessage()).stop_reason === "end_turn" && sent > 2;
-  } catch {
+  } catch (e) {
+    // The kind of error only, as the route does.
+    if (!signal.aborted) console.error("sculpt:", e instanceof Error ? e.name : "unknown", (e as { status?: number }).status ?? "");
     return false;
   }
 }
