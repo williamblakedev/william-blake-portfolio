@@ -3,6 +3,7 @@ import { Clinx } from "@/components/conduction/Clinx";
 import { Contact } from "@/components/conduction/Contact";
 import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
+import { Offer } from "@/components/conduction/Offer";
 import { LatestWriting } from "@/components/conduction/LatestWriting";
 import { MoreWork } from "@/components/conduction/MoreWork";
 import { Nerve } from "@/components/conduction/Nerve";
@@ -12,7 +13,6 @@ import { Systems } from "@/components/conduction/Systems";
 import { Thesis } from "@/components/conduction/Thesis";
 import { Tool } from "@/components/conduction/Tool";
 import { Brief } from "@/components/journey/Brief";
-import { Ticker } from "@/components/journey/Ticker";
 import "@/components/journey/journey.css";
 import { personId, site } from "@/content/site";
 
@@ -61,9 +61,10 @@ export default function Home() {
       />
       <main id="main">
         <Hero />
+        <Offer />
         <Thesis />
-        <Clinx />
         <Systems />
+        <Clinx />
         <Nerve />
         <Tool />
         <Grid />
@@ -74,7 +75,6 @@ export default function Home() {
         <Brief />
         <Contact />
       </main>
-      <Ticker />
     </ConductionRoot>
   );
 }

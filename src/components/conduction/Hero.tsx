@@ -4,7 +4,6 @@ import { useState } from "react";
 import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
-import { Slip } from "../journey/Slip";
 import { useStage } from "./Root";
 
 export function Hero() {
@@ -24,10 +23,10 @@ export function Hero() {
       ref={elRef}
       aria-labelledby="hero-name"
       data-break={state}
-      className="hero relative min-h-[640px] overflow-hidden"
-      style={{ minHeight: "max(100svh, 640px)" }}
+      className="relative min-h-[640px] overflow-hidden"
+      style={{ height: "100svh" }}
     >
-      <div className="col-wide hero-col relative">
+      <div className="col-wide relative h-full">
         <div className="hero-head display-name enter" style={{ "--d": "320ms" } as React.CSSProperties}>
           <h1 id="hero-name">
             <span className="hero-kicker">
@@ -48,13 +47,11 @@ export function Hero() {
           {hero.say} <span>{hero.now}</span>
         </p>
 
-        <Slip />
-
         <div
-          className="hero-foot enter absolute left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
+          className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
           style={{ "--d": "1100ms" } as React.CSSProperties}
         >
-          <a href="#clinx" className="hero-go group">
+          <a href="#mess" className="hero-go group">
             Follow the line
             <span className="hero-go-line" aria-hidden="true" />
           </a>

@@ -7,6 +7,7 @@ import { KINDS, type Answer, type Item } from "@/lib/untangle/answer";
 import type { Line } from "@/lib/untangle/ask";
 import { glyphsIn, Knot } from "@/lib/untangle/knot";
 import { flat, type Label, type Piece, type Wire } from "@/lib/untangle/sculpture";
+import { carry } from "../journey/store";
 import type { Job } from "./Mess";
 
 /** Long enough to see the knot form, even when the answer is already here. */
@@ -164,6 +165,11 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
       delete root.dataset.held;
     };
   }, [job, still]);
+
+  // Whatever is sorted here goes on down the page with them.
+  useEffect(() => {
+    if (answer) carry(job.mess, answer, !!job.saved, piece ?? null);
+  }, [job, answer, piece]);
 
   const patience = useRef(0);
   const ready = useRef(0);
@@ -358,6 +364,7 @@ export function Untangle({ job, onShown, onClose }: { job: Job; onShown: () => v
               ))}
               <p className="untangle-check">
                 {answer.items.length ? copy.checked(answer.items.length, answer.dropped) : null} {job.saved ? copy.saved : null}
+                {answer.items.length ? ` ${site.conduction.journey.carried}` : null}
               </p>
               <div className="untangle-next">
                 <a href="#contact" className="go" onClick={() => dialog.current?.close()}>

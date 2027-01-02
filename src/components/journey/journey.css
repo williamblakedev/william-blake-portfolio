@@ -1,97 +1,5 @@
-/* One message, carried from the first screen to the last. */
+/* One message, untangled at the top and carried down the page. */
 
-/* ---------- The first screen ---------- */
-
-.hero-col {
-  min-height: inherit;
-}
-
-.hero-foot {
-  bottom: 2.5svh;
-}
-
-.slip {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: calc(2.5svh + 6.25rem);
-}
-
-.slip-sheet {
-  position: relative;
-  padding: 0.85rem 1rem 0.7rem;
-  background: #f1ebdf;
-  color: #17130e;
-  box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.85);
-}
-
-.slip-label {
-  display: block;
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 650;
-  color: #6b6355;
-}
-
-.slip-box {
-  display: block;
-  width: 100%;
-  max-height: 11.5rem;
-  margin-top: 0.35rem;
-  resize: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 1rem;
-  line-height: 1.42;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.slip-box:focus-visible {
-  outline-color: #b63f05;
-}
-
-.slip[data-status="reading"] .slip-sheet::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--signal);
-  transform-origin: left;
-  animation: reading 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
-}
-
-@keyframes reading {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(0.92);
-  }
-}
-
-.slip-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 1.75rem;
-  margin-top: 0.35rem;
-}
-
-.slip-row .go {
-  font-size: 1.35rem;
-}
-
-.slip-mine {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.1rem;
-}
-
-.slip-mine button,
 .brief-choice button {
   min-height: 2.75rem;
   cursor: pointer;
@@ -106,180 +14,9 @@
   text-decoration-skip-ink: none;
 }
 
-.slip-mine button[aria-pressed="true"],
 .brief-choice button[aria-pressed="true"] {
   color: var(--ink);
   text-decoration-color: var(--signal);
-}
-
-.slip-note {
-  min-height: 1.35em;
-  font-size: 0.9rem;
-  line-height: 1.35;
-  color: var(--ink-2);
-}
-
-.flying {
-  position: fixed;
-  z-index: 60;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-@media (max-width: 899px) {
-  .hero .hero-head {
-    top: 6.9rem;
-    font-size: clamp(2.1rem, 11vw, 4rem);
-  }
-
-  .hero .hero-say {
-    top: calc(6.9rem + clamp(2.1rem, 11vw, 4rem) * 2.52 + 0.8rem);
-    max-width: 27ch;
-    font-size: 1.1rem;
-  }
-
-  .hero .hero-say span {
-    display: none;
-  }
-
-  /* The words take the top of the screen, so the foot has room for one line only. */
-  .hero .hero-foot {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.5rem;
-    bottom: 0.25rem;
-  }
-
-  .slip {
-    bottom: 3.5rem;
-  }
-
-  /* Room for all of it: the hero grows on a short phone. */
-  .hero .hero-col {
-    min-height: max(100svh, 47rem);
-  }
-
-  .slip-box {
-    max-height: 17rem;
-    font-size: 1rem;
-  }
-
-  .hero .hero-foot .snap {
-    white-space: nowrap;
-  }
-}
-
-@media (min-width: 900px) {
-  .hero .hero-head {
-    top: 14.5%;
-    font-size: min(var(--name-size) * 0.68, 14.5vh);
-  }
-
-  .hero .hero-say {
-    top: 22%;
-  }
-
-  .slip {
-    right: auto;
-    width: min(calc(var(--line-x) - var(--cx0) - 7rem), 58rem);
-  }
-
-  .slip-sheet {
-    padding: 1.1rem 1.4rem 1rem;
-  }
-
-  .slip-box {
-    font-size: clamp(1.125rem, 2vh, 1.5rem);
-    max-height: 22svh;
-  }
-
-  .hero .hero-col {
-    min-height: max(100svh, 45rem);
-  }
-}
-
-/* ---------- The words on the line ---------- */
-
-.ticker {
-  position: fixed;
-  z-index: 20;
-  top: 16svh;
-  height: 62svh;
-  left: calc(var(--line-x) + 9px);
-  width: 1.5rem;
-  overflow: clip;
-  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-  transition:
-    opacity 0.35s ease,
-    left 0.6s var(--glide),
-    visibility 0.35s;
-}
-
-.ticker[data-off] {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.ticker-strip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 1.25rem;
-  line-height: 1.5rem;
-  color: var(--ink-2);
-  text-shadow:
-    0 0 3px var(--bg),
-    0 0 3px var(--bg),
-    0 1px 2px var(--bg);
-  will-change: transform;
-}
-
-.ticker-mark {
-  color: var(--signal);
-}
-
-.ticker-mark[data-choice="yes"] {
-  background: var(--signal);
-  color: var(--bg);
-  text-shadow: none;
-}
-
-.ticker-mark[data-choice="no"] {
-  color: var(--ink-3);
-  text-decoration: line-through;
-  text-decoration-color: var(--signal);
-  text-decoration-thickness: 2px;
-}
-
-.ticker-said {
-  color: var(--signal);
-}
-
-@media (min-width: 900px) {
-  .ticker[data-edge] {
-    left: calc(var(--vw) - 2.1rem);
-  }
-}
-
-@media (max-width: 899px) {
-  .ticker {
-    left: calc(var(--vw) - 16px - 1.35rem);
-    width: 1.1rem;
-  }
-
-  .ticker-strip {
-    font-size: 0.9375rem;
-    line-height: 1.1rem;
-  }
-
-  /* Room for the words beside the panel. */
-  #work .stage-dock {
-    margin-inline: var(--gut) calc(var(--gut) + 20px);
-    width: auto;
-  }
 }
 
 /* ---------- The trace, on Clinx's paper ---------- */
@@ -287,8 +24,8 @@
 .trace {
   position: relative;
   margin-inline: var(--gut);
-  margin-top: 6vh;
-  margin-bottom: 12vh;
+  margin-top: 16vh;
+  margin-bottom: 4vh;
   scroll-margin-top: 5rem;
 }
 
@@ -312,6 +49,7 @@
 }
 
 .trace-sheet {
+  position: relative;
   padding: 1.25rem 1.4rem;
   background: #fbf8f1;
   box-shadow: 0 24px 50px -30px rgba(40, 24, 8, 0.55);
@@ -321,6 +59,30 @@
   font-size: 1.25rem;
   line-height: 1.75;
   color: var(--ink);
+}
+
+.trace-sheet .w {
+  position: relative;
+  display: inline-block;
+}
+
+/* Until the words are down, there's nothing to mark or point at. */
+.trace:not([data-landed]) .trace-sheet {
+  overflow: visible;
+}
+
+.trace:not([data-landed]) .trace-sheet mark {
+  background: transparent;
+  border-color: transparent;
+}
+
+.trace-list,
+.trace-wires {
+  transition: opacity 0.35s ease;
+}
+
+.trace:not([data-landed]):not(:focus-within) :is(.trace-list, .trace-wires) {
+  opacity: 0;
 }
 
 .trace-sheet mark {
@@ -399,7 +161,7 @@
   stroke-dashoffset: 1;
 }
 
-.trace[data-seen] .trace-wires path {
+.trace[data-landed] .trace-wires path {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.9s ease;
 }
@@ -409,7 +171,7 @@
   stroke-opacity: 1;
 }
 
-.trace[data-seen] .trace-wires path.is-on {
+.trace[data-landed] .trace-wires path.is-on {
   animation: wire 0.55s ease both;
 }
 
@@ -484,13 +246,14 @@
   }
 }
 
-/* ---------- The brief ---------- */
+/* ---------- The brief: one screen ---------- */
 
 .brief > header h2 {
-  max-width: 20ch;
-  margin-top: 0.75rem;
-  font-size: clamp(2.1rem, 1rem + 4vw, 5.2rem);
-  line-height: 0.98;
+  max-width: 30ch;
+  margin-top: 0.5rem;
+  font-size: clamp(1.6rem, 0.9rem + 2vw, 3rem);
+  line-height: 1.02;
+  text-wrap: balance;
   color: var(--ink);
 }
 
@@ -502,19 +265,19 @@
 
 .brief-cols {
   display: grid;
-  gap: 0 3rem;
-  margin-top: 2rem;
+  gap: 0 2.5rem;
+  margin-top: 0.75rem;
 }
 
 .brief-group li {
-  padding-block: 0.7rem;
+  padding-block: 0.4rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .brief-item {
   display: block;
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 640;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -524,7 +287,7 @@
 .brief-quote {
   display: block;
   margin-top: 0.2rem;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--ink-2);
 }
@@ -556,47 +319,44 @@ li[data-choice="yes"] .brief-item {
   color: var(--signal);
 }
 
-.brief aside figure svg {
-  display: block;
-  width: 100%;
-  max-width: 22rem;
-  aspect-ratio: 1;
-  margin-top: 1rem;
-  fill: none;
-  overflow: visible;
+.brief-group h3 {
+  margin-top: 0.9rem;
 }
 
-.brief aside polyline {
+.brief figure svg {
+  display: block;
+  width: 100%;
+  max-width: 19rem;
+  aspect-ratio: 1;
+  margin-top: 0.5rem;
+  fill: none;
+  overflow: visible;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.brief polyline {
   stroke: var(--ink);
-  stroke-width: 0.55;
+  stroke-width: 0.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.brief aside polyline.is-hot {
+.brief polyline.is-hot {
   stroke: var(--signal);
-  stroke-width: 1;
+  stroke-width: 1.1;
 }
 
-.brief aside figcaption {
-  font-size: 1rem;
+.brief figcaption {
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--ink-2);
 }
 
-.brief aside figcaption strong {
+.brief figcaption strong {
   display: block;
   font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 1.1875rem;
   color: var(--ink);
-}
-
-.brief-sent p {
-  margin-top: 0.6rem;
-  white-space: pre-wrap;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--ink-2);
 }
 
 .brief-end {
@@ -605,51 +365,110 @@ li[data-choice="yes"] .brief-item {
   align-items: center;
   column-gap: 2.5rem;
   row-gap: 0.25rem;
-  margin-top: 2.5rem;
+  margin-top: 1.25rem;
 }
 
 .brief-end .go {
-  font-size: clamp(1.8rem, 1.2rem + 2vw, 3.2rem);
+  font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.5rem);
 }
 
 .brief-note {
   flex-basis: 100%;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   color: var(--ink-2);
 }
 
 @media (min-width: 900px) {
-  /* The line runs down the sheet, and the headline stays this side of it. */
+  /* The line runs down the sheet: words to its left, the wire piece past it. */
   .brief > header h2 {
     max-width: calc(var(--line-x) - var(--cx0) - 3rem);
-    font-size: clamp(2.1rem, 0.8rem + 3.2vw, 4.6rem);
   }
 
   .brief-cols {
     grid-template-columns: calc((var(--line-x) - var(--cx0)) * 0.5 - 1.5rem) calc((var(--line-x) - var(--cx0)) * 0.5 - 4rem) 1fr;
-    grid-template-rows: auto 1fr;
     align-items: start;
   }
 
-  .brief-end {
-    grid-area: 2 / 1 / 3 / 3;
-  }
-
-  .brief aside {
-    grid-area: 1 / 3 / 3 / 4;
+  .brief figure {
+    grid-column: 3;
     padding-left: 2.5rem;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .trace[data-seen] .trace-wires path {
-    transition: none;
-    animation: none;
+@media (max-width: 899px) {
+  .brief {
+    padding-right: 10px;
+  }
+
+  .brief-group h3 {
+    margin-top: 0.6rem;
+  }
+
+  .brief-group li {
+    padding-block: 0.25rem;
+  }
+
+  .brief-item {
+    font-size: 0.9375rem;
+  }
+
+  /* The words they came from are just above, in the trace and in the email. */
+  .brief-quote {
+    display: none;
+  }
+
+  .brief figure {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .brief figure svg {
+    flex: none;
+    width: 5.5rem;
+    margin: 0;
+  }
+
+  .brief-end {
+    column-gap: 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* A line to itself, with the underline only as long as the words. */
+  .brief-end .go {
+    margin-right: 30%;
+  }
+
+  .brief-end .way {
+    font-size: 1rem;
+  }
+
+  .brief figcaption {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .brief-choice {
+    column-gap: 1rem;
   }
 }
 
 @media print {
-  .ticker {
-    display: none;
+  .trace-sheet .w {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .trace :is(.trace-list) {
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace[data-landed] .trace-wires path {
+    transition: none;
+    animation: none;
   }
 }

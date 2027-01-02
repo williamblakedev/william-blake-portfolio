@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { KINDS } from "@/lib/untangle/answer";
-import { quoteOf, useJourney } from "./store";
+import { quoteOf, useJourney, type Journey } from "./store";
 
 /** The message cut wherever a source starts or ends. */
 function pieces(mess: string, items: readonly { from: number; to: number }[]) {
@@ -11,31 +11,111 @@ function pieces(mess: string, items: readonly { from: number; to: number }[]) {
   return cuts.slice(0, -1).map((from, n) => ({ text: mess.slice(from, cuts[n + 1]), of: items.flatMap((i, at) => (i.from <= from && i.to >= cuts[n + 1] ? [at] : [])) }));
 }
 
-/** The sorted lines, each drawn back to the words it came from. On paper, under Clinx: the same rule, on your message. */
+/** Each word on its own, so it can be moved. The spaces stay as they were. */
+const words = (text: string) => text.split(/(\s+)/).map((part, n) => (n % 2 || !part ? part : <span key={n} className="w">{part}</span>));
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (v: number) => v * v * (3 - 2 * v);
+/** The size of the writing while it's on the line, and how strictly the rows take turns. */
+const SMALL = 0.8;
+const OVERLAP = 2.5;
+
 export function Trace() {
-  const { journey: copy, mess: words } = site.conduction;
   const j = useJourney();
+  // A new message starts over.
+  return j ? <Traced key={j.mess} j={j} /> : null;
+}
+
+/** The message comes off the line onto paper as you scroll to it, then each sorted line is drawn back to its words. */
+function Traced({ j }: { j: Journey }) {
+  const { journey: copy, mess: sorter } = site.conduction;
   const { items } = j.answer;
-  const [picked, setPicked] = useState(0);
+  const groups = useMemo(() => KINDS.map((kind) => ({ kind, items: items.map((item, at) => ({ item, at })).filter((x) => x.item.kind === kind) })).filter((g) => g.items.length), [items]);
+  const order = useMemo(() => groups.flatMap((g) => g.items.map((x) => x.at)), [groups]);
+  const [picked, setPicked] = useState(order[0] ?? 0);
   /** Whether someone has picked a line. Until then they take turns. */
   const [mine, setMine] = useState(false);
-  const [seen, setSeen] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [wires, setWires] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const said = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
-  const groups = useMemo(() => KINDS.map((kind) => ({ kind, items: items.map((item, at) => ({ item, at })).filter((x) => x.item.kind === kind) })).filter((g) => g.items.length), [items]);
-  const order = useMemo(() => groups.flatMap((g) => g.items.map((x) => x.at)), [groups]);
+  // The flight: where the scroll is, is where the words are. Backwards puts them back on the line.
+  useEffect(() => {
+    const sheet = said.current!;
+    const rail = document.getElementById("line-ref");
+    const all = [...sheet.querySelectorAll<HTMLElement>(".w")];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const now = requestAnimationFrame(() => setLanded(true));
+      return () => cancelAnimationFrame(now);
+    }
+    let frame = 0;
+    // Where every word sits on the paper. Read once, as asking on every frame is slow on a weak machine.
+    let words: { el: HTMLElement; row: number; x: number; y: number; start: number }[] = [];
+    let rows = 1;
+    let edge = { left: 0, top: 0 };
+    const measure = () => {
+      edge = { left: sheet.clientLeft, top: sheet.clientTop };
+      const tops = [...new Set(all.map((w) => w.offsetTop))];
+      const starts = tops.map((top) => Math.min(...all.filter((w) => w.offsetTop === top).map((w) => w.offsetLeft)));
+      rows = tops.length;
+      words = all.map((el) => {
+        const row = tops.indexOf(el.offsetTop);
+        return { el, row, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2, start: starts[row] };
+      });
+    };
+    const move = () => {
+      frame = 0;
+      const H = window.innerHeight;
+      const box = sheet.getBoundingClientRect();
+      const p = clamp01((H * 0.92 - box.top) / (H * 0.57));
+      setLanded(p === 1);
+      if (p === 1 || box.bottom < 0 || box.top > H) {
+        for (const w of all) {
+          w.style.transform = w.style.color = "";
+          w.style.opacity = p === 1 ? "" : "0";
+        }
+        return;
+      }
+      const line = rail?.getBoundingClientRect().left ?? window.innerWidth - 16;
+      // A row of writing comes off the line at a time: upright on it, then swinging flat as one straight length into its place.
+      const scrolled = sheet.scrollTop;
+      for (const w of words) {
+        const left = box.left + edge.left + w.start;
+        const x = box.left + edge.left + w.x;
+        const y = box.top + edge.top + w.y - scrolled;
+        // Only a couple of rows are in the air at once, so they don't cross.
+        const t = smooth(clamp01(p * (1 + OVERLAP) - (OVERLAP * w.row) / Math.max(1, rows - 1)));
+        const size = SMALL + (1 - SMALL) * t;
+        const turn = ((1 - t) * Math.PI) / 2;
+        const out = (x - left) * size;
+        const atX = line + (left - line) * t + out * Math.cos(turn);
+        const atY = y + out * Math.sin(turn);
+        w.el.style.opacity = String(clamp01(t * 6));
+        // A row that hasn't started is unseen, so there's nothing else to set.
+        if (!t) continue;
+        w.el.style.color = t < 0.8 ? "var(--signal)" : "";
+        w.el.style.transform = t === 1 ? "" : `translate(${atX - x}px, ${atY - y}px) rotate(${turn}rad) scale(${size})`;
+      }
+    };
+    const ask = () => void (frame ||= requestAnimationFrame(move));
+    const again = () => {
+      measure();
+      ask();
+    };
+    again();
+    document.fonts.ready.then(again);
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", again);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", again);
+    };
+  }, []);
 
-  const [was, setWas] = useState(j.mess);
-  if (was !== j.mess) {
-    setWas(j.mess);
-    setPicked(order[0] ?? 0);
-    setMine(false);
-  }
-
-  // From each line's left edge to the end of its words.
+  // From the end of each line's words to the line.
   const draw = useCallback(() => {
     const box = root.current;
     if (!box || !said.current || !list.current) return;
@@ -62,29 +142,25 @@ export function Trace() {
   }, [items]);
 
   useEffect(() => {
-    const box = root.current!;
-    const sizes = new ResizeObserver(() => draw());
-    sizes.observe(box);
-    document.fonts.ready.then(draw);
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: "0px 0px -30% 0px" });
-    io.observe(box);
-    const later = setTimeout(draw, 1200);
+    if (!landed) return;
+    const sizes = new ResizeObserver(draw);
+    sizes.observe(root.current!);
+    const later = setTimeout(draw, 500);
     return () => {
       sizes.disconnect();
-      io.disconnect();
       clearTimeout(later);
     };
-  }, [draw]);
+  }, [landed, draw]);
 
   // Wide screens: the lines take turns until someone picks one.
   useEffect(() => {
-    if (!seen || mine || !order.length || window.matchMedia("(max-width: 899px), (prefers-reduced-motion: reduce)").matches) return;
+    if (!landed || mine || window.matchMedia("(max-width: 899px), (prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
       draw();
       setPicked((p) => order[(order.indexOf(p) + 1) % order.length]);
     }, 2200);
     return () => clearInterval(t);
-  }, [seen, mine, order, draw]);
+  }, [landed, mine, order, draw]);
 
   // Phones: the message stays put, and the line being read marks its words in it.
   useEffect(() => {
@@ -114,12 +190,12 @@ export function Trace() {
   };
 
   return (
-    <div ref={root} className="trace" data-seen={seen ? "" : undefined}>
+    <div ref={root} className="trace" data-landed={landed ? "" : undefined}>
       <div className="trace-say">
-        <h3 className="display">{copy.traceTitle}</h3>
+        <h3 className="display">{j.saved ? copy.traceTitleSaved : copy.traceTitle}</h3>
         <p>{copy.traceBody}</p>
         <p className="trace-check">
-          {items.length ? words.checked(items.length, j.answer.dropped) : null} {j.saved ? words.saved : null}
+          {sorter.checked(items.length, j.answer.dropped)} {j.saved ? sorter.saved : null}
         </p>
       </div>
       <div className="trace-from">
@@ -127,10 +203,10 @@ export function Trace() {
           {pieces(j.mess, items).map((p, n) =>
             p.of.length ? (
               <mark key={n} data-of={p.of.join(" ")} className={p.of.includes(picked) ? "is-on" : ""}>
-                {p.text}
+                {words(p.text)}
               </mark>
             ) : (
-              p.text
+              <span key={n}>{words(p.text)}</span>
             ),
           )}
         </div>
@@ -138,15 +214,15 @@ export function Trace() {
       <div ref={list} className="trace-list">
         <p className="trace-gist">{j.answer.gist}</p>
         {groups.map((g) => (
-          <section key={g.kind} aria-label={words.kinds[g.kind]}>
-            <h4>{words.kinds[g.kind]}</h4>
+          <section key={g.kind} aria-label={sorter.kinds[g.kind]}>
+            <h4>{sorter.kinds[g.kind]}</h4>
             <ul>
               {g.items.map(({ item, at }) => (
-                <li key={`${j.mess}${at}`}>
+                <li key={at}>
                   <button type="button" data-at={at} aria-pressed={picked === at} onClick={() => pickLine(at)} onFocus={() => pickLine(at)} onPointerEnter={(e) => e.pointerType === "mouse" && pickLine(at)}>
                     <span className="trace-line">{item.text}</span>
                     <span className="sr-only">
-                      {words.quote} “{quoteOf(j.mess, item)}”
+                      {sorter.quote} “{quoteOf(j.mess, item)}”
                     </span>
                   </button>
                 </li>
@@ -156,8 +232,8 @@ export function Trace() {
         ))}
       </div>
       <svg className="trace-wires" aria-hidden="true">
-        {wires.map((d, at) => (d && at !== picked ? <path key={`${j.mess}${at}`} d={d} pathLength={1} style={{ transitionDelay: `${at * 110}ms` }} /> : null))}
-        {wires[picked] ? <path key={`on${j.mess}${picked}`} d={wires[picked]} pathLength={1} className="is-on" /> : null}
+        {wires.map((d, at) => (d && at !== picked ? <path key={at} d={d} pathLength={1} style={{ transitionDelay: `${at * 90}ms` }} /> : null))}
+        {wires[picked] ? <path key={`on${picked}`} d={wires[picked]} pathLength={1} className="is-on" /> : null}
       </svg>
     </div>
   );

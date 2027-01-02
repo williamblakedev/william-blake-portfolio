@@ -55,7 +55,8 @@ export function Systems() {
 
   const j = useJourney();
   const words = site.conduction.journey;
-  const item = askedAbout(j.answer);
+  // Only once they've given the page a message.
+  const item = j && askedAbout(j.answer);
   const mine = item
     ? {
         request: { node: "visitor", call: "", from: words.fromWords(quoteOf(j.mess, item)), why: words.asks(item.text), approved: words.onApprove, rejected: words.onReject },
@@ -160,7 +161,7 @@ export function Systems() {
       elRef={elRef}
       overlay={overlay}
       pin
-      dock={<Approval key={j.mess} id="ask" mine={mine} onChange={onChange} />}
+      dock={<Approval key={j?.mess ?? ""} id="ask" mine={mine} onChange={onChange} />}
     >
       <p className="rise prose-body mt-5 max-w-[36rem]">
         {c.homelab}{" "}

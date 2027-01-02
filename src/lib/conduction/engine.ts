@@ -626,7 +626,7 @@ export class Engine {
         break;
       case "clinx":
         l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");
-        fig = F.clinx(w, hgt, lx, rowsIn(h.el!, lx));
+        fig = F.clinx(w, hgt, lx, l.sheet?.offsetTop ?? 200, rowsIn(h.el!, lx));
         break;
       case "paper":
         l.sheet = h.el!.parentElement!.querySelector<HTMLElement>("[data-sheet]");

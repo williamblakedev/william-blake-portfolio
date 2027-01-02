@@ -22,7 +22,6 @@ export function Clinx() {
             ))}
           </h2>
         </div>
-        <Trace />
         <Reading />
         <div className="col-wide over-line rise mt-[7vh]">
           <div className="max-[899px]:hidden">
@@ -47,6 +46,7 @@ export function Clinx() {
             </div>
           </div>
         </div>
+        <Trace />
     </Paper>
   );
 }

@@ -298,3 +298,23 @@ export class Sculpture implements Strand {
     this.points = n;
   }
 }
+
+/** The same flat lines at a moment in time, rocking round, with its moving parts moving. One scale throughout, so it doesn't swim. */
+export function turning(piece: Piece) {
+  const wires = piece.wires.map((w) => ({ on: w.on, line: bend(w) }));
+  // Measured where it rests, with room to turn.
+  const rest = wires.flatMap((w) => w.line);
+  const mid = (axis: 0 | 1 | 2) => (Math.min(...rest.map((p) => p[axis])) + Math.max(...rest.map((p) => p[axis]))) / 2;
+  const [cx, cy, cz] = [mid(0), mid(1), mid(2)];
+  const reach = Math.max(1, ...rest.map((p) => Math.hypot(p[0] - cx, p[1] - cy, p[2] - cz)));
+  return (t: number, by = 0) =>
+    wires.map(({ on, line }) =>
+      line
+        .map((p) => {
+          const [m] = moved(p, on, t);
+          const [x, y] = turned([m[0] - cx, m[1] - cy, m[2] - cz], YAW + Math.sin(t * 0.45) * 0.7 + by, PITCH);
+          return `${((x / reach) * 48).toFixed(1)},${((y / reach) * 48).toFixed(1)}`;
+        })
+        .join(" "),
+    );
+}

@@ -226,10 +226,20 @@ export function rail(w: number, h: number, lx: number, rows: readonly Row[] = []
 }
 
 /**
- * The line through Clinx: down onto the paper, then on over the report as ink.
+ * The line through Clinx. In the `lead` above the paper it takes in the lines
+ * that came down from the servers, then runs on over the report as ink.
  */
-export function clinx(w: number, h: number, lx: number, rows: readonly Row[]): Figure {
+export function clinx(w: number, h: number, lx: number, lead: number, rows: readonly Row[]): Figure {
   const fig = rail(w, h, lx, rows);
+  // They meet just inside the paper, so there's no end to see.
+  const meet = lead + 50;
+  for (const side of passes(w, lx) ? [-1, 1] : []) {
+    for (const i of [0, 1]) {
+      const x = lx + side * passing(w, i);
+      const p = new Path().move(x, 0).cubic(x, meet * 0.6, lx, meet * 0.35, lx, meet);
+      fig.polys.push({ pts: p.pts, kind: KIND.strand, width: 1, trig: 0, speed: h / meet });
+    }
+  }
   return fig;
 }
 
@@ -747,12 +757,12 @@ export function systems(
 
     if (passes(w, lx)) {
       // Each server's line comes back down. The lowest one joins the main line
-      // straight away, the others go round the panel and join it at the foot.
+      // straight away, the others go round the panel and join it in Clinx.
       const back = new Path().move(nx, ny + 16);
       if (i === 2) back.cubic(nx, ny + 60, cx, ny + 20, cx, Math.min(h, ny + 110));
       else {
         const ex = cx + Math.sign(nx - cx) * passing(w, i === 1 || i === 3 ? 0 : 1);
-        back.cubic(nx, ny + (h - ny) * 0.4, ex, ny + (h - ny) * 0.45, ex, h - 130).cubic(ex, h - 60, lx, h - 70, lx, h);
+        back.cubic(nx, ny + (h - ny) * 0.4, ex, ny + (h - ny) * 0.45, ex, h);
       }
       const until = i === 2 ? Math.min(1, exitU + ((ny + 110 - hy) / (h - hy)) * (1 - exitU)) : 1;
       polys.push({ pts: back.pts, kind: KIND.strand, width: 1, trig: nodeTrig, speed: 1 / Math.max(0.05, until - nodeTrig) });
