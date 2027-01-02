@@ -4383,7 +4383,8 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   background: none;
   font-family: var(--font-archivo), system-ui, sans-serif;
   font-variation-settings: "wdth" 106;
-  font-size: 0.6em;
+  /* In small text 0.6em would be too small to read. */
+  font-size: max(0.6em, 0.75rem);
   font-weight: 700;
   line-height: 1;
   vertical-align: super;
@@ -4534,6 +4535,11 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   .wk-fold {
     transition: none;
   }
+}
+
+/* Already on paper, so the rules mark it out and its words line up with the ones above. */
+.paper .wk-card {
+  padding-inline: 0;
 }
 
 /* The dusk working follows the section in flow, so the stage stays sticky and unchanged when it opens. */

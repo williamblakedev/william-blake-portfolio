@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { formatChecked, workingById, workingNo } from "@/content/working";
 
 let openId: string | null = null;
-let pendingScroll = false;
+let stopHolding = () => {};
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -25,16 +25,53 @@ function setOpen(id: string | null) {
   emit();
 }
 
+/** A little longer than .wk-fold takes to open. */
+const FOLDING = 520;
+
+/**
+ * Open or close a card without the words beside it jumping. A card closing further up, or a sticky column growing, moves
+ * the page under the reader, so this keeps `id`'s card at one height on screen until the folds have settled.
+ * `reveal` puts all of the card on screen first. Anything the reader does to scroll takes over.
+ */
+function turn(id: string, next: string | null, reveal = false) {
+  stopHolding();
+  const card = document.getElementById(`wk-${id}`);
+  if (!card) return setOpen(next);
+  const { top, height } = card.getBoundingClientRect();
+  const room = window.innerHeight - 16;
+  const at = reveal && top + height > room ? Math.max(16, room - height) : top;
+  setOpen(next);
+
+  const until = performance.now() + FOLDING;
+  let frame = 0;
+  const takeOver = ["wheel", "touchmove", "keydown"] as const;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    for (const e of takeOver) window.removeEventListener(e, stop);
+  };
+  const hold = () => {
+    const off = card.getBoundingClientRect().top - at;
+    if (Math.abs(off) >= 1) window.scrollBy({ top: off, left: 0, behavior: "instant" });
+    if (performance.now() < until) frame = requestAnimationFrame(hold);
+    else stop();
+  };
+  frame = requestAnimationFrame(() => {
+    // From the next frame, so the key that opened it doesn't count.
+    for (const e of takeOver) window.addEventListener(e, stop, { passive: true });
+    hold();
+  });
+  stopHolding = stop;
+}
+
 /** If a card unmounts while open (route change), leave the next page closed. */
 function release(id: string) {
   if (openId === id) {
     openId = null;
-    pendingScroll = false;
+    stopHolding();
   }
 }
 
 const closedOnServer = () => false;
-const useSafeLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function WorkingLink({ href, children }: { href: string; children: React.ReactNode }) {
   if (href.startsWith("/") && !href.startsWith("//")) {
@@ -64,17 +101,34 @@ export function WorkingMark({ id }: { id: string }) {
       aria-expanded={open}
       aria-controls={`wk-${id}`}
       aria-label={`${open ? "Hide" : "Show"} the working for ${w.claim} — working ${n}`}
-      onClick={(e) => {
-        if (open) {
-          setOpen(null);
-        } else {
-          pendingScroll = e.detail > 0;
-          setOpen(id);
-        }
-      }}
+      // A pointer opened it: show the whole card. From the keyboard the mark stays put, and Tab scrolls to the card's links.
+      onClick={(e) => turn(id, open ? null : id, !open && e.detail > 0)}
     >
       {n}
     </button>
+  );
+}
+
+/**
+ * A paragraph's words, with the mark straight after the claim in them. `lead` is any start of the claim that's set apart from `text`.
+ * Throws if the claim isn't there, so a page can't drift from its working.
+ */
+export function Claim({ id, text, lead = "" }: { id: string; text: string; lead?: string }) {
+  const { claim } = workingById(id);
+  const at = (lead + text).indexOf(claim);
+  if (at < 0) throw new Error(`The claim for "${id}" isn't in: ${lead}${text}`);
+  const end = at + claim.length - lead.length;
+  // The last word keeps the mark with it, so the number never starts a line alone.
+  const word = text.lastIndexOf(" ", end - 1) + 1;
+  return (
+    <>
+      {text.slice(0, word)}
+      <span className="whitespace-nowrap">
+        {text.slice(word, end)}
+        <WorkingMark id={id} />
+      </span>
+      {text.slice(end)}
+    </>
   );
 }
 
@@ -85,18 +139,6 @@ export function WorkingCard({ id }: { id: string }) {
 
   useEffect(() => () => release(id), [id]);
 
-  useSafeLayoutEffect(() => {
-    if (!open || !pendingScroll) return;
-    pendingScroll = false;
-    // A pointer opened it, so bring the card into view if it is below the fold.
-    // Keyboard focus stays on the mark; Tab then scrolls to the links in the card.
-    const r = cardRef.current?.getBoundingClientRect();
-    if (r && r.bottom > window.innerHeight - 16) {
-      const top = r.height > window.innerHeight - 32 ? r.top - 16 : r.bottom - (window.innerHeight - 16);
-      window.scrollBy({ top, left: 0, behavior: "instant" });
-    }
-  }, [open]);
-
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -105,7 +147,7 @@ export function WorkingCard({ id }: { id: string }) {
       if (active && cardRef.current?.contains(active)) {
         document.getElementById(`wk-mark-${id}`)?.focus();
       }
-      setOpen(null);
+      turn(id, null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

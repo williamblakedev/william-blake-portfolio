@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
 import { Film } from "./Film";
 import { Paper } from "./Paper";
@@ -31,7 +32,12 @@ export function Clinx() {
             <Film name="clinx-phone" title="Clinx" label={clinx.film} w={780} h={1328} />
           </div>
           <div className="film-notes">
-            <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">{clinx.body}</p>
+            <div>
+              <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">
+                <Claim id="clinx-provenance" text={clinx.body} />
+              </p>
+              <WorkingCard id="clinx-provenance" />
+            </div>
             <div>
               <p className="flex flex-wrap items-center gap-x-8 gap-y-2">
                 <Link href="/clinx" className="go">

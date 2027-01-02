@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { Claim, WorkingCard } from "@/components/Working";
 import { Rail } from "./Rail";
 
 type ChapterProps = {
@@ -8,6 +9,8 @@ type ChapterProps = {
   dates: string;
   title: string;
   body: readonly string[];
+  /** The working for a claim in the last paragraph. Its card opens under it. */
+  working?: string;
   sectionRef: RefObject<HTMLElement | null>;
   elRef: RefObject<HTMLDivElement | null>;
   /** DOM drawn on top of the figure: labels, readouts, controls. */
@@ -26,6 +29,7 @@ export function Chapter({
   dates,
   title,
   body,
+  working,
   sectionRef,
   elRef,
   overlay,
@@ -69,10 +73,11 @@ export function Chapter({
         <div className="prose-body mt-10 max-w-[36rem]">
           {body.map((p, i) => (
             <p key={i} className="rise" style={{ "--d": `${i * 60}ms` } as React.CSSProperties}>
-              {p}
+              {working && i === body.length - 1 ? <Claim id={working} text={p} /> : p}
             </p>
           ))}
         </div>
+        {working ? <WorkingCard id={working} /> : null}
         {children}
       </div>
       </div>
