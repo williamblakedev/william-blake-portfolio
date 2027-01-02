@@ -8,7 +8,10 @@ import type { FrameInfo } from "@/lib/conduction/engine";
 import { noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
 import { useAsked } from "./useAsked";
-import { WorkingCard, WorkingMark } from "@/components/Working";
+import { Claim, WorkingCard } from "@/components/Working";
+
+/** Set large, and the start of the claim its label finishes. */
+const FIGURE = "95%";
 
 /** The frame round the top of a pole: its corner, width and height. */
 const frame = (p: Pole) => {
@@ -137,10 +140,9 @@ export function Grid() {
 
         <div className="col-wide dusk-foot">
           <p className="dusk-stat">
-            <span className="display text-[clamp(3rem,2rem+3.6vw,5.6rem)] text-signal">95%</span>
+            <span className="display text-[clamp(3rem,2rem+3.6vw,5.6rem)] text-signal">{FIGURE}</span>
             <span className="max-w-[14rem] text-base leading-snug text-ink-2 min-[900px]:max-w-[11rem]">
-              {c.stat}
-              <WorkingMark id="pole-95" />
+              <Claim id="pole-95" lead={`${FIGURE} `} text={c.stat} />
             </span>
           </p>
           <div className="max-w-[31rem]">

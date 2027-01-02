@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
 const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
+
+/** The claims here that show their working. */
+const WORKING: Record<string, string> = { "Misread detector": "misread-model", "isncsci-mcp": "isncsci-errors" };
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -26,7 +30,10 @@ export function MoreWork() {
                       {p.name}
                     </a>
                   </h3>
-                  <p className="mt-3 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">{p.description}</p>
+                  <p className="mt-3 max-w-[40rem] text-[1.125rem] leading-relaxed text-ink-2">
+                    {WORKING[p.name] ? <Claim id={WORKING[p.name]} text={p.description} /> : p.description}
+                  </p>
+                  {WORKING[p.name] ? <WorkingCard id={WORKING[p.name]} /> : null}
                 </div>
                 <div className="past-line">
                   <p className="label text-ink">
