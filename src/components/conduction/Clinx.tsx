@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
-import { Film } from "./Film";
 import { Paper } from "./Paper";
 import { Reading } from "./Reading";
 
@@ -23,15 +22,8 @@ export function Clinx() {
           </h2>
         </div>
         <Reading />
-        <div className="col-wide over-line rise mt-[7vh]">
-          <div className="max-[899px]:hidden">
-            <Film name="clinx" title="Clinx" label={clinx.film} />
-          </div>
-          {/* Its own phone layout, so it can be read on one. */}
-          <div className="min-[900px]:hidden">
-            <Film name="clinx-phone" title="Clinx" label={clinx.film} w={780} h={1328} />
-          </div>
-          <div className="film-notes">
+        <div className="col-wide rise mt-[6vh]">
+          <div className="clinx-notes">
             <div>
               <p className="max-w-[34rem] text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug text-ink">
                 <Claim id="clinx-provenance" text={clinx.body} />

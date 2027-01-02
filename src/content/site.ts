@@ -158,12 +158,16 @@ export const site = {
       broken: "Broken.",
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
+      /** Phones only: wider screens have these in the nav. */
+      ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
     },
     /** The box under the hero, and what happens to what's put in it (components/untangle). */
     mess: {
       section: "Try it",
       knots: "Pull one.",
-      knotsSay: "Three rambling messages, made up. Claude bends each one into the thing it’s about, then sorts out what to do and what’s still unclear.",
+      knotsSay: "Each knot is a rambling message I made up. Claude turns it into a to-do list, with the dates and what’s still unclear.",
+      yours: "Or give me your own",
+      yoursSection: "Try it with your own words",
       label: "Now give me yours.",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
@@ -214,12 +218,7 @@ export const site = {
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
         "I led the five-person team that built an app for it, from the first sessions with clinicians to the handover. Health New Zealand now runs a production version.",
       ],
-      tool: {
-        title: "The exam sheet in use",
-        film: "Recording: choosing example scores on the exam sheet, and the injury level and body chart changing to match",
-        body: "The exam as a working page: change a score, and the level, the grade and the body follow. Made-up scores, for education only.",
-        cta: "Try the exam",
-      },
+      tool: { cta: "Try the exam", href: "/isncsci" },
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
       href: "https://github.com/Vrishab17/SpinalCordProject",
@@ -315,7 +314,6 @@ export const site = {
       title: ["Lab report in,", "data out."],
       cta: "Try Clinx",
       body: "Clinx shows where every value came from, and asks a person when one might be wrong.",
-      film: "Recording: correcting a misread urea result in Clinx, then moving on to the next value to check",
       // Five neighbouring rows of the sample scan (public/work/report.webp, cut from public/clinx/data/scan-1.webp). `y` is the row's middle in that picture.
       reading: {
         alt: "Part of a scanned lab report for a fictional patient, with sixteen blood test results",

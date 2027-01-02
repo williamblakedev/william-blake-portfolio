@@ -95,7 +95,12 @@ export function Knots({ busy, onTake }: { /** The one being untangled, or -1. */
       <h2 className="knots-say display" data-light="text">
         {copy.knots}
       </h2>
-      <p className="knots-about">{copy.knotsSay}</p>
+      <p className="knots-about">
+        {copy.knotsSay}{" "}
+        <a href="#yours" className="link">
+          {copy.yours}
+        </a>
+      </p>
       <ul className="knots-row">
         {messes.map((m, n) => (
           <li key={m.name}>

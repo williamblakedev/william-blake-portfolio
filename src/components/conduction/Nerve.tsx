@@ -214,8 +214,11 @@ export function Nerve() {
         {c.tryIt}
       </p>
       <Stack items={c.stack} />
-      <p className="rise mt-6">
-        <Link href="/work/health-nz" className="way">
+      <p className="rise mt-6 flex flex-wrap items-center gap-x-8 gap-y-2">
+        <Link href={c.tool.href} className="go">
+          {c.tool.cta}
+        </Link>
+        <Link href="/work/health-nz" className="way is-side">
           How we built it
         </Link>
       </p>

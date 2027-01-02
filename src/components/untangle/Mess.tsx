@@ -19,8 +19,8 @@ function pulse(el: Element | null) {
   if (r) window.dispatchEvent(new CustomEvent("conduction:pulse", { detail: r.top + r.height / 2 }));
 }
 
-/** The offer, taken literally: three messes to pull straight, and an empty page for someone's own. */
-export function Mess() {
+/** The offer, taken literally: three messes to pull straight, or an empty page for someone's own. */
+export function Mess({ part }: { part: "knots" | "box" }) {
   const { mess: copy } = site.conduction;
   const id = useId();
   const area = useRef<HTMLTextAreaElement>(null);
@@ -56,7 +56,8 @@ export function Mess() {
 
   return (
     <>
-      <Knots busy={gone} onTake={take} />
+      {part === "knots" ? <Knots busy={gone} onTake={take} /> : null}
+      {part === "box" ? (
       <form
         className="mess"
         onSubmit={(e) => {
@@ -102,6 +103,7 @@ export function Mess() {
         </div>
         </div>
       </form>
+      ) : null}
       {job ? (
         <Untangle
           job={job}
@@ -109,7 +111,7 @@ export function Mess() {
           onClose={() => {
             setJob(null);
             setGone(-1);
-            pulse(area.current);
+            pulse(area.current ?? document.getElementById("mess"));
           }}
         />
       ) : null}
