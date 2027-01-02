@@ -251,5 +251,27 @@ const address: Piece = {
   },
 };
 
-export const PIECES = { caught, gap, jobs, address };
+// ---------------------------------------------------------------------------
+// Trivia on Tap, kept small: a question hanging loose, which the line picks up as a tick.
+
+const quiz: Piece = {
+  points: () => 120,
+  strands: (phone) => [phone ? 6 : 10],
+  gain: () => 0.42,
+  draw: 1.4,
+  make(state, w, h, lx) {
+    const r = h * 0.2;
+    const [x, y] = [w * 0.4, h * 0.34];
+    if (state === "asked") {
+      const pen = new Pen(lx, y, 1).lift(x - r, y);
+      pen.wide = 1.6;
+      pen.curve(x - r, y - r * 1.35, x + r, y - r * 1.35, x + r, y).curve(x + r, y + r * 0.95, x, y + r * 0.8, x, y + r * 1.9);
+      return { threads: [pen.lift(x, y + r * 2.65).line(x, y + r * 2.8).thread] };
+    }
+    const pen = new Pen(lx, h * 0.1, 1.2).curve(lx, -h * 0.06, x + r * 3, y - r * 2.7, x + r * 1.9, y - r * 1.2, 1.8);
+    return { threads: [pen.line(x - r * 0.2, y + r * 1.9).line(x - r * 1.3, y + r * 0.7).thread] };
+  },
+};
+
+export const PIECES = { caught, gap, jobs, quiz, address };
 export type PieceName = keyof typeof PIECES;

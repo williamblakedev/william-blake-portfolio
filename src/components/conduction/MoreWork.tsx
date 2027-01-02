@@ -3,6 +3,7 @@ import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
 import { Caught } from "./Caught";
 import { Gap } from "./Gap";
+import { Quiz } from "./Quiz";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
@@ -12,7 +13,7 @@ const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
 const WORKING: Record<string, string> = { "Misread detector": "misread-model", "isncsci-mcp": "isncsci-errors" };
 
 /** And the ones the line acts out. */
-const SHOWN: Record<string, React.ReactNode> = { "Misread detector": <Caught />, "isncsci-mcp": <Gap /> };
+const SHOWN: Record<string, React.ReactNode> = { "Misread detector": <Caught />, "isncsci-mcp": <Gap />, "Trivia on Tap": <Quiz /> };
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -29,7 +30,7 @@ export function MoreWork() {
           {projects.map((p) => (
             <li key={p.name} className="rise">
               <article data-light="rule" data-branch="rule" className="far-row is-short">
-                <div>
+                <div className="relative">
                   <h3 className="display text-[clamp(1.8rem,1.1rem+2.2vw,3.4rem)] text-ink">
                     <a href={p.href} target="_blank" rel="noreferrer" className="title-link">
                       {p.name}

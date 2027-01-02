@@ -4484,6 +4484,24 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   height: clamp(11.5rem, 24vw, 21rem);
 }
 
+/* In the room beside the words, so the row's no taller for it. */
+.quiz-box {
+  position: absolute;
+  top: -0.4rem;
+  right: 0;
+  width: 3.5rem;
+  height: 3.25rem;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .quiz-box {
+    top: 1.25rem;
+    width: 12rem;
+    height: 7.5rem;
+  }
+}
+
 .caught-foot,
 .gap-foot {
   display: flex;

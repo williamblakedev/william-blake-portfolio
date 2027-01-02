@@ -24,7 +24,7 @@ export const site = {
   hero: {
     eyebrow: "Software Engineer · Applied AI · Auckland",
     headline: "William Blake",
-    photo: "/images/william-snow.jpg",
+    photo: "/images/william-lookout.jpg",
     photoAlt: "William Blake, software engineer from Auckland, at a snowy mountain lookout",
     primaryCta: { label: "View work", href: "#projects" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
