@@ -10,13 +10,20 @@ const NODES = site.conduction.systems.nodes;
 
 // Where a request waits: the allowlist check nearest the hub.
 const GATE = 0.14;
+/** How long a rewind takes, and how many times faster than life the figure runs back. */
+const REWIND = 1.15;
+const BACK = 5;
 const ease = (k: number) => 1 - (1 - k) ** 3;
+
+const smoothEnd = (k: number) => Math.max(0, (k - 0.85) / 0.15) ** 2;
 
 export function Systems() {
   const c = site.conduction.systems;
   const trip = useRef<{ id: number; outcome: Outcome; since: number }>({ id: -1, outcome: "waiting", since: 0 });
   const stage = useRef<ReturnType<typeof useStage>["handleRef"]["current"]>(null);
 
+  /** Seconds the figure's clock had been turned back before this rewind. */
+  const wound = useRef(0);
   const calm = useRef<MediaQueryList | null>(null);
 
   // Move the request along its link: hover at the gate, then go, turn back or die there.
@@ -38,6 +45,13 @@ export function Systems() {
       f.at = GATE + (1 - GATE) * ease(k);
       f.light = k < 1 ? 2.4 : 0;
       f.glow = k < 1 ? 0 : still ? 0.6 : 0.5 + 3.4 * Math.exp(-(s - 0.64) * 2.4);
+    } else if (outcome === "undone") {
+      // The same trip, played backwards, and everything else in the figure with it.
+      const k = still ? 1 : Math.min(1, s / REWIND);
+      f.at = 1 - (1 - GATE) * k * k * (3 - 2 * k) - GATE * smoothEnd(k);
+      f.light = k < 1 ? 2.6 : 0;
+      f.glow = 2.2 * Math.max(0, 1 - k * 5);
+      h.params.back = wound.current + BACK * REWIND * k;
     } else {
       // A no flares at the gate, then goes back where it came from. A blocked one dies there.
       const k = still ? 1 : Math.min(1, Math.max(0, s - 0.08) / 0.42);
@@ -53,6 +67,7 @@ export function Systems() {
   });
 
   const onChange = useCallback((node: string, outcome: Outcome) => {
+    wound.current = stage.current?.params.back ?? 0;
     trip.current = { id: NODES.findIndex((n) => n.id === node), outcome, since: performance.now() };
   }, []);
   const [active, setActive] = useState<string | null>(null);

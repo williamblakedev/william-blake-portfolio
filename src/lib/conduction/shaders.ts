@@ -224,8 +224,7 @@ void main() {
 `;
 
 // The hero: a braided cable of fibres that sweeps in from the left and
-// narrows into the single line that runs down the page. At the end of the
-// page the same cable is turned around, and the line opens back into it.
+// narrows into the single line that runs down the page.
 export const heroVertex = /* glsl */ `
 attribute vec2 position; // along the fibre, side
 attribute vec4 aSeed;
@@ -334,9 +333,8 @@ export const heroFragment = /* glsl */ `
 uniform float uTime;
 uniform float uOpacity;
 uniform float uConv;
-uniform float uFront; // the signal has passed everything above this t. Below 0 it's all live
+uniform float uSweep; // how far along the fibres have come in, when the page opens
 uniform float uDawn; // how far along the fibres reach full brightness
-uniform float uFlow; // 1 towards the line, -1 away from it
 uniform vec4 uBreak;
 uniform vec2 uOut; // no light between these two, along the cable
 uniform vec3 uInk;
@@ -361,7 +359,7 @@ void main() {
   // Pulses ride every fibre towards the page, faster on some than others.
   float sp = 0.05 + 0.07 * vSeed.z;
   float pp = fract(uTime * sp + vSeed.w * 7.0);
-  float d = pp - (uFlow > 0.0 ? vT : 1.0 - vT);
+  float d = pp - vT;
   float pulse = d >= 0.0 ? exp(-d * 22.0) : exp(d * 380.0);
   float carries = step(0.45, fract(vSeed.x * 13.7 + vSeed.y * 5.1));
 
@@ -371,15 +369,13 @@ void main() {
   vec3 col = uInk * (0.035 + 0.075 * depth) * (core + 0.25 * glow);
   // Some fibres run ahead of others, so the front is ragged like a frayed end, not a flat cut.
   float ragged = fract(vSeed.x * 7.3 + vSeed.w * 3.1);
-  float past = vT - uFront - 0.15 * ragged * smoothstep(0.0, 0.2, uFront) * (1.0 - smoothstep(0.7, 1.0, uFront));
-  float lit = smoothstep(-0.012, 0.012, past);
-  col *= mix(0.45 - 0.3 * smoothstep(0.55, 0.85, vT), 1.0, lit);
-  col += uAmber * pulse * lit * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
-  // The signal runs out along every fibre at once.
-  col += (uAmber * 0.3 * exp(-max(past, 0.0) * 9.0) + uHot * 0.4 * exp(-max(past, 0.0) * 60.0)) * lit * smoothstep(0.0, 0.18, uFront) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
+  float come = uSweep - 0.28 * ragged - vT;
+  if (come < 0.0) discard;
+  col += uAmber * pulse * carries * (core + 0.6 * glow) * (0.3 + 0.55 * depth);
+  // Each one arrives tip first.
+  col += (uAmber * 0.35 * exp(-come * 12.0) + uHot * 0.9 * exp(-come * 70.0)) * (core + 0.5 * glow) * (0.3 + 0.7 * depth);
   col += uAmber * vNear * (core + 0.4 * glow) * 0.45;
-  // The ending curls round the pointer, so a pulse there meets the whole bend at once: keep it softer.
-  col += uHot * vRing * (core + glow) * (uFlow > 0.0 ? 1.4 : 0.3);
+  col += uHot * vRing * (core + glow) * 1.4;
   // Where the fibres converge they stack additively; scale them back, then let
   // them go. By the end only the strand drawn with the line's own shader is left.
   if (uOut.y > uOut.x) {

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
+import { Caught } from "./Caught";
+import { Gap } from "./Gap";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
@@ -8,6 +10,9 @@ const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
 
 /** The claims here that show their working. */
 const WORKING: Record<string, string> = { "Misread detector": "misread-model", "isncsci-mcp": "isncsci-errors" };
+
+/** And the ones the line acts out. */
+const SHOWN: Record<string, React.ReactNode> = { "Misread detector": <Caught />, "isncsci-mcp": <Gap /> };
 
 export function MoreWork() {
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
@@ -34,6 +39,7 @@ export function MoreWork() {
                     {WORKING[p.name] ? <Claim id={WORKING[p.name]} text={p.description} /> : p.description}
                   </p>
                   {WORKING[p.name] ? <WorkingCard id={WORKING[p.name]} /> : null}
+                  {SHOWN[p.name]}
                 </div>
                 <div className="past-line">
                   <p className="label text-ink">

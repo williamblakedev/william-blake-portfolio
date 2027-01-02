@@ -2,6 +2,8 @@
 // top of its stage and leaves at the bottom at the same x (the line column),
 // so stacked stages join into one unbroken line down the page.
 
+import type { Mark } from "./pieces";
+
 export const KIND = { main: 0, frame: 1, link: 2, branch: 4, strand: 6, twig: 7, nerve: 8, skin: 9 } as const;
 
 /** Where the outer two strands cross a join, either side of the line. Both figures use it, so they meet. */
@@ -50,6 +52,8 @@ export type Anchors = {
   poles?: Pole[];
   hub?: { x: number; y: number; u: number };
   nodes?: Node[];
+  /** Where a weave's words go (pieces.ts). */
+  marks?: Mark[];
 };
 
 export type Figure = {
@@ -248,27 +252,6 @@ export function hero(w: number, h: number, lx: number, phone: boolean) {
   // Phones: it falls from behind the name, past the right of the words, and bends through the empty middle of the screen.
   if (phone) return [[0.95 * w, -0.05 * h], [-0.3 * w, 0.95 * h], [lx, 0.7 * h], [lx, h]];
   return [[-0.08 * w, 0.73 * h], [0.36 * w, 0.63 * h], [lx, 0.26 * h], [lx, h]];
-}
-
-/**
- * The ending: the hero cable turned around. The curve runs from the far end,
- * off the page, back to the line, so the same shader can draw both.
- * `edge` is the right edge of the window.
- */
-export function ending(w: number, h: number, lx: number, edge: number, phone: boolean) {
-  if (phone) {
-    // Below the links, in the space the section leaves for it (see Contact).
-    const s = Math.min(480, Math.max(320, w * 0.6));
-    const y = h - s;
-    return { points: [[-0.14 * w, y + s * 0.42], [0.3 * w, y + s * 0.62], [lx, y + s * 1.02], [lx, y]], radius: s * 0.13 };
-  }
-  const y = h * 0.1;
-  const s = h * 0.8;
-  const out = edge - lx;
-  return {
-    points: [[edge + 90, y + s * 0.34], [lx + out * 0.42, y + s * 0.62], [lx, y + s * 1.05], [lx, y]],
-    radius: Math.min(84, out * 0.17),
-  };
 }
 
 // ---------------------------------------------------------------------------

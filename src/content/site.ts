@@ -48,7 +48,7 @@ export const site = {
       role: "R&D Lead Engineer (AUT Capstone)",
       org: "Health New Zealand / Te Whatu Ora · final-year capstone, alongside study",
       dates: "Jul 2025 to Jun 2026",
-      image: "/images/health-nz.jpg",
+      image: "/images/health-nz-team.jpg",
       imageAlt:
         "William Blake with the Health New Zealand spinal cord injury assessment team",
       imagePosition: "center center",
@@ -79,7 +79,7 @@ export const site = {
       role: "Bachelor of Computer and Information Sciences",
       org: "Auckland University of Technology",
       dates: "Jul 2023 to Jun 2026",
-      image: "/images/william-grad.jpg",
+      image: "/images/william-graduation.jpg",
       imageAlt:
         "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate",
       imagePosition: "center center",
@@ -157,6 +157,9 @@ export const site = {
       mendLabel: "Mend the line",
       broken: "Broken.",
       mended: "It found a way round.",
+      sound: "Sound",
+      soundOn: "Sound on",
+      soundOff: "Sound off",
       demo: { label: "Try Clinx live", href: "/clinx" },
       /** Phones only: wider screens have these in the nav. */
       ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
@@ -225,7 +228,7 @@ export const site = {
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
       href: "https://github.com/Vrishab17/SpinalCordProject",
-      photo: "/images/health-nz.jpg",
+      photo: "/images/health-nz-team.jpg",
       photoAlt: "William Blake with the Health New Zealand spinal cord injury assessment team",
       photoCaption: "With the Health NZ spinal cord injury assessment team.",
     },
@@ -258,6 +261,7 @@ export const site = {
         answered: "Your answer",
         stopped: "Stopped by the server",
         logTitle: "Your log",
+        undo: "Undo",
         // Under the demo on the services page.
         note: "A demo with made-up requests. The pattern is the one I build at work: nothing changes without a yes.",
         requests: [
@@ -273,6 +277,7 @@ export const site = {
             call: 'apply_rule("supermarkets", "Groceries")',
             why: "Claude can suggest a rule. Only you can apply it.",
             approved: "Rule applied by you, not by the model.",
+            undone: "Put back. Your budget is as it was, and the log keeps both.",
             rejected: "Rule dropped. Your budget is untouched.",
           },
           {
@@ -348,13 +353,72 @@ export const site = {
     },
     more: {
       title: "The rest of the work",
+      // A hundred threads: 97.9% is drawn as 98 of them, and 76.0% as 76.
+      caught: {
+        label: "Which scans it was tested on",
+        familiar: { name: "Familiar scans", say: "One thread for each 1 in 100 misreads. 98 were caught, and they write the number. 2 got past." },
+        unfamiliar: { name: "Unfamiliar scans", say: "On fonts and damage it had never seen, 76 were caught. 24 got past." },
+      },
+      // The error is the server's own wording (content/writing/isncsci-mcp-server.md).
+      gap: {
+        label: "Level to leave out",
+        none: "None left out",
+        whole: "All 28 levels have a score. Press one to leave it out.",
+        back: "Put it back",
+      },
     },
     background: {
       title: "Background",
       tools:
         "I mostly work with Python, TypeScript, SQL, React and Next.js, plus the Claude and OpenAI APIs, MCP and evals. I use AI tools a lot, and review what they write before it ships.",
       poet: "Not the William Blake who wrote The Tyger. He died in 1827, so he’s slow to reply on LinkedIn.",
-      freelance: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation.",
+      portrait: { src: "/images/william-blake-portrait.jpg", alt: "William Blake, in black and white, with orange light from the right" },
+    },
+    // Three jobs off a small business's plate, and what I'd build for each. All made up.
+    freelance: {
+      title: "What’s the mess at your work?",
+      body: "I also take on freelance work for small businesses: AI assistants, MCP servers, skills and automation. Pick a job and watch it get sorted.",
+      label: "A job to untangle",
+      before: "Bills, bookings and site notes, all in one pile.",
+      note: "Made-up examples.",
+      cta: "What I can build for you",
+      mcp: "Custom MCP servers",
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      jobs: [
+        {
+          id: "invoices",
+          name: "Invoices",
+          build: "Every bill in one list, in the order they’re due. The one that came twice waits for you, and nothing is paid without a yes.",
+          scraps: [
+            { mess: "INV-2207.pdf", what: "Harbour Timber", when: "due 12 March" },
+            { mess: "kauri bill??", what: "Kauri Plumbing", when: "due 20 March" },
+            { mess: "re: re: kauri AGAIN", what: "Kauri Plumbing", when: "same bill, sent twice", ask: true },
+            { mess: "sparky, 28th i think", what: "Bright Electrical", when: "due 28 March" },
+          ],
+        },
+        {
+          id: "bookings",
+          name: "Bookings",
+          build: "Every request on one week. Two people want Wednesday at ten, so it drafts the reply and you choose.",
+          scraps: [
+            { mess: "can u do mon 9?", what: "Aroha", when: "9:00" },
+            { mess: "tues lunch maybe", what: "Tom", when: "12:00" },
+            { mess: "sam + leah both wed 10", what: "Sam, Leah", when: "both 10:00", ask: true },
+            { mess: "fri arvo works", what: "Priya", when: "2:30" },
+          ],
+        },
+        {
+          id: "notes",
+          name: "Site notes",
+          build: "Photos and voice notes, filed by room. The leak is marked, so it’s the first thing you see.",
+          scraps: [
+            { mess: "voice note 0:42", what: "Kitchen", when: "leak under the sink", ask: true },
+            { mess: "IMG_4471.jpg", what: "Bedroom", when: "painted, photo saved" },
+            { mess: "hes back thurs", what: "Hall", when: "electrician on Thursday" },
+            { mess: "short 6 tiles", what: "Bathroom", when: "six tiles to order" },
+          ],
+        },
+      ],
     },
     answers: {
       title: "Quick answers",
@@ -422,7 +486,7 @@ export const site = {
         org: "Health New Zealand",
         role: "R&D Lead Engineer, AUT capstone",
         body: "In my last year of study I led a team of five building the ISNCSCI Assessment Tool, for clinicians classifying spinal cord injuries. I sat with them, learned the exam, ran the database and saw it through to handover. Health NZ now runs a production version.",
-        photo: { src: "/images/health-nz.jpg", alt: "William Blake with the Health New Zealand spinal cord injury assessment team" },
+        photo: { src: "/images/health-nz-team.jpg", alt: "William Blake with the Health New Zealand spinal cord injury assessment team" },
       },
       energy: {
         org: "Top Energy",
@@ -435,7 +499,7 @@ export const site = {
         org: "Auckland University of Technology",
         role: "Bachelor of Computer and Information Sciences",
         body: "Three years of software engineering, AI and data science, finished while leading the Health New Zealand project.",
-        photo: { src: "/images/william-grad.jpg", alt: "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate" },
+        photo: { src: "/images/william-graduation.jpg", alt: "William Blake at graduation holding a Bachelor of Computer and Information Sciences certificate" },
       },
     },
     projects: {

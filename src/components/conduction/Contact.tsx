@@ -5,26 +5,32 @@ import type { FrameInfo } from "@/lib/conduction/engine";
 import { site } from "@/content/site";
 import { CopyEmail } from "@/components/CopyEmail";
 import { FindMe } from "@/components/FindMe";
-import { useStage } from "./Root";
+import { useStage, useWeave } from "./Root";
 
 export function Contact() {
   const emailRef = useRef<HTMLSpanElement>(null);
-  // Once the light has run off the end of the cable, it comes back under the address.
+  // The light gets to the end of the line, and goes on under the address while the threads write it out.
   const onFrame = useCallback((f: FrameInfo) => {
     const el = emailRef.current;
     if (f.visible && f.signal > 0.97 && el && !el.dataset.lit) el.dataset.lit = "1";
   }, []);
   const { elRef } = useStage("ending", { onFrame });
+  const { elRef: writing } = useWeave("address", site.email);
   const { contact } = site.conduction;
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative pt-[10vh] cable-room">
+    <section id="contact" aria-labelledby="contact-title" className="relative pt-[10vh] pb-[7vh]">
       <div ref={elRef} className="rail-col" aria-hidden="true" />
       <div className="col-text">
         <h2 id="contact-title" data-light="text" className="display rise text-[clamp(2.6rem,1.6rem+3.6vw,5.4rem)] text-ink">
           {contact.title}
         </h2>
         <p className="rise prose-body mt-8">{contact.body}</p>
-        <p className="rise mt-12">
+      </div>
+      <div className="col-wide">
+        <div ref={writing} data-weave="" className="address-box gl-only" aria-hidden="true" />
+      </div>
+      <div className="col-text">
+        <p className="rise address-text">
           <a
             href={`mailto:${site.email}`}
             className="group inline-flex flex-wrap items-baseline gap-x-3 font-display text-[clamp(1rem,4.6vw,1.25rem)] min-[900px]:text-[clamp(1.3rem,0.5rem+1.6vw,2.1rem)] font-semibold tracking-tight text-ink [font-variation-settings:'wdth'_110] hover:text-signal-hot"

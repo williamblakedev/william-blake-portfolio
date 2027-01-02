@@ -8,10 +8,16 @@ import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
+import { pluck } from "@/lib/sound";
+import { PIECES, type PieceName } from "./pieces";
+import { Weave, weaveProgram } from "./weave";
 
-export type StageKind = "hero" | "rail" | "clinx" | "paper" | "spine" | "grid" | "systems" | "ending";
+export type StageKind = "hero" | "rail" | "clinx" | "paper" | "spine" | "grid" | "systems" | "ending" | "weave";
 
 export type FrameInfo = { signal: number; visible: boolean; mobile: boolean };
+
+/** Threads that leave the line and make something (pieces.ts). When the state changes, they move to the new shape. */
+export type WeaveSpec = { piece: PieceName; state: string; /** Someone picked it, so it's drawn wherever the signal is. */ asked?: boolean };
 
 /** A request travelling along one link: where it is, how bright, and how lit its server is. */
 export type Flight = { id: number; at: number; light: number; glow: number };
@@ -21,7 +27,8 @@ export type StageHandle = {
   el: HTMLElement | null;
   /** For figures that stay put on desktop: the tall section whose scroll drives them. */
   section: HTMLElement | null;
-  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean; /** The grid: which pole is broken, once someone has picked. */ pole?: number; /** The record: which rows are broken. A change redraws its line. */ scars?: string };
+  params: { cut: number; flight?: Flight; /** Set to break the hero cable. */ trip?: boolean; /** The grid: which pole is broken, once someone has picked. */ pole?: number; /** The record: which rows are broken. A change redraws its line. */ scars?: string; /** Seconds the figure's own clock has been turned back. */ back?: number };
+  weave?: WeaveSpec;
   nodes?: readonly { id: string; slow?: boolean }[];
   onLayout?: (anchors: F.Anchors, size: { w: number; h: number }) => void;
   onFrame?: (f: FrameInfo) => void;
@@ -47,14 +54,17 @@ type Live = {
   len: number;
   /** The main line's points, and how far along it each one is. */
   path: Measured | null;
-  /** The ending only: where each point of `path` is on the cable's curve. */
-  ts?: number[];
   head: number;
   base: number | null;
   /** The grid only: the picked pole this was built for. */
   pole?: number;
   scars?: string;
+  /** Goes up each time it's measured again. */
+  built: number;
 };
+
+/** A weave on the canvas: which stretch of line it grows from, and where it is on that stretch. */
+type Woven = { weave: Weave; rail: StageHandle; built: number; x: number; y: number; w: number; h: number; lx: number; phone: boolean; state: string; begun: boolean };
 
 const PAGE = [11 / 255, 10 / 255, 8 / 255] as const;
 const COLOURS = { uInk: [0.925, 0.9, 0.855], uAmber: [1.0, 0.478, 0.18], uHot: [1.0, 0.82, 0.62] };
@@ -64,6 +74,9 @@ const HERO_ATTRIBUTES = ["position", "aSeed"];
 const HEAD_AT = 0.6;
 /** Until then it runs this far ahead of the hero, so the cable never meets a dead line. */
 const HERO_LEAD = 64;
+/** Seconds for the fibres to sweep in when the page opens, and once someone has touched it. */
+const SWEEP = 2.1;
+const SKIP = 0.3;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
@@ -262,11 +275,23 @@ function along(p: number[][], ts: number[]) {
 const steps = (from: number, to: number, n: number) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 const strand = (pts: number[]): F.Poly => ({ pts, kind: F.KIND.main, width: F.MAIN_WIDTH, trig: 0, speed: 1 });
 
+/** Sends the threads to the state's shape, and says where its words go. */
+function aim(h: StageHandle, { piece, state }: WeaveSpec, k: Woven, still: boolean) {
+  const { threads, marks } = PIECES[piece].make(state, k.w, k.h, k.lx, k.phone);
+  k.weave.aim(threads, still);
+  k.state = state;
+  h.onLayout?.({ marks }, { w: k.w, h: k.h });
+}
+
 export class Engine {
   private gl: WebGL2RenderingContext;
   private lines: Program;
   private cable: Program;
-  /** The fibres, shared by the hero and the ending: only their curves differ. */
+  private threads: Program;
+  private woven = new Map<StageHandle, Woven>();
+  /** How far the hero's fibres have swept in, 0 to 1, and whether someone is waiting for them. */
+  private swept = 0;
+  private hurry = false;
   private fibreMesh: Mesh;
   private live = new Map<StageHandle, Live>();
   private raf = 0;
@@ -319,6 +344,7 @@ export class Engine {
     const glows = Glow.supported(gl);
     this.lines = program(gl, lineVertex, lineFragment, LINE_ATTRIBUTES);
     this.cable = program(gl, heroVertex, heroFragment, HERO_ATTRIBUTES);
+    this.threads = weaveProgram(gl);
     this.dusk = new Dusk(gl);
     if (glows) this.glow = new Glow(gl);
     this.fibres = this.phone.matches ? 90 : 200;
@@ -327,6 +353,7 @@ export class Engine {
     window.addEventListener("pointermove", this.onMove, { passive: true });
     this.broke = new Break(reduced, (state) => {
       if (state === "broken" && this.grip) this.pulled = true;
+      if (state !== "whole") pluck(state === "broken" ? [0] : [1, 3, 5]);
       for (const h of this.handles) if (h.kind === "hero") h.onBreak?.(state);
     });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
@@ -342,11 +369,12 @@ export class Engine {
     // Something a line reaches for has moved without its stage changing size.
     window.addEventListener("conduction:moved", this.onFonts);
     window.addEventListener("conduction:pulse", this.onPulse);
+    for (const e of ["pointerdown", "wheel", "keydown", "touchstart", "scroll"]) window.addEventListener(e, this.onHurry, { passive: true });
   }
 
   /** Compiles the shaders in the background, then draws, so the first frame doesn't block the page. */
   async start() {
-    await link(this.gl, [this.lines, this.cable, ...this.dusk.programs, ...(this.glow?.programs ?? [])], () => this.disposed);
+    await link(this.gl, [this.lines, this.cable, this.threads, ...this.dusk.programs, ...(this.glow?.programs ?? [])], () => this.disposed);
     // The first frame is a long one, so it gets its own turn.
     await pause();
     if (this.disposed) return;
@@ -404,6 +432,9 @@ export class Engine {
     document.fonts.removeEventListener("loadingdone", this.onFonts);
     window.removeEventListener("conduction:moved", this.onFonts);
     window.removeEventListener("conduction:pulse", this.onPulse);
+    for (const e of ["pointerdown", "wheel", "keydown", "touchstart", "scroll"]) window.removeEventListener(e, this.onHurry);
+    for (const k of this.woven.values()) k.weave.dispose();
+    this.woven.clear();
     for (const l of this.live.values()) {
       l.mesh?.dispose();
       l.bars?.dispose();
@@ -439,6 +470,11 @@ export class Engine {
     this.mouse.x = e.clientX;
     this.mouse.y = e.clientY;
     this.mouse.target = 1;
+  };
+
+  /** Nobody waits for the opening. */
+  private onHurry = () => {
+    this.hurry = true;
   };
 
   /** Late fonts can move the rows the lines reach for without resizing the stage, so measure again. */
@@ -534,11 +570,11 @@ export class Engine {
     // Nor where something solid covers the line.
     const covered = !!(e.target as Element | null)?.closest(".stage-dock, .over-line");
     for (const h of this.handles) {
-      if ((h.kind !== "hero" && h.kind !== "ending") || !h.el) continue;
+      if (h.kind !== "hero" || !h.el) continue;
       const r = h.el.getBoundingClientRect();
       if (e.clientY >= r.top && e.clientY <= r.bottom) {
         this.click = { x: e.clientX, y: e.clientY, t: this.now() };
-        const at = h.kind === "hero" && e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
+        const at = e.isPrimary && e.button === 0 && !e.ctrlKey ? this.onCable(e.clientX - r.left, e.clientY - r.top) : null;
         if (at !== null) {
           this.broke.press(at);
           // Holding would otherwise select the words nearby.
@@ -557,12 +593,13 @@ export class Engine {
   };
 
   private create(h: StageHandle): Live {
-    const l: Live = { mesh: null, uniforms: {}, w: -1, h: -1, lx: -1, edge: -1, signal: 0, len: 0, path: null, head: 0, base: null };
+    const l: Live = { mesh: null, uniforms: {}, w: -1, h: -1, lx: -1, edge: -1, signal: 0, len: 0, path: null, head: 0, base: null, built: 0 };
     this.live.set(h, l);
     return l;
   }
 
   private build(h: StageHandle, l: Live, w: number, hgt: number, lx: number, edge: number, mobile: boolean) {
+    l.built++;
     l.edge = edge;
     l.w = w;
     l.h = hgt;
@@ -578,10 +615,8 @@ export class Engine {
       l.mesh = lineMesh(this.gl, [lead]);
       // The strand fades in out of the fibres.
       l.uniforms.uLead = [0, 0.8];
-      l.uniforms.uFlow = 1;
       // On phones the cable starts behind the words, so it comes up slowly and is bright once past them.
       l.uniforms.uDawn = mobile ? 0.5 : 0.06;
-      l.uniforms.uFront = -1;
       const pts = along(points, steps(0, 1, 100));
       const { at } = measured(pts);
       const r = l.uniforms.uR;
@@ -590,24 +625,11 @@ export class Engine {
       return;
     }
     if (h.kind === "ending") {
-      const { points, radius } = F.ending(w, hgt, lx, edge, mobile);
-      points.forEach((p, i) => (l.uniforms[`uP${i}`] = p));
-      l.uniforms.uR = radius;
-      l.uniforms.uFlow = -1;
-      l.uniforms.uDawn = 0.06;
-      const top = points[3][1];
-      const down = steps(0, top, Math.ceil(top / 3)).slice(0, -1);
-      const rail = down.flatMap((y) => [lx, y]);
-      const near = steps(1, STRAND, 120);
-      const lead = strand([...rail, ...along(points, near)]);
-      const far = steps(STRAND, 0, 200).slice(1);
-      l.path = measured([...lead.pts, ...along(points, far)]);
-      l.ts = [...down.map(() => 1), ...near, ...far];
+      // It runs down to where the address begins, and its threads write the rest (Contact.tsx).
+      const end = h.el!.parentElement!.querySelector<HTMLElement>("[data-weave]");
+      const lead = strand(steps(0, end ? placed(h.el!, end).y : hgt, 60).flatMap((y) => [lx, y]));
+      l.path = measured(lead.pts);
       l.len = l.path.at[l.path.at.length - 1];
-      // The line fades away into the fibres, the same way round as in the hero.
-      const { at } = l.path;
-      const total = at[lead.pts.length / 2 - 1];
-      l.uniforms.uLead = [1, 1 - (0.8 * (total - at[down.length])) / total];
       l.mesh?.dispose();
       l.mesh = lineMesh(this.gl, [lead]);
       return;
@@ -742,13 +764,12 @@ export class Engine {
 
     const shown: Live[] = [];
     const heroes = new Set<Live>();
-    const cables = new Set<Live>();
     let paper: Paper | null = null;
     let scene: Scene | null = null;
     // Read every position first, then let the callbacks write to the page.
     const updates: [StageHandle, FrameInfo][] = [];
     for (const h of this.ordered()) {
-      if (!h.el) continue;
+      if (!h.el || h.kind === "weave") continue;
       const l = this.live.get(h) ?? this.create(h);
       const r = h.el.getBoundingClientRect();
       if (!(r.bottom > -40 && r.top < H + 40 && r.width > 0 && r.height > 0)) {
@@ -763,9 +784,11 @@ export class Engine {
       u.uOff = [r.left, r.top];
 
       if (h.kind === "hero") {
-        const bloom = this.reduced ? 0 : 1 - smooth(clamp01((t - 0.15) / 2.4));
-        u.uTight = Math.max(clamp01(-r.top / r.height), bloom);
-        u.uOpacity = this.reduced ? 1 : smooth(clamp01(t / 1.4));
+        // The words are already there to read. The fibres come in from the far end and become the line.
+        this.swept = this.reduced ? 1 : Math.min(1, this.swept + dt / (this.hurry ? SKIP : SWEEP));
+        const sweep = 1 - (1 - this.swept) ** 2.2;
+        u.uSweep = this.swept < 1 ? sweep * 1.3 : 9;
+        u.uTight = Math.max(clamp01(-r.top / r.height), 1 - smooth(this.swept));
         if (h.params.trip) {
           h.params.trip = false;
           this.grip = null;
@@ -774,10 +797,10 @@ export class Engine {
         const b = this.broke;
         u.uBreak = [b.at, b.px === null ? b.cut : 0, b.px === null ? b.splay : 0, (u.uR as number) * (mobile ? 0.72 : 1)];
         this.name.shine(!(b.dark > 0 && b.relit <= 0));
-        l.signal = 1;
-        l.head = l.len + HERO_LEAD;
+        // Not all the way until it's in, so the line below waits for it.
+        l.signal = this.swept < 1 ? 0.99 : 1;
+        l.head = this.swept < 1 ? clamp01((sweep * 1.3 - STRAND) / (1.3 - STRAND)) * (l.len + HERO_LEAD) : l.len + HERO_LEAD;
         heroes.add(l);
-        cables.add(l);
         shown.push(l);
         updates.push([h, { signal: 1, visible: true, mobile }]);
         continue;
@@ -792,13 +815,6 @@ export class Engine {
         const k = Math.min(1, x / run);
         l.head = Math.min(l.len, k * run + Math.max(0, l.len - run) * k * k);
         l.signal = k >= 1 ? 1 : clamp01(l.head / l.len);
-        const [lo, hi, f] = locate(l.path!.at, l.head);
-        const t = l.ts![lo] + (l.ts![hi] - l.ts![lo]) * f;
-        // Past the far end by the time it's done, so no glow is left there.
-        u.uFront = this.reduced ? -1 : l.signal >= 1 ? -1 : t;
-        u.uTight = this.reduced ? 0 : 1 - smooth(clamp01((1 - t) / 0.75));
-        u.uOpacity = 1;
-        cables.add(l);
         shown.push(l);
         updates.push([h, { signal: l.signal, visible: true, mobile }]);
         continue;
@@ -844,6 +860,7 @@ export class Engine {
       u.uDraw = this.reduced ? 2 : draw;
       u.uCut = h.params.cut;
       u.uFade = fade;
+      if (h.params.back) u.uTime = t - h.params.back;
       if (fig.horizon !== undefined && l.bars) {
         // Dusk goes to night while the signal runs.
         const s = track ?? r;
@@ -873,11 +890,12 @@ export class Engine {
     this.light?.measure(H);
     this.follow(shown);
     if (this.broke.px !== null && this.grip) this.broke.px = (this.grip.l.base ?? 0) + this.grip.along;
+    this.weave(shown, H, lineX, mobile, dt);
     for (const [h, info] of updates) h.onFrame?.(info);
     // The slowest devices go without.
     this.light?.shine(this.quality > 0 && !this.broke.out ? this.tip(shown) : null);
 
-    const draw = () => this.draw(shown, cables, W, H, t);
+    const draw = () => this.draw(shown, heroes, W, H, t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     if (this.glow) gl.clearColor(0, 0, 0, 1);
@@ -889,6 +907,59 @@ export class Engine {
     gl.blendFunc(gl.ONE, gl.ONE);
     if (this.glow) this.glow.render(draw, this.reduced ? 0 : Math.floor(t * 14) % 64, this.canvas.width, this.canvas.height, dpr, paper);
     else draw();
+  }
+
+  /** Moves every weave that's on screen. Each one is placed from its own stretch of line, so there's nothing more to measure as the page scrolls. */
+  private weave(shown: readonly Live[], H: number, lineX: number, phone: boolean, dt: number) {
+    for (const [h, k] of this.woven) {
+      if (this.handles.has(h)) continue;
+      k.weave.dispose();
+      this.woven.delete(h);
+    }
+    let made = false;
+    for (const h of this.handles) {
+      const spec = h.weave;
+      if (!spec || !h.el) continue;
+      const piece = PIECES[spec.piece];
+      let k = this.woven.get(h);
+      const rail = k?.rail ?? [...this.handles].find((o) => o.kind !== "weave" && o.el && o.el.parentElement === h.el!.closest("section"));
+      const l = rail && this.live.get(rail);
+      if (!rail || !l || !shown.includes(l)) {
+        h.onFrame?.({ signal: 0, visible: false, mobile: phone });
+        continue;
+      }
+      if (!k || k.phone !== phone) {
+        // One a frame: each has a mesh to send.
+        if (made) continue;
+        made = true;
+        k?.weave.dispose();
+        k = { weave: new Weave(this.gl, this.threads, piece.points(phone), piece.strands(phone)), rail, built: -1, x: 0, y: 0, w: 0, h: 0, lx: 0, phone, state: "", begun: false };
+        this.woven.set(h, k);
+      }
+      const [left, top] = l.uniforms.uOff as number[];
+      if (k.built !== l.built) {
+        const { x, y, w, h: tall } = placed(rail.el!, h.el);
+        const same = w === k.w && tall === k.h && k.state !== "";
+        Object.assign(k, { built: l.built, x, y, w, h: tall, lx: lineX - left - x });
+        if (!same) {
+          aim(h, spec, k, true);
+        }
+      }
+      if (k.state !== spec.state) {
+        // Nothing to watch move if it hasn't been drawn yet.
+        aim(h, spec, k, this.reduced || k.weave.front <= 0);
+        // Someone has asked for this one.
+        if (spec.asked) k.begun = true;
+        if (k.begun) pluck(PIECES[spec.piece].notes(spec.state));
+      }
+      const from = top + k.y;
+      // The signal gets here, or the page has no further to go.
+      if (this.reduced || (rail.kind === "ending" ? l.signal > 0.985 : from < H * HEAD_AT)) k.begun = true;
+      if (k.begun) k.weave.front = this.reduced ? 2 : k.weave.front >= 1 ? 2 : k.weave.front + dt / piece.draw;
+      const visible = from < H + 60 && from + k.h > -60;
+      if (visible || k.weave.front <= 0) k.weave.step(dt);
+      h.onFrame?.({ signal: (H * HEAD_AT - from) / k.h, visible, mobile: phone });
+    }
   }
 
   private draw(shown: readonly Live[], cables: ReadonlySet<Live>, W: number, H: number, t: number) {
@@ -904,13 +975,11 @@ export class Engine {
       this.cable.use({
         ...COLOURS,
         ...shared,
-        uBreak: [0, 0, 0, 0],
         ...l.uniforms,
-        // The ending goes out whole, once the dark has run down to it.
-        ...(out && l.uniforms.uFlow === -1 && dark - fibres > (l.base ?? 0) && relit - fibres < (l.base ?? 0) ? { uOpacity: 0.14 } : null),
-        uOut: out && px === null && l.uniforms.uFlow === 1 ? [cableAt(relit), cableAt(dark)] : [0, 0],
+        uOut: out && px === null ? [cableAt(relit), cableAt(dark)] : [0, 0],
         uMouse: [this.mouse.x, this.mouse.y],
         uMouseOn: this.mouse.on,
+        uOpacity: 1,
         uClickPos: [this.click.x, this.click.y],
         uClickT: this.click.t,
         uSeg: this.segments,
@@ -922,8 +991,19 @@ export class Engine {
     const since = this.now() - this.run.t;
     const rest = { uRun: [this.run.from + since * 760, since < 2.4 ? 1 - smooth(clamp01((since - 1.2) / 1.2)) : 0], uOpacity: 1, uDraw: 2, uSignal: 1, uCut: 1, uFade: 1, uWarm: 70, uAxis: 0, uTurn: 0, uLead: [-1, 0], uOut: out ? [relit - fibres, dark - fibres] : [0, 0], uFlight: [-1, 0, 0, 0], uSnap: px === null ? [0, 0, 0] : [px, cut * 13, splay] };
     for (const l of shown) {
-      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
+      this.lines.use({ ...COLOURS, ...shared, ...rest, ...l.uniforms, ...(cables.has(l) && this.swept < 1 ? { uInk: COLOURS.uInk.map((c) => c * this.swept ** 4) } : null), uHead: l.head, uBase: l.base ?? 0, uLen: l.len });
       l.mesh?.draw();
+    }
+    for (const [h, k] of this.woven) {
+      const l = this.live.get(k.rail);
+      if (!l || !shown.includes(l) || k.weave.front <= 0) continue;
+      const [x, y] = l.uniforms.uOff as number[];
+      const top = y + k.y;
+      if (top > H + 60 || top + k.h < -60) continue;
+      // It goes out with the line it hangs from.
+      const at = (l.base ?? 0) + k.y + fibres;
+      const dim = out && dark > at && relit < at ? 0.12 : 1;
+      k.weave.draw({ ...COLOURS, ...shared, uOff: [x + k.x, top], uMouse: [this.mouse.x, this.mouse.y], uMouseOn: this.reduced ? 0 : this.mouse.on, uGain: PIECES[h.weave!.piece].gain(k.phone) * dim });
     }
   }
 }

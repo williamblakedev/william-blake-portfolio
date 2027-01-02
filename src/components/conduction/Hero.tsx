@@ -6,6 +6,7 @@ import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
+import { SoundSwitch } from "./SoundSwitch";
 
 export function Hero() {
   const [state, setState] = useState<BreakState>("whole");
@@ -28,7 +29,7 @@ export function Hero() {
       style={{ height: "100svh" }}
     >
       <div className="col-wide relative h-full">
-        <div className="hero-head display-name enter" style={{ "--d": "320ms" } as React.CSSProperties}>
+        <div className="hero-head display-name">
           <h1 id="hero-name">
             <span className="hero-kicker">
               <span className="hero-who">{hero.name}</span> <span className="hero-role">{hero.role}</span>
@@ -44,13 +45,12 @@ export function Hero() {
           <span className="name-light" data-t={"Give me\nthe messy\npart"} data-wide={"Give me the\nmessy part"} aria-hidden="true" />
         </div>
 
-        <p className="hero-say enter" style={{ "--d": "700ms" } as React.CSSProperties}>
+        <p className="hero-say">
           {hero.say} <span>{hero.now}</span>
         </p>
 
         <div
-          className="enter absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
-          style={{ "--d": "1100ms" } as React.CSSProperties}
+          className="absolute bottom-[6%] left-0 flex items-center gap-x-6 max-[899px]:flex-col max-[899px]:items-start"
         >
           <a href="#mess" className="hero-go group">
             Follow the line
@@ -80,6 +80,7 @@ export function Hero() {
               {state === "mended" ? <span key="mended">{hero.mended}</span> : null}
             </button>
           </span>
+          <SoundSwitch />
           <nav aria-label={hero.ways.label} className="mt-1 flex gap-x-7 md:hidden">
             <a href="#work" className="way">
               {hero.ways.work}

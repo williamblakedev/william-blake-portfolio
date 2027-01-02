@@ -50,7 +50,7 @@ export default function HealthNzPage() {
       </section>
 
       <figure className="mt-24">
-        <Image src="/images/health-nz.jpg" alt={site.conduction.nerve.photoAlt} width={2048} height={1152} sizes="(min-width: 900px) 92vw, 90vw" className="over-line photo path-photo" />
+        <Image src="/images/health-nz-team.jpg" alt={site.conduction.nerve.photoAlt} width={2048} height={1152} sizes="(min-width: 900px) 92vw, 90vw" className="over-line photo path-photo" />
         <figcaption className="readout mt-3 text-ink-3">{c.photoCaption}</figcaption>
       </figure>
 

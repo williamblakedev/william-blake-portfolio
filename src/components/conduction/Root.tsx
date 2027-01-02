@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Anchors } from "@/lib/conduction/figures";
-import type { FrameInfo, StageHandle, StageKind } from "@/lib/conduction/engine";
+import type { FrameInfo, StageHandle, StageKind, WeaveSpec } from "@/lib/conduction/engine";
 import { hasCanvas, leaveCanvas, open, takeCanvas } from "@/lib/conduction/canvas";
 import { pause } from "@/lib/pause";
 
@@ -173,4 +173,13 @@ export function useStage(
   }, [handles, kind, nodes]);
 
   return { elRef, sectionRef, handleRef, layout };
+}
+
+/** Threads that leave this section's line and make something in this box (pieces.ts). They move when `state` changes. */
+export function useWeave(piece: WeaveSpec["piece"], state: string, onFrame?: (f: FrameInfo) => void, asked = false) {
+  const { elRef, handleRef, layout } = useStage("weave", { onFrame });
+  useEffect(() => {
+    if (handleRef.current) handleRef.current.weave = { piece, state, asked };
+  }, [handleRef, piece, state, asked]);
+  return { elRef, layout };
 }

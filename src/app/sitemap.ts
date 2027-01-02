@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: [site.updated.home, lastChanged].sort()[1],
       changeFrequency: "monthly",
       priority: 1,
-      images: [`${site.url}/images/william-grad.jpg`, `${site.url}/images/health-nz.jpg`],
+      images: [`${site.url}/images/william-graduation.jpg`, `${site.url}/images/health-nz-team.jpg`],
     },
     {
       url: `${site.url}/about`,
@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    { url: `${site.url}/work/health-nz`, lastModified: site.updated.work, images: [`${site.url}/images/health-nz.jpg`] },
+    { url: `${site.url}/work/health-nz`, lastModified: site.updated.work, images: [`${site.url}/images/health-nz-team.jpg`] },
     { url: `${site.url}/work/top-energy`, lastModified: site.updated.work },
     { url: `${site.url}/isncsci`, lastModified: site.updated.isncsci },
     { url: `${site.url}/clinx`, lastModified: site.updated.clinx },

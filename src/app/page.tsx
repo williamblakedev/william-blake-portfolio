@@ -1,6 +1,7 @@
 import { Background } from "@/components/conduction/Background";
 import { Clinx } from "@/components/conduction/Clinx";
 import { Contact } from "@/components/conduction/Contact";
+import { Freelance } from "@/components/conduction/Freelance";
 import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
 import { Offer } from "@/components/conduction/Offer";
@@ -70,6 +71,7 @@ export default function Home() {
         <LatestWriting />
         <Background />
         <Record />
+        <Freelance />
         <Contact />
       </main>
     </ConductionRoot>

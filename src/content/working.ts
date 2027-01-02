@@ -21,8 +21,8 @@ export const working: Working[] = [
       { label: "The approval demo", href: "/#ask" },
       { label: "homelab-mcp on GitHub", href: "https://github.com/williamblakedev/homelab-mcp" },
     ],
-    how: "Each change is shown first, waits for a person’s yes, is logged and can be rolled back. The demo shows the approval step, on made-up requests.",
-    limit: "The plugin is internal, so this rests on my word. The demo and homelab-mcp don’t show a rollback. “In use beyond the engineering team” is as I last saw it.",
+    how: "Each change is shown first, waits for a person’s yes, is logged and can be rolled back. The demo shows the approval and the undo, on made-up requests.",
+    limit: "The plugin is internal, so this rests on my word. The demo’s undo is an illustration, and homelab-mcp doesn’t have one. “In use beyond the engineering team” is as I last saw it.",
     checked: "2027-01-02",
   },
   {

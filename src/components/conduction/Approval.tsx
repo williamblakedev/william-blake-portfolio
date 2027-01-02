@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 
-export type Outcome = "waiting" | "approved" | "rejected" | "blocked";
+export type Outcome = "waiting" | "approved" | "rejected" | "blocked" | "undone";
 
 const DEMO = site.conduction.systems.demo;
-type Request = { node: string; call: string; why: string; approved?: string; rejected?: string; blocked?: string };
+type Request = { node: string; call: string; why: string; approved?: string; rejected?: string; blocked?: string; undone?: string };
 const REQUESTS: readonly Request[] = DEMO.requests;
 
-const VERDICT = { approved: "Approved", rejected: "Rejected", blocked: "Blocked" } as const;
+const VERDICT = { approved: "Approved", rejected: "Rejected", blocked: "Blocked", undone: "Undone" } as const;
 
 /** Each press puts a new button under the pointer. The second half of a double click mustn't answer something nobody has read. */
 const SETTLE_MS = 350;
@@ -54,6 +54,10 @@ export function Approval({ onChange, id }: { /** For a link to land on. */ id?: 
     // Phones that can, answer in the hand too: one tap for yes, two for no.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(o === "approved" ? 14 : [8, 45, 8]);
     setLog((l) => [...l, o]);
+  };
+  const undo = () => {
+    if (!press()) return;
+    setLog((l) => [...l.slice(0, -1), "undone"]);
   };
   const next = () => {
     if (!press()) return;
@@ -124,9 +128,16 @@ export function Approval({ onChange, id }: { /** For a link to land on. */ id?: 
             </button>
           </>
         ) : (
-          <button key="next" type="button" onClick={next}>
-            <span>{step + 1 < REQUESTS.length ? "Next request" : "See the log"}</span>
-          </button>
+          <>
+            <button key="next" type="button" onClick={next}>
+              <span>{step + 1 < REQUESTS.length ? "Next request" : "See the log"}</span>
+            </button>
+            {outcome === "approved" && request.undone ? (
+              <button key="undo" type="button" className="is-undo" onClick={undo}>
+                <span>{DEMO.undo}</span>
+              </button>
+            ) : null}
+          </>
         )}
       </div>
     </div>

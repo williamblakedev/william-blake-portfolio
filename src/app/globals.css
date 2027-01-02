@@ -997,21 +997,6 @@ html:not([data-gl="on"]) .gl-room {
 
 /* ---------- The ending ---------- */
 
-/* On phones the cable runs below the links. `ending` in figures.ts uses the same height. */
-.cable-room {
-  padding-bottom: 7vh;
-}
-
-@media (max-width: 899px) {
-  .cable-room {
-    padding-bottom: clamp(320px, 60vw, 480px);
-  }
-
-  html[data-gl="off"] .cable-room {
-    padding-bottom: 12vh;
-  }
-}
-
 /* The last thing the light reaches: it runs along under the address, then stays. A plain bar, as a moving gradient stalls Chrome. */
 .email-line {
   position: relative;
@@ -1226,9 +1211,18 @@ html:not([data-gl="on"]) .gl-room {
   background: var(--ink);
 }
 
+.approval-switch .is-undo {
+  color: var(--ink-2);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .approval-flash.is-approved > span {
     animation: yes 0.46s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  /* The yes again, run backwards. */
+  .approval-flash.is-undone > span {
+    animation: yes 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) reverse both;
   }
 
   .approval-flash:is(.is-rejected, .is-blocked) > span {
@@ -1697,133 +1691,6 @@ html[data-over="paper"] body > header {
   from {
     opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-/* ---------- The photo the line opens into ---------- */
-
-.photo-open {
-  position: relative;
-  z-index: 1;
-  overflow: clip;
-  height: min(60vh, calc(var(--vw) * 0.5));
-}
-
-.photo-open img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 44%;
-}
-
-@media (max-width: 899px) {
-  .photo-open {
-    height: calc(var(--vw) * 0.92);
-  }
-}
-
-/* Follows the scroll both ways. Browsers without scroll timelines show it open. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .photo-open {
-      view-timeline: --photo block;
-    }
-
-    .photo-open img {
-      animation: photo-open linear both;
-      animation-timeline: --photo;
-      animation-range: entry 0% cover 46%;
-    }
-  }
-}
-
-/* The same curve as the paper's (glow.ts), flattening out as the photo comes up. */
-@media print {
-  .photo-open img {
-    animation: none !important;
-  }
-}
-
-@keyframes photo-open {
-  from {
-    clip-path: polygon(
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0000 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0007 + 1px) 6.25%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0045 + 1px) 12.50%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0129 + 1px) 18.75%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0272 + 1px) 25.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0486 + 1px) 31.25%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0781 + 1px) 37.50%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1166 + 1px) 43.75%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1649 + 1px) 50.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2240 + 1px) 56.25%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2946 + 1px) 62.50%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.3775 + 1px) 68.75%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.4733 + 1px) 75.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.5828 + 1px) 81.25%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.7067 + 1px) 87.50%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.8455 + 1px) 93.75%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 1.0000 + 1px) 100.00%,
-      100% 100%,
-      0 100%,
-      calc(var(--line-x) * 0.0000) 100.00%,
-      calc(var(--line-x) * 0.1545) 93.75%,
-      calc(var(--line-x) * 0.2933) 87.50%,
-      calc(var(--line-x) * 0.4172) 81.25%,
-      calc(var(--line-x) * 0.5267) 75.00%,
-      calc(var(--line-x) * 0.6225) 68.75%,
-      calc(var(--line-x) * 0.7054) 62.50%,
-      calc(var(--line-x) * 0.7760) 56.25%,
-      calc(var(--line-x) * 0.8351) 50.00%,
-      calc(var(--line-x) * 0.8834) 43.75%,
-      calc(var(--line-x) * 0.9219) 37.50%,
-      calc(var(--line-x) * 0.9514) 31.25%,
-      calc(var(--line-x) * 0.9728) 25.00%,
-      calc(var(--line-x) * 0.9871) 18.75%,
-      calc(var(--line-x) * 0.9955) 12.50%,
-      calc(var(--line-x) * 0.9993) 6.25%,
-      calc(var(--line-x) * 1.0000) 0.00%
-    );
-  }
-  to {
-    clip-path: polygon(
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0000 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0007 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0045 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0129 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0272 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0486 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.0781 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1166 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.1649 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2240 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.2946 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.3775 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.4733 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.5828 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.7067 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 0.8455 + 1px) 0.00%,
-      calc(var(--line-x) + (var(--vw) - var(--line-x)) * 1.0000 + 1px) 0.00%,
-      100% 100%,
-      0 100%,
-      calc(var(--line-x) * 0.0000) 0.00%,
-      calc(var(--line-x) * 0.1545) 0.00%,
-      calc(var(--line-x) * 0.2933) 0.00%,
-      calc(var(--line-x) * 0.4172) 0.00%,
-      calc(var(--line-x) * 0.5267) 0.00%,
-      calc(var(--line-x) * 0.6225) 0.00%,
-      calc(var(--line-x) * 0.7054) 0.00%,
-      calc(var(--line-x) * 0.7760) 0.00%,
-      calc(var(--line-x) * 0.8351) 0.00%,
-      calc(var(--line-x) * 0.8834) 0.00%,
-      calc(var(--line-x) * 0.9219) 0.00%,
-      calc(var(--line-x) * 0.9514) 0.00%,
-      calc(var(--line-x) * 0.9728) 0.00%,
-      calc(var(--line-x) * 0.9871) 0.00%,
-      calc(var(--line-x) * 0.9955) 0.00%,
-      calc(var(--line-x) * 0.9993) 0.00%,
-      calc(var(--line-x) * 1.0000) 0.00%
-    );
   }
 }
 
@@ -4564,5 +4431,321 @@ html[data-demo] body > :is(header, a[href="#main"]) {
     margin-left: var(--gut);
     margin-right: calc(var(--gut) + 22px);
     width: auto;
+  }
+}
+
+/* Quieter than breaking the line, which is the thing to try. */
+.sound {
+  min-height: 2.75rem;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.sound:is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .sound {
+    display: none;
+  }
+}
+
+/* ---------- Things the threads make (weave.ts). The canvas draws in these boxes ---------- */
+
+.caught,
+.gap-row {
+  margin-top: 2.5rem;
+}
+
+.caught-box {
+  /* Out to the line, which is past the end of the words. */
+  height: clamp(11.5rem, 24vw, 21rem);
+}
+
+.caught-foot,
+.gap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 2.25rem;
+  min-height: 3.5rem;
+  margin-top: 0.75rem;
+}
+
+.caught-foot > p {
+  flex: 1 1 18rem;
+  max-width: 34rem;
+}
+
+.gap-box {
+  position: relative;
+  height: 7.75rem;
+  cursor: pointer;
+  user-select: none;
+  /* A finger can still scroll the page from here. */
+  touch-action: pan-y;
+}
+
+.gap-levels {
+  position: absolute;
+  top: 0;
+  right: 34px;
+  left: 20px;
+}
+
+/* Under the thread, and out of the way of its loose ends. */
+.gap-levels > span {
+  position: absolute;
+  top: 6.3rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.gap-levels > .is-out {
+  z-index: 1;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+.gap-slide {
+  position: absolute;
+  inset: 2rem 0 0;
+  width: 100%;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.gap-box:has(.gap-slide:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+html:not([data-gl="on"]) .gap-levels {
+  border-top: 1px solid var(--rule-strong);
+  top: 3rem;
+}
+
+html:not([data-gl="on"]) .gap-levels > span {
+  top: 0.75rem;
+}
+
+.jobs {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.jobs-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.jobs-box {
+  position: relative;
+  height: max(25rem, 104vw);
+  max-height: 31rem;
+}
+
+.scrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  line-height: 1.25;
+  transition: transform 1.1s var(--glide) calc(var(--n) * 70ms);
+}
+
+.scrap > span {
+  grid-row: 1;
+  grid-column: 1;
+  transition: opacity 0.35s ease;
+}
+
+/* As it came in: whatever it was typed on. */
+.scrap-mess {
+  position: absolute;
+  white-space: nowrap;
+  padding: 0.1em 0.35em;
+  margin-left: -0.35em;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  background: rgb(11 10 8 / 0.72);
+}
+
+.scrap > :is(.scrap-what, .scrap-when) {
+  opacity: 0;
+}
+
+.scrap-what {
+  font-variation-settings: "wdth" 110;
+  font-size: clamp(0.95rem, 0.8rem + 0.55vw, 1.4rem);
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.scrap-when {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.scrap.is-ask > .scrap-when {
+  color: var(--signal);
+}
+
+.scrap.is-sorted > .scrap-mess,
+.jobs-box:not([data-job="tangle"]) .scrap:not(.is-sorted) > .scrap-mess {
+  opacity: 0;
+}
+
+.scrap.is-sorted > :is(.scrap-what, .scrap-when) {
+  opacity: 1;
+  transition: opacity 0.5s ease calc(0.5s + var(--n) * 70ms);
+}
+
+/* A list has its dates down the far side. A box or a room has them underneath. */
+.jobs-box[data-job="invoices"] .scrap-when {
+  justify-self: end;
+  align-self: end;
+}
+
+.jobs-box:is([data-job="bookings"], [data-job="notes"]) .scrap-when {
+  grid-row: 2;
+}
+
+.jobs-box[data-job="bookings"] .scrap > :is(.scrap-what, .scrap-when) {
+  font-size: clamp(0.8125rem, 0.72rem + 0.35vw, 1.0625rem);
+}
+
+.scrap-days {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 94%;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.scrap-days.is-on {
+  opacity: 1;
+  transition-delay: 0.5s;
+}
+
+.jobs-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.who {
+  display: grid;
+  gap: 2rem;
+}
+
+.who-photo {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+}
+
+.address-box {
+  height: clamp(23rem, 112vw, 34rem);
+  margin-top: 1rem;
+}
+
+.address-text {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .caught-box {
+    width: calc(100% + 2.5rem);
+  }
+
+  .gap-box {
+    width: calc(100% + 2.5rem);
+  }
+
+  .jobs {
+    --line-in: calc(var(--line-x) - var(--cx0));
+    grid-template-columns: calc(var(--line-in) - 2.5rem) 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.5rem;
+  }
+
+  .jobs-box {
+    grid-row: 1 / 4;
+    height: clamp(27rem, 57vh, 42rem);
+    max-height: none;
+  }
+
+  .jobs > :not(.jobs-box) {
+    grid-column: 2;
+    padding-left: 2.5rem;
+  }
+
+  .jobs-picks {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .jobs-ways {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .scrap-days {
+    width: 96%;
+    font-size: 1rem;
+  }
+
+  .who {
+    grid-template-columns: 1fr minmax(0, calc(var(--cw) * 0.235));
+    gap: 3rem;
+  }
+
+  .address-box {
+    height: clamp(21rem, 30vw, 34rem);
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .gap-levels > :not(.is-main, .is-out) {
+    visibility: hidden;
+  }
+
+  .gap-levels:has(.is-out) > .is-main:not(.is-out) {
+    visibility: hidden;
+  }
+
+  /* All three on one line. */
+  .jobs-picks > .pick {
+    min-height: 2.75rem;
+    font-size: clamp(1rem, 4.6vw, 1.5rem);
+  }
+
+  .jobs-picks {
+    gap: 0 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrap,
+  .scrap > span,
+  .scrap-days {
+    transition: none !important;
   }
 }
