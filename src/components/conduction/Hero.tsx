@@ -80,7 +80,7 @@ export function Hero() {
               {state === "mended" ? <span key="mended">{hero.mended}</span> : null}
             </button>
           </span>
-          <nav aria-label={hero.ways.label} className="mt-1 flex gap-x-7 min-[900px]:hidden">
+          <nav aria-label={hero.ways.label} className="mt-1 flex gap-x-7 md:hidden">
             <a href="#work" className="way">
               {hero.ways.work}
             </a>
