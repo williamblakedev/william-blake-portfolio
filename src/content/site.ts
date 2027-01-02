@@ -161,13 +161,11 @@ export const site = {
       /** Phones only: wider screens have these in the nav. */
       ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
     },
-    /** The knots under the hero, the box before the contact section, and what happens to what's put in it (components/untangle). */
+    /** The box under the hero, and what happens to what's put in it (components/untangle). */
     mess: {
       section: "Try it",
       knots: "Pull one.",
       knotsSay: "Each knot is a rambling message I made up. Claude turns it into a to-do list, with the dates and what’s still unclear.",
-      yours: "Or give me your own",
-      yoursSection: "Try it with your own words",
       label: "Now give me yours.",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
@@ -193,9 +191,9 @@ export const site = {
       close: "Close",
       back: "Back to the box",
       why: {
-        failed: "That didn’t come back. Your words are still in the box, so try again, or pull one of mine at the top of the page.",
-        busy: "A lot of messes today. Try again later, or pull one of mine at the top of the page.",
-        off: "This only does the ready-made ones right now. They’re at the top of the page.",
+        failed: "That didn’t come back. Your words are still in the box, so try again or use one of mine.",
+        busy: "A lot of messes today. Try again later, or use one of mine.",
+        off: "This only does the ready-made ones right now. Pick one of those.",
         size: "That was too long or too short to work with.",
       },
     },
@@ -218,10 +216,15 @@ export const site = {
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
         "I led the five-person team that built an app for it, from the first sessions with clinicians to the handover. Health New Zealand now runs a production version.",
       ],
-      tool: { cta: "Try the exam", href: "/isncsci", note: "Made-up scores, for education only.", still: "/work/exam-t4.webp", stillAlt: "The exam page: scores of 2 and 5 down to T4, zeros below it, and a body chart lit to the same level." },
-      source: "https://github.com/Vrishab17/SpinalCordProject",
+      tool: {
+        title: "The exam sheet in use",
+        film: "Recording: choosing example scores on the exam sheet, and the injury level and body chart changing to match",
+        body: "The exam as a working page: change a score, and the level, the grade and the body follow. Made-up scores, for education only.",
+        cta: "Try the exam",
+      },
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
+      href: "https://github.com/Vrishab17/SpinalCordProject",
       photo: "/images/health-nz.jpg",
       photoAlt: "William Blake with the Health New Zealand spinal cord injury assessment team",
       photoCaption: "With the Health NZ spinal cord injury assessment team.",

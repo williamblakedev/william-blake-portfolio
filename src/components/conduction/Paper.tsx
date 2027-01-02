@@ -19,7 +19,7 @@ export function Paper({ id, labelledBy, kind, className = "", children }: { id: 
   // The nav turns to paper while there's paper under it.
   useEffect(() => {
     const root = document.documentElement;
-    // Only clears what this sheet set.
+    // Only clears what this sheet set: there's more than one on the page.
     let over = false;
     const set = (on: boolean) => {
       if (on) root.dataset.over = "paper";

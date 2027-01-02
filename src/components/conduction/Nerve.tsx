@@ -214,22 +214,12 @@ export function Nerve() {
         {c.tryIt}
       </p>
       <Stack items={c.stack} />
-      <p className="rise mt-6 flex flex-wrap items-center gap-x-8 gap-y-2">
-        <Link href={c.tool.href} className="go">
-          {c.tool.cta}
-        </Link>
-        <Link href="/work/health-nz" className="way is-side">
+      <p className="rise mt-6">
+        <Link href="/work/health-nz" className="way">
           How we built it
         </Link>
-        <a href={c.source} className="way is-side" target="_blank" rel="noreferrer">
-          Source on GitHub
-        </a>
       </p>
-      <figure className="rise mt-8 max-w-[34rem]">
-        <Image src={c.tool.still} alt={c.tool.stillAlt} width={1500} height={960} sizes="(min-width: 900px) 34rem, 90vw" className="w-full" />
-        <figcaption className="readout mt-3 text-ink-3">{c.tool.note}</figcaption>
-      </figure>
-      <figure className="rise mt-12 max-w-[34rem]">
+      <figure className="rise mt-16 max-w-[34rem]">
         <div data-light="photo">
         <Image
           src={c.photo}

@@ -4,13 +4,14 @@ import { Contact } from "@/components/conduction/Contact";
 import { Grid } from "@/components/conduction/Grid";
 import { Hero } from "@/components/conduction/Hero";
 import { Offer } from "@/components/conduction/Offer";
+import { LatestWriting } from "@/components/conduction/LatestWriting";
 import { MoreWork } from "@/components/conduction/MoreWork";
 import { Nerve } from "@/components/conduction/Nerve";
 import { ConductionRoot } from "@/components/conduction/Root";
 import { Record } from "@/components/conduction/Record";
 import { Systems } from "@/components/conduction/Systems";
 import { Thesis } from "@/components/conduction/Thesis";
-import { Yours } from "@/components/conduction/Yours";
+import { Tool } from "@/components/conduction/Tool";
 import { personId, site } from "@/content/site";
 
 // The site name Google shows, and this page as the profile of the Person in the layout.
@@ -63,11 +64,12 @@ export default function Home() {
         <Systems />
         <Clinx />
         <Nerve />
+        <Tool />
         <Grid />
         <MoreWork />
+        <LatestWriting />
         <Background />
         <Record />
-        <Yours />
         <Contact />
       </main>
     </ConductionRoot>

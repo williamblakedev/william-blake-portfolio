@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
-import { formatDate, posts } from "@/content/writing";
 import { Rail } from "./Rail";
 
 // Newest first. The sections above cover the other projects, so they aren't repeated here.
@@ -11,10 +10,9 @@ const ORDER = ["Misread detector", "isncsci-mcp", "Trivia on Tap"];
 const WORKING: Record<string, string> = { "Misread detector": "misread-model", "isncsci-mcp": "isncsci-errors" };
 
 export function MoreWork() {
-  const [post] = posts;
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
   return (
-    <section id="more" aria-labelledby="more-title" className="relative pt-[6vh] pb-[6vh]">
+    <section id="more" aria-labelledby="more-title" className="relative pt-[6vh]">
       <Rail />
       {/* An older address for this section. */}
       <span id="projects" className="absolute top-0" />
@@ -67,26 +65,6 @@ export function MoreWork() {
             </li>
           ))}
         </ol>
-        <article id="writing" data-light="rule" data-branch="rule" className="far-row is-short rise scroll-mt-16">
-          <div>
-            <h3 className="label text-ink-2">Latest writing</h3>
-            <p className="display mt-3 text-[clamp(1.5rem,1.1rem+1.5vw,2.6rem)] text-ink">
-              <Link href={`/writing/${post.slug}`} className="title-link">
-                <span data-post={post.slug} className="inline-block">
-                  {post.title}
-                </span>
-              </Link>
-            </p>
-          </div>
-          <div className="past-line">
-            <p className="label text-ink">
-              <time dateTime={post.published}>{formatDate(post.published)}</time>
-            </p>
-            <Link href="/writing" className="way mt-1">
-              All posts
-            </Link>
-          </div>
-        </article>
       </div>
     </section>
   );

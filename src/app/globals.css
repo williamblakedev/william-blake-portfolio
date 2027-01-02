@@ -1482,6 +1482,86 @@ html[data-over="paper"] body > header {
   padding-bottom: 42vh;
 }
 
+/* Less to read on this one, so it opens and closes sooner (engine.ts). */
+.paper.is-short .paper-body {
+  padding-top: 40vh;
+  padding-bottom: 32vh;
+}
+
+.paper.is-short .paper-core {
+  inset: 33vh 0 25vh;
+}
+
+.paper.is-short .paper-sheet {
+  top: 0;
+}
+
+.paper.is-short .paper-sheet:where(html:not([data-paper="gl"]) *, .paper:not([data-near]) *) {
+  --flare: min(30vh, 62vw);
+}
+
+/* A post in print. The figure is as big as its own length allows. */
+.print-row {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.print-figure {
+  --room: calc(var(--vw) - 2 * var(--gut) - 22px);
+  font-size: min(7rem, calc(var(--room) / var(--n) * 1.42));
+  line-height: 0.95;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: color 0.35s ease;
+}
+
+.print-figure:empty {
+  display: none;
+}
+
+/* The whole row opens the post. */
+.print-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.print-row:focus-within .print-figure {
+  color: var(--signal);
+}
+
+@media (hover: hover) {
+  .print-row:hover .print-figure {
+    color: var(--signal);
+  }
+}
+
+@media (min-width: 900px) {
+  .print-row {
+    --line-in: calc(var(--line-x) - var(--cx0));
+    grid-template-columns: calc(var(--line-in) - 2.5rem) 1fr;
+    column-gap: 2.5rem;
+    align-items: center;
+    padding-block: 2.5rem;
+  }
+
+  .print-figure {
+    --room: calc(var(--line-in) - 5rem);
+    font-size: min(12rem, calc(var(--room) / var(--n) * 1.42));
+  }
+}
+
+/* A post with no figure: its title takes that space. */
+@media (min-width: 900px) {
+  .print-figure:empty + .past-line {
+    grid-column: 1;
+    padding-left: 0;
+  }
+}
+
 /* ---------- Something to try, beside a project ---------- */
 
 .toy {
@@ -1916,22 +1996,94 @@ html[data-over="paper"] body > header {
   }
 }
 
-/* ---------- What Clinx is, under the report ---------- */
+/* ---------- Recordings of the real tools ---------- */
 
+.film {
+  position: relative;
+  overflow: clip;
+  background: #0b0a08;
+  border: 1px solid var(--rule-strong);
+}
+
+.paper .film {
+  border: 0;
+}
+
+.film-still {
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+
+.film video {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.film-btn {
+  display: block;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding-left: 1rem;
+  cursor: pointer;
+}
+
+@media (max-width: 899px) {
+  .film-btn {
+    margin-right: 22px;
+  }
+}
+
+.film-notes,
 .clinx-notes {
   display: grid;
   gap: 1.75rem 3rem;
 }
 
+.film-notes {
+  margin-top: 1rem;
+}
+
 @media (min-width: 900px) {
+  .film-notes,
   .clinx-notes {
     grid-template-columns: calc(var(--line-x) - var(--cx0) - 3rem) 1fr;
   }
 
   /* Clear of the line, which comes down on this column's edge. */
+  .film-notes > :last-child,
   .clinx-notes > :last-child {
     justify-self: end;
     padding-left: 2.5rem;
+  }
+}
+
+/* Phones: a wide recording would be too small to read, so show it larger and let its edges go. */
+@media (max-width: 899px) {
+  .film {
+    margin-inline: calc(-1 * var(--gut)) calc(-1 * var(--gut) - 22px);
+    border-inline: 0;
+  }
+
+  .film video {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 100% 50%;
+  }
+
+  /* Filmed at phone size: shown whole, like a phone on the page. */
+  .film.is-tall {
+    margin-inline: 0;
+  }
+
+  .film.is-tall video {
+    /* Its own shape, before it has loaded. */
+    aspect-ratio: 780 / 1328;
+  }
+
+  .film.is-tall + .film-btn {
+    margin-right: 0;
   }
 }
 
@@ -3173,26 +3325,10 @@ main :is(h1, h2, h3) {
   color: var(--ink-2);
 }
 
-.yours {
-  padding-block: 9vh 4vh;
-  /* Clear of the header, on a short screen too. */
-  scroll-margin-top: max(0px, 5.5rem - 9vh);
-}
-
-.yours .mess {
-  margin-top: 0;
-}
-
-.yours .mess-label {
-  font-size: clamp(2.3rem, 1.6rem + 2.8vw, 4.4rem);
-  font-variation-settings: "wdth" 116;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-
 .offer {
-  padding-block: 11vh 9vh;
-  scroll-margin-top: max(1rem, 5.5rem - 11vh);
+  padding-block: 12vh 10vh;
+  /* Clear of the header, on a short screen too. */
+  scroll-margin-top: max(1rem, 5.5rem - 12vh);
 }
 
 /* Three messes on one thread, which runs to the line. The canvas draws them; the buttons are where they hang. */
@@ -3396,6 +3532,10 @@ main :is(h1, h2, h3) {
     left: calc(var(--line-x) - var(--cx0) + 2.5rem);
     max-width: none;
     font-size: clamp(1.25rem, 0.75rem + 0.95vw, 2rem);
+  }
+
+  .offer {
+    padding-block: 14vh 12vh;
   }
 
   .knots-about {
