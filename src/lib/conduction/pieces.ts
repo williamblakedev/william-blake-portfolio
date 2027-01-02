@@ -13,8 +13,6 @@ type Piece = {
   gain: (phone: boolean) => number;
   /** Seconds to draw it in. */
   draw: number;
-  /** What it plays as it moves there, if the sound's on (sound.ts). */
-  notes: (state: string) => number[];
   make: (state: string, w: number, h: number, lx: number, phone: boolean) => Made;
 };
 
@@ -33,7 +31,6 @@ const caught: Piece = {
   strands: () => [100 - MOST, ...Array<number>(MOST).fill(1)],
   gain: (phone) => (phone ? 0.27 : 0.38),
   draw: 2.2,
-  notes: (state) => (state === "familiar" ? [2, 4, 6] : [6, 3, 1]),
   make(state, w, h, lx, phone) {
     const { text, missed } = CAUGHT[state];
     const em = Math.min((w * (phone ? 0.94 : 0.86)) / widthOf("97.9%"), h * 0.84);
@@ -75,7 +72,6 @@ const gap: Piece = {
   strands: (phone) => [phone ? 20 : 34],
   gain: () => 0.5,
   draw: 1.8,
-  notes: (state) => (state === "whole" ? [3, 5] : [Number(state) % 4]),
   make(state, w, _h, lx) {
     const { top, run, left, right } = ROW;
     const pen = new Pen(lx, -34, 1.5).curve(lx, top - 12, lx - 8, top, lx - 50, top, 5).line(left, top);
@@ -110,7 +106,6 @@ const jobs: Piece = {
   strands: (phone) => Array<number>(COUNT).fill(phone ? 5 : 7),
   gain: (phone) => (phone ? 0.7 : 0.62),
   draw: 2,
-  notes: (state) => ({ invoices: [0, 2, 4, 5], bookings: [1, 3, 5, 7] })[state] ?? [2, 3, 5, 6],
   make(state, w, h, lx, phone) {
     const threads: Thread[] = [];
     // In the tangle the scraps sit round it, where there's room to read them.
@@ -118,7 +113,7 @@ const jobs: Piece = {
       const col = i % (phone ? 2 : 3);
       const row = Math.floor(i / (phone ? 2 : 3));
       const rows = phone ? 6 : 4;
-      return { x: w * ((phone ? 0.02 : 0.06) + col * (phone ? 0.5 : 0.31) + (chance(i * 5.3) - 0.5) * 0.05), y: h * (0.06 + (row * 0.84) / (rows - 1) + (chance(i * 2.9) - 0.5) * 0.07), w: w * 0.4 };
+      return { x: w * ((phone ? 0.02 : 0.06) + col * (phone ? 0.5 : 0.31) + (chance(i * 5.3) - 0.5) * 0.05), y: h * (phone ? 0.04 + row * 0.155 + col * 0.0775 : 0.06 + (row * 0.84) / (rows - 1) + (chance(i * 2.9) - 0.5) * 0.07), w: w * 0.4 };
     });
     /** Leaves the line and runs left along a height. */
     const along = (y: number, wide = 1.6) => new Pen(lx, Math.max(0, y - 46), 1.2).curve(lx, y - 12, lx - 10, y, lx - 46, y, wide);
@@ -233,12 +228,11 @@ const address: Piece = {
   strands: (phone) => [phone ? 26 : 46],
   gain: (phone) => (phone ? 0.5 : 0.46),
   draw: 3.4,
-  notes: () => [],
   make(text, w, h, lx, phone) {
     const at = text.indexOf("@");
     // Too long for a phone, so it breaks where you'd pause to say it.
     const lines = phone ? [text.slice(0, text.indexOf(".")), text.slice(text.indexOf("."), at), text.slice(at)] : [text];
-    const em = (w * (phone ? 0.97 : 0.985)) / Math.max(...lines.map(widthOf));
+    const em = (w * (phone ? 0.97 : 0.985)) / Math.max(...lines.map((l) => widthOf(l, 0.22)));
     const pitch = em * 0.92;
     const last = h - em * 0.3;
     const base = (i: number) => last - pitch * (lines.length - 1 - i);

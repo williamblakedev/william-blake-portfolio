@@ -855,6 +855,18 @@ html[data-gl="off"] .gl-room {
   display: none;
 }
 
+/* With no picture, its words are shown instead. */
+html[data-gl="off"] .jobs-list {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 1rem 0 0;
+  clip-path: none;
+  clip: auto;
+  white-space: normal;
+  color: var(--ink-2);
+}
+
 html:not([data-gl="on"]) .gl-only {
   display: none !important;
 }
@@ -1109,6 +1121,11 @@ html:not([data-gl="on"]) .gl-room {
   border-top: 1px solid var(--rule-strong);
 }
 
+.approval-switch:has(.is-undo) {
+  grid-template-columns: 3fr 2fr;
+  white-space: nowrap;
+}
+
 .approval-switch button {
   --fill: var(--signal);
   position: relative;
@@ -1220,9 +1237,8 @@ html:not([data-gl="on"]) .gl-room {
     animation: yes 0.46s cubic-bezier(0.3, 0.7, 0.2, 1) both;
   }
 
-  /* The yes again, run backwards. */
   .approval-flash.is-undone > span {
-    animation: yes 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) reverse both;
+    animation: undo 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
   }
 
   .approval-flash:is(.is-rejected, .is-blocked) > span {
@@ -1240,6 +1256,19 @@ html:not([data-gl="on"]) .gl-room {
 
   .approval-verdict:is(.is-rejected, .is-blocked) > .display {
     animation: land-down 0.4s var(--glide) 0.08s both;
+  }
+}
+
+/* The yes, going back the way it came. */
+@keyframes undo {
+  from {
+    transform: translateY(-101%);
+  }
+  55% {
+    transform: none;
+  }
+  to {
+    transform: translateY(101%);
   }
 }
 
@@ -1616,8 +1645,17 @@ html[data-over="paper"] body > header {
   }
 }
 
-.pick:is([data-mark="right"], :active:not([aria-disabled="true"]))::after {
+.pick:is([data-mark="right"], [aria-pressed="true"], :active:not([aria-disabled="true"]))::after {
   transform: none;
+}
+
+.pick[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* Once one is chosen, the others step back. */
+.jobs-picks:has([aria-pressed="true"]) .pick:not([aria-pressed="true"], :hover) {
+  color: var(--ink-2);
 }
 
 .pick[data-mark="right"] {
@@ -4434,24 +4472,6 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   }
 }
 
-/* Quieter than breaking the line, which is the thing to try. */
-.sound {
-  min-height: 2.75rem;
-  color: var(--ink-3);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.sound:is(:hover, [aria-pressed="true"]) {
-  color: var(--ink);
-}
-
-@media (max-width: 899px) {
-  .sound {
-    display: none;
-  }
-}
-
 /* ---------- Things the threads make (weave.ts). The canvas draws in these boxes ---------- */
 
 .caught,
@@ -4579,6 +4599,13 @@ html:not([data-gl="on"]) .gap-levels > span {
   background: rgb(11 10 8 / 0.72);
 }
 
+/* Not before the threads they hang in. */
+@media (prefers-reduced-motion: no-preference) {
+  .jobs-box:not([data-begun]) > .scrap > .scrap-mess {
+    opacity: 0;
+  }
+}
+
 .scrap > :is(.scrap-what, .scrap-when) {
   opacity: 0;
 }
@@ -4660,7 +4687,14 @@ html:not([data-gl="on"]) .gap-levels > span {
   height: auto;
 }
 
+.address-press {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+}
+
 .address-box {
+  position: relative;
   height: clamp(23rem, 112vw, 34rem);
   margin-top: 1rem;
 }

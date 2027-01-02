@@ -17,10 +17,12 @@ type Job = (typeof JOBS)[number]["id"];
 export function Freelance() {
   const c = freelance;
   const [picked, setPicked] = useState<Job | null>(null);
+  const [begun, setBegun] = useState(false);
   const [passed, setPassed] = useState(false);
   // Left alone, the first one comes out by itself, once there's been time to see the tangle.
   const timer = useRef(0);
   const onFrame = useCallback((f: FrameInfo) => {
+    if (f.visible && f.signal > 0) setBegun(true);
     if (f.visible && f.signal > 0.25) timer.current ||= window.setTimeout(() => setPassed(true), TANGLED);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -47,7 +49,7 @@ export function Freelance() {
               </button>
             ))}
           </div>
-          <div ref={elRef} className="jobs-box gl-only" data-job={id ?? "tangle"} aria-hidden="true">
+          <div ref={elRef} className="jobs-box gl-room" data-job={id ?? "tangle"} data-begun={begun || picked ? "" : undefined} aria-hidden="true">
             {marks
               ? JOBS.flatMap((j, k) =>
                   j.scraps.map((s, i) => {
@@ -74,13 +76,13 @@ export function Freelance() {
               </div>
             ) : null}
           </div>
-          <div className="jobs-say" role={picked ? "status" : undefined}>
+          <div className="jobs-say" aria-live={picked ? "polite" : "off"}>
             <p key={id ?? ""} className="toy-in text-[1.1875rem] leading-snug text-ink">
               {job ? job.build : c.before}
             </p>
             {/* What the picture shows, for anyone who can't see it. */}
             {job ? (
-              <ul className="sr-only">
+              <ul className="jobs-list sr-only">
                 {job.scraps.map((s) => (
                   <li key={s.mess}>
                     {s.what}: {s.when}

@@ -107,7 +107,10 @@ function through(p: number[], step: number) {
 }
 
 /** How wide these words are at 1 px to the em. */
-export const widthOf = (text: string) => [...text].reduce((n, c) => n + LETTERS[c][0], 0) / 500;
+export const widthOf = (text: string, lean = 0) => [...text].reduce((n, c) => n + LETTERS[c][0] * snug(c, lean), 0) / 500;
+
+/** Digits are from a wider face than the letters, so beside them they close up. */
+const snug = (c: string, lean: number) => (lean && /\d/.test(c) ? 0.8 : 1);
 
 /** The strokes of some words, with their left end at x and the bottom of their letters at y. Digits lean to match the letters if `lean` is set. */
 export function strokes(text: string, x: number, y: number, em: number, lean = 0): number[][] {
@@ -116,11 +119,13 @@ export function strokes(text: string, x: number, y: number, em: number, lean = 0
   for (const c of text) {
     const [w, d] = LETTERS[c];
     const tilt = /[\d%]/.test(c) ? lean : 0;
+    const own = w * snug(c, lean);
+    x -= ((w - own) / 2) * k;
     for (const s of d.split("|")) {
       const v = s.split(" ").map(Number);
       out.push(through(v.map((n, i) => (i % 2 ? y - n * k : x + (n + v[i + 1] * tilt) * k)), Math.max(2, em / 42)));
     }
-    x += w * k;
+    x += ((w + own) / 2) * k;
   }
   return out;
 }

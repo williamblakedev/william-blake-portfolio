@@ -156,8 +156,12 @@ export class Weave {
         const base = v;
         for (let i = 0; i < points; i++) {
           for (const side of [-1, 1]) {
-            at.set([i, side, row, i / (points - 1)], v * 4);
-            seed.set(own, v * 4);
+            const o = v * 4;
+            at[o] = i;
+            at[o + 1] = side;
+            at[o + 2] = row;
+            at[o + 3] = i / (points - 1);
+            for (let c = 0; c < 4; c++) seed[o + c] = own[c];
             v++;
           }
         }

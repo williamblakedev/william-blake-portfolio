@@ -157,9 +157,6 @@ export const site = {
       mendLabel: "Mend the line",
       broken: "Broken.",
       mended: "It found a way round.",
-      sound: "Sound",
-      soundOn: "Sound on",
-      soundOff: "Sound off",
       demo: { label: "Try Clinx live", href: "/clinx" },
       /** Phones only: wider screens have these in the nav. */
       ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
@@ -262,6 +259,7 @@ export const site = {
         stopped: "Stopped by the server",
         logTitle: "Your log",
         undo: "Undo",
+        both: "Approved, then undone",
         // Under the demo on the services page.
         note: "A demo with made-up requests. The pattern is the one I build at work: nothing changes without a yes.",
         requests: [
@@ -356,8 +354,9 @@ export const site = {
       // A hundred threads: 97.9% is drawn as 98 of them, and 76.0% as 76.
       caught: {
         label: "Which scans it was tested on",
-        familiar: { name: "Familiar scans", say: "One thread for each 1 in 100 misreads. 98 were caught, and they write the number. 2 got past." },
+        familiar: { name: "Familiar scans", say: "Out of every 100 misreads, 98 were caught. 2 got past." },
         unfamiliar: { name: "Unfamiliar scans", say: "On fonts and damage it had never seen, 76 were caught. 24 got past." },
+        each: "Each one is a thread.",
       },
       // The error is the server's own wording (content/writing/isncsci-mcp-server.md).
       gap: {
@@ -764,7 +763,8 @@ export const site = {
   // Root-relative so the links also work from /services.
   nav: [
     { label: "Work", href: "/#work" },
-    { label: "Freelance", href: "/services" },
+    // On the home page it goes to that section, which leads on to /services.
+    { label: "Freelance", href: "/services", home: "/#freelance" },
     { label: "Writing", href: "/writing" },
     { label: "Background", href: "/#background" },
     { label: "Contact", href: "/#contact" },

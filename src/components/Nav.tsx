@@ -65,6 +65,7 @@ export function Nav() {
     menuButton.current?.focus({ preventScroll: true });
     setOpen(false);
   };
+  const to = (item: (typeof site.nav)[number]) => (pathname === "/" && "home" in item ? item.home : item.href);
   const current = (href: string) => (pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined);
 
   return (
@@ -113,7 +114,7 @@ export function Nav() {
               {site.nav.map((item) => (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={to(item)}
                     aria-current={current(item.href)}
                     className="nav-link inline-flex h-11 items-center"
                   >
@@ -143,7 +144,7 @@ export function Nav() {
             <ul>
               {site.nav.map((item, i) => (
                 <li key={item.href} className="phone-menu-row" style={{ "--i": i } as React.CSSProperties}>
-                  <Link href={item.href} aria-current={current(item.href)} onClick={choose} className="display phone-menu-link">
+                  <Link href={to(item)} aria-current={current(item.href)} onClick={choose} className="display phone-menu-link">
                     {item.label}
                   </Link>
                 </li>

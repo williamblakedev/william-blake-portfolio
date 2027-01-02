@@ -8,7 +8,6 @@ import { Glow, type Paper } from "./glow";
 import type { Light, Signal } from "./light";
 import { NameLight } from "./name";
 import { heroFragment, heroVertex, lineFragment, lineVertex } from "./shaders";
-import { pluck } from "@/lib/sound";
 import { PIECES, type PieceName } from "./pieces";
 import { Weave, weaveProgram } from "./weave";
 
@@ -46,8 +45,6 @@ type Live = {
   w: number;
   h: number;
   lx: number;
-  /** The window's right edge, from the stage's left. */
-  edge: number;
   fig?: F.Figure;
   signal: number;
   /** Length of the main line, where the signal is along it, and how much line came before, in px. */
@@ -353,7 +350,6 @@ export class Engine {
     window.addEventListener("pointermove", this.onMove, { passive: true });
     this.broke = new Break(reduced, (state) => {
       if (state === "broken" && this.grip) this.pulled = true;
-      if (state !== "whole") pluck(state === "broken" ? [0] : [1, 3, 5]);
       for (const h of this.handles) if (h.kind === "hero") h.onBreak?.(state);
     });
     window.addEventListener("pointerdown", this.onDown, { passive: true });
@@ -593,14 +589,13 @@ export class Engine {
   };
 
   private create(h: StageHandle): Live {
-    const l: Live = { mesh: null, uniforms: {}, w: -1, h: -1, lx: -1, edge: -1, signal: 0, len: 0, path: null, head: 0, base: null, built: 0 };
+    const l: Live = { mesh: null, uniforms: {}, w: -1, h: -1, lx: -1, signal: 0, len: 0, path: null, head: 0, base: null, built: 0 };
     this.live.set(h, l);
     return l;
   }
 
-  private build(h: StageHandle, l: Live, w: number, hgt: number, lx: number, edge: number, mobile: boolean) {
+  private build(h: StageHandle, l: Live, w: number, hgt: number, lx: number, mobile: boolean) {
     l.built++;
-    l.edge = edge;
     l.w = w;
     l.h = hgt;
     l.lx = lx;
@@ -777,8 +772,8 @@ export class Engine {
         continue;
       }
       const lx = lineX - r.left;
-      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || Math.abs(W - r.left - l.edge) > 0.5 || h.params.pole !== l.pole || h.params.scars !== l.scars) {
-        this.build(h, l, r.width, r.height, lx, W - r.left, mobile);
+      if (Math.abs(r.width - l.w) > 0.5 || Math.abs(r.height - l.h) > 0.5 || Math.abs(lx - l.lx) > 0.5 || h.params.pole !== l.pole || h.params.scars !== l.scars) {
+        this.build(h, l, r.width, r.height, lx, mobile);
       }
       const u = l.uniforms;
       u.uOff = [r.left, r.top];
@@ -826,9 +821,12 @@ export class Engine {
       let fade = 1;
       if (h.kind === "rail" || h.kind === "clinx" || h.kind === "paper") {
         const before = shown[shown.length - 1];
-        const lead = before && heroes.has(before) ? HERO_LEAD : -Infinity;
+        const first = !!before && heroes.has(before);
+        const lead = first ? HERO_LEAD : -Infinity;
         // Round a scar the line is longer than the page, and the signal keeps to its height on screen.
         l.head = Math.max(l.scars ? downTo(l.path!, at - r.top) : at - r.top, lead);
+        // Nothing's come down the line until the opening's over.
+        if (first && this.swept < 1) l.head = 0;
         l.signal = clamp01(l.head / l.len);
         if (l.sheet) {
           const s = l.sheet.getBoundingClientRect();
@@ -933,7 +931,7 @@ export class Engine {
         if (made) continue;
         made = true;
         k?.weave.dispose();
-        k = { weave: new Weave(this.gl, this.threads, piece.points(phone), piece.strands(phone)), rail, built: -1, x: 0, y: 0, w: 0, h: 0, lx: 0, phone, state: "", begun: false };
+        k = { weave: new Weave(this.gl, this.threads, piece.points(phone), piece.strands(phone)), rail, built: -1, x: 0, y: 0, w: 0, h: 0, lx: 0, phone, state: "", begun: !!spec.asked || !!k?.begun };
         this.woven.set(h, k);
       }
       const [left, top] = l.uniforms.uOff as number[];
@@ -950,7 +948,6 @@ export class Engine {
         aim(h, spec, k, this.reduced || k.weave.front <= 0);
         // Someone has asked for this one.
         if (spec.asked) k.begun = true;
-        if (k.begun) pluck(PIECES[spec.piece].notes(spec.state));
       }
       const from = top + k.y;
       // The signal gets here, or the page has no further to go.
@@ -958,7 +955,7 @@ export class Engine {
       if (k.begun) k.weave.front = this.reduced ? 2 : k.weave.front >= 1 ? 2 : k.weave.front + dt / piece.draw;
       const visible = from < H + 60 && from + k.h > -60;
       if (visible || k.weave.front <= 0) k.weave.step(dt);
-      h.onFrame?.({ signal: (H * HEAD_AT - from) / k.h, visible, mobile: phone });
+      h.onFrame?.({ signal: k.h > 0 ? (H * HEAD_AT - from) / k.h : 0, visible: visible && k.h > 0, mobile: phone });
     }
   }
 

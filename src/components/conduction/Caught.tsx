@@ -20,7 +20,7 @@ export function Caught() {
   const { elRef } = useWeave("caught", now, onFrame, !!scans);
   return (
     <div className="caught">
-      <div ref={elRef} className="caught-box gl-only" aria-hidden="true" />
+      <div ref={elRef} className="caught-box gl-room" aria-hidden="true" />
       <div className="caught-foot">
         <div role="group" aria-label={c.label} className="flex gap-x-7">
           {(["familiar", "unfamiliar"] as const).map((s) => (
@@ -29,8 +29,10 @@ export function Caught() {
             </button>
           ))}
         </div>
-        <p className="readout text-ink-2" role={scans ? "status" : undefined}>
-          <span key={now}>{c[now].say}</span>
+        <p className="readout text-ink-2" aria-live={scans ? "polite" : "off"}>
+          <span key={now}>
+            {c[now].say} <span className="gl-room">{c.each}</span>
+          </span>
         </p>
       </div>
     </div>

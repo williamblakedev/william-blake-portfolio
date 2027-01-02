@@ -75,7 +75,7 @@ export function Approval({ onChange, id }: { /** For a link to land on. */ id?: 
   return (
     <div ref={panelRef} id={id} role="group" aria-label={DEMO.label} data-light="panel" className="approval">
       {request && outcome !== "waiting" ? (
-        <span key={step} className={`approval-flash is-${outcome}`} aria-hidden="true">
+        <span key={`${step}${outcome}`} className={`approval-flash is-${outcome}`} aria-hidden="true">
           <span />
         </span>
       ) : null}
@@ -92,7 +92,7 @@ export function Approval({ onChange, id }: { /** For a link to land on. */ id?: 
               {REQUESTS.map((r, i) => (
                 <li key={r.call}>
                   <span className="code truncate text-ink-2">{r.call}</span>
-                  <span className={log[i] === "approved" ? "text-signal" : "text-ink"}>{VERDICT[log[i] as keyof typeof VERDICT]}</span>
+                  <span className={log[i] === "approved" ? "text-signal" : "text-ink"}>{log[i] === "undone" ? DEMO.both : VERDICT[log[i] as keyof typeof VERDICT]}</span>
                 </li>
               ))}
             </ol>

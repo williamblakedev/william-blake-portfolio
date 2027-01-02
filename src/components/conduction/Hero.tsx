@@ -6,7 +6,6 @@ import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
 import { getBroken, noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
-import { SoundSwitch } from "./SoundSwitch";
 
 export function Hero() {
   const [state, setState] = useState<BreakState>("whole");
@@ -80,7 +79,6 @@ export function Hero() {
               {state === "mended" ? <span key="mended">{hero.mended}</span> : null}
             </button>
           </span>
-          <SoundSwitch />
           <nav aria-label={hero.ways.label} className="mt-1 flex gap-x-7 md:hidden">
             <a href="#work" className="way">
               {hero.ways.work}

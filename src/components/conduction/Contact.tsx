@@ -27,7 +27,10 @@ export function Contact() {
         <p className="rise prose-body mt-8">{contact.body}</p>
       </div>
       <div className="col-wide">
-        <div ref={writing} data-weave="" className="address-box gl-only" aria-hidden="true" />
+        <div ref={writing} data-weave="" className="address-box gl-room" aria-hidden="true">
+          {/* Written out this big, people will press it. The real link is underneath. */}
+          <a href={`mailto:${site.email}`} tabIndex={-1} className="address-press" />
+        </div>
       </div>
       <div className="col-text">
         <p className="rise address-text">
