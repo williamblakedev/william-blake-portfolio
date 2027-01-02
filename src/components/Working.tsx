@@ -44,31 +44,28 @@ function turn(id: string, next: string | null, reveal = false) {
 
   const until = performance.now() + FOLDING;
   let frame = 0;
-  const takeOver = ["wheel", "touchmove", "keydown"] as const;
+  const takeOver = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
   const stop = () => {
     cancelAnimationFrame(frame);
     for (const e of takeOver) window.removeEventListener(e, stop);
   };
   const hold = () => {
+    // Gone to another page: that one's scroll isn't ours to move.
+    if (!card.isConnected) return stop();
     const off = card.getBoundingClientRect().top - at;
     if (Math.abs(off) >= 1) window.scrollBy({ top: off, left: 0, behavior: "instant" });
     if (performance.now() < until) frame = requestAnimationFrame(hold);
     else stop();
   };
-  frame = requestAnimationFrame(() => {
-    // From the next frame, so the key that opened it doesn't count.
-    for (const e of takeOver) window.addEventListener(e, stop, { passive: true });
-    hold();
-  });
+  for (const e of takeOver) window.addEventListener(e, stop, { passive: true });
+  frame = requestAnimationFrame(hold);
   stopHolding = stop;
 }
 
 /** If a card unmounts while open (route change), leave the next page closed. */
 function release(id: string) {
-  if (openId === id) {
-    openId = null;
-    stopHolding();
-  }
+  stopHolding();
+  if (openId === id) openId = null;
 }
 
 const closedOnServer = () => false;
@@ -145,7 +142,11 @@ export function WorkingCard({ id }: { id: string }) {
       if (e.key !== "Escape") return;
       const active = document.activeElement;
       if (active && cardRef.current?.contains(active)) {
-        document.getElementById(`wk-mark-${id}`)?.focus();
+        const mark = document.getElementById(`wk-mark-${id}`);
+        mark?.focus({ preventScroll: true });
+        // Under the nav, or off the screen: bring it back at once, since a smooth scroll would be cut short by turn().
+        const top = mark?.getBoundingClientRect().top ?? 0;
+        if (top < 80 || top > window.innerHeight - 40) mark?.scrollIntoView({ block: "center", behavior: "instant" });
       }
       turn(id, null);
     };
