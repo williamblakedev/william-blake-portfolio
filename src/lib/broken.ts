@@ -10,8 +10,6 @@ export type Broken = {
   cord?: string;
   /** Which pole, counting from 1. */
   pole?: number;
-  /** What the misread model made of a smudged number, and how sure it was. */
-  misread?: { page: string; text: string; sure: string };
 };
 
 const KEY = "broken";
@@ -28,7 +26,6 @@ function load(): Broken {
       ...(typeof saved.reading === "string" && { reading: saved.reading }),
       ...(typeof saved.cord === "string" && { cord: saved.cord }),
       ...(Number.isInteger(saved.pole) && { pole: saved.pole }),
-      ...(typeof saved.misread?.text === "string" && { misread: saved.misread }),
     };
   } catch {
     // Storage can be blocked. Then it only lasts until the page is closed.
