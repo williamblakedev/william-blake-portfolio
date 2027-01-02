@@ -4783,3 +4783,25 @@ html:not([data-gl="on"]) .gap-levels > span {
     transition: none !important;
   }
 }
+
+/* The words under each of these change by themselves, so there's room for the longest and the page stays put. */
+@media (max-width: 899px) {
+  .gap-foot {
+    align-content: flex-start;
+    min-height: 5.75rem;
+  }
+
+  .jobs-say > p:first-child {
+    min-height: 2lh;
+  }
+}
+
+@media (max-width: 479px) {
+  .caught-foot > p {
+    min-height: 3lh;
+  }
+
+  .jobs-say > p:first-child {
+    min-height: 4lh;
+  }
+}
