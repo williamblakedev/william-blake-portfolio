@@ -837,6 +837,8 @@ export class Engine {
         l.signal = clamp01((at - r.top) / r.height);
         draw = 1.35 * smooth(clamp01((H - r.top) / (H * 0.7)));
       }
+      // A chosen cut lights everything above it straight away, wherever the page has been scrolled to.
+      if (h.kind === "spine" && h.params.cut < 0.999 && l.signal > 0) l.signal = Math.max(l.signal, h.params.cut);
       if (h.kind !== "rail" && h.kind !== "clinx" && h.kind !== "paper") l.head = l.signal * l.len;
       u.uSignal = l.signal;
       u.uDraw = this.reduced ? 2 : draw;

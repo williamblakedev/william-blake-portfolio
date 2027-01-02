@@ -19,7 +19,7 @@ const SETTLE_MS = 350;
  * figure until they decide; one never gets that far. A yes floods the panel
  * upwards, towards the request it lets go. A no falls back down.
  */
-export function Approval({ onChange }: { onChange: (node: string, outcome: Outcome) => void }) {
+export function Approval({ onChange, id }: { /** For a link to land on. */ id?: string; onChange: (node: string, outcome: Outcome) => void }) {
   const [step, setStep] = useState(0);
   const [log, setLog] = useState<Outcome[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ export function Approval({ onChange }: { onChange: (node: string, outcome: Outco
   };
 
   return (
-    <div ref={panelRef} role="group" aria-label={DEMO.label} data-light="panel" className="approval">
+    <div ref={panelRef} id={id} role="group" aria-label={DEMO.label} data-light="panel" className="approval">
       {request && outcome !== "waiting" ? (
         <span key={step} className={`approval-flash is-${outcome}`} aria-hidden="true">
           <span />

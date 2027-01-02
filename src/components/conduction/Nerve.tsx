@@ -9,6 +9,7 @@ import type { FrameInfo } from "@/lib/conduction/engine";
 import { noteBroken } from "@/lib/broken";
 import { Chapter, Stack } from "./Chapter";
 import { useStage } from "./Root";
+import { useAsked } from "./useAsked";
 
 // Labels shown at rest; every level is reachable by hover and the stepper.
 const SHOWN = new Set(["C2", "C5", "T1", "T6", "T12", "L3", "S1", "S4-5"]);
@@ -69,6 +70,12 @@ export function Nerve() {
     setCut(idx);
     if (idx !== null) noteBroken({ cord: levels[idx].label });
   };
+
+  // Shown, not recorded as something the visitor broke.
+  useAsked(levels.length > 0, (show) => {
+    const idx = levels.findIndex((l) => l.label === show);
+    if (idx >= 0) setCut(idx);
+  });
 
   const nearest = (clientY: number, rectTop: number) => {
     const y = clientY - rectTop;

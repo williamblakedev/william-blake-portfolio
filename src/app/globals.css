@@ -3141,11 +3141,20 @@ main :is(h1, h2, h3) {
 /* ---------- What a mess comes back as (Thesis.tsx) ---------- */
 
 .results {
+  /* Above the next chapter's layer, which reaches up over the bottom of this one. */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem 1rem;
   margin-top: 2.75rem;
   margin-right: 1.5rem;
+}
+
+/* Landed on from the hero, with what led up to it still in view. */
+#platelets,
+#ask {
+  scroll-margin-top: 38vh;
 }
 
 .result {
@@ -4361,80 +4370,4 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 1.5rem;
-}
-
-/* ---------- The number to smear, and what the model reads ---------- */
-
-.misread {
-  padding-top: 15vh;
-  padding-bottom: 9vh;
-}
-
-.misread-canvas {
-  display: block;
-  width: 100%;
-  height: clamp(30rem, 74vh, 46rem);
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  /* A finger going up or down still scrolls the page. */
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.misread-canvas[data-ready] {
-  cursor: none;
-}
-
-.misread-rule {
-  display: block;
-  height: 1px;
-  margin-top: 1.25rem;
-  background: var(--rule);
-}
-
-.misread-work {
-  margin-top: 5vh;
-}
-
-.misread-sure {
-  font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem);
-  line-height: 0.98;
-  font-variant-numeric: tabular-nums;
-}
-
-.misread-notes {
-  margin-top: 1.75rem;
-}
-
-@media (min-width: 900px) {
-  .misread-work {
-    --line-in: calc(var(--line-x) - var(--cx0));
-    display: grid;
-    grid-template-columns: calc(var(--line-in) - 3rem) 1fr;
-    column-gap: 5.5rem;
-  }
-
-  .misread-says {
-    align-self: end;
-    min-height: 19rem;
-  }
-}
-
-@media (max-width: 899px) {
-  .misread {
-    padding-top: 9vh;
-  }
-
-  .misread > .col-wide {
-    width: calc(var(--cw) - 22px);
-  }
-
-  .misread-canvas {
-    height: min(104vw, 62vh);
-  }
-
-  .misread-says {
-    min-height: 17rem;
-    margin-top: 1.75rem;
-  }
 }

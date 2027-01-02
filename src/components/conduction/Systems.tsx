@@ -147,7 +147,7 @@ export function Systems() {
       elRef={elRef}
       overlay={overlay}
       pin
-      dock={<Approval onChange={onChange} />}
+      dock={<Approval id="ask" onChange={onChange} />}
     >
       <p className="rise prose-body mt-5 max-w-[36rem]">
         {c.homelab}{" "}
