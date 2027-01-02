@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { Trace } from "../journey/Trace";
 import { Film } from "./Film";
 import { Paper } from "./Paper";
 import { Reading } from "./Reading";
@@ -21,6 +22,7 @@ export function Clinx() {
             ))}
           </h2>
         </div>
+        <Trace />
         <Reading />
         <div className="col-wide over-line rise mt-[7vh]">
           <div className="max-[899px]:hidden">

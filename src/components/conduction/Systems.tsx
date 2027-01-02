@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 import { Approval, type Outcome } from "./Approval";
 import { Chapter } from "./Chapter";
 import { useStage } from "./Root";
+import { askedAbout, choose, quoteOf, useJourney } from "../journey/store";
 
 const NODES = site.conduction.systems.nodes;
 
@@ -51,6 +52,18 @@ export function Systems() {
   useEffect(() => {
     stage.current = handleRef.current;
   });
+
+  const j = useJourney();
+  const words = site.conduction.journey;
+  const item = askedAbout(j.answer);
+  const mine = item
+    ? {
+        request: { node: "visitor", call: "", from: words.fromWords(quoteOf(j.mess, item)), why: words.asks(item.text), approved: words.onApprove, rejected: words.onReject },
+        outcome: j.choice === "yes" ? ("approved" as const) : j.choice === "no" ? ("rejected" as const) : undefined,
+        decide: (o: Outcome | null) => choose(o === "approved" ? "yes" : o === "rejected" ? "no" : null),
+        change: words.change,
+      }
+    : undefined;
 
   const onChange = useCallback((node: string, outcome: Outcome) => {
     trip.current = { id: NODES.findIndex((n) => n.id === node), outcome, since: performance.now() };
@@ -147,7 +160,7 @@ export function Systems() {
       elRef={elRef}
       overlay={overlay}
       pin
-      dock={<Approval id="ask" onChange={onChange} />}
+      dock={<Approval key={j.mess} id="ask" mine={mine} onChange={onChange} />}
     >
       <p className="rise prose-body mt-5 max-w-[36rem]">
         {c.homelab}{" "}

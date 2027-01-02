@@ -1,0 +1,655 @@
+/* One message, carried from the first screen to the last. */
+
+/* ---------- The first screen ---------- */
+
+.hero-col {
+  min-height: inherit;
+}
+
+.hero-foot {
+  bottom: 2.5svh;
+}
+
+.slip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: calc(2.5svh + 6.25rem);
+}
+
+.slip-sheet {
+  position: relative;
+  padding: 0.85rem 1rem 0.7rem;
+  background: #f1ebdf;
+  color: #17130e;
+  box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.85);
+}
+
+.slip-label {
+  display: block;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: #6b6355;
+}
+
+.slip-box {
+  display: block;
+  width: 100%;
+  max-height: 11.5rem;
+  margin-top: 0.35rem;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.42;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.slip-box:focus-visible {
+  outline-color: #b63f05;
+}
+
+.slip[data-status="reading"] .slip-sheet::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--signal);
+  transform-origin: left;
+  animation: reading 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+@keyframes reading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+.slip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.75rem;
+  margin-top: 0.35rem;
+}
+
+.slip-row .go {
+  font-size: 1.35rem;
+}
+
+.slip-mine {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.1rem;
+}
+
+.slip-mine button,
+.brief-choice button {
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 620;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+  text-decoration-skip-ink: none;
+}
+
+.slip-mine button[aria-pressed="true"],
+.brief-choice button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.slip-note {
+  min-height: 1.35em;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.flying {
+  position: fixed;
+  z-index: 60;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .hero .hero-head {
+    top: 6.9rem;
+    font-size: clamp(2.1rem, 11vw, 4rem);
+  }
+
+  .hero .hero-say {
+    top: calc(6.9rem + clamp(2.1rem, 11vw, 4rem) * 2.52 + 0.8rem);
+    max-width: 27ch;
+    font-size: 1.1rem;
+  }
+
+  .hero .hero-say span {
+    display: none;
+  }
+
+  /* The words take the top of the screen, so the foot has room for one line only. */
+  .hero .hero-foot {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+    bottom: 0.25rem;
+  }
+
+  .slip {
+    bottom: 3.5rem;
+  }
+
+  /* Room for all of it: the hero grows on a short phone. */
+  .hero .hero-col {
+    min-height: max(100svh, 47rem);
+  }
+
+  .slip-box {
+    max-height: 17rem;
+    font-size: 1rem;
+  }
+
+  .hero .hero-foot .snap {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero .hero-head {
+    top: 14.5%;
+    font-size: min(var(--name-size) * 0.68, 14.5vh);
+  }
+
+  .hero .hero-say {
+    top: 22%;
+  }
+
+  .slip {
+    right: auto;
+    width: min(calc(var(--line-x) - var(--cx0) - 7rem), 58rem);
+  }
+
+  .slip-sheet {
+    padding: 1.1rem 1.4rem 1rem;
+  }
+
+  .slip-box {
+    font-size: clamp(1.125rem, 2vh, 1.5rem);
+    max-height: 22svh;
+  }
+
+  .hero .hero-col {
+    min-height: max(100svh, 45rem);
+  }
+}
+
+/* ---------- The words on the line ---------- */
+
+.ticker {
+  position: fixed;
+  z-index: 20;
+  top: 16svh;
+  height: 62svh;
+  left: calc(var(--line-x) + 9px);
+  width: 1.5rem;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  transition:
+    opacity 0.35s ease,
+    left 0.6s var(--glide),
+    visibility 0.35s;
+}
+
+.ticker[data-off] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.ticker-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  color: var(--ink-2);
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 1px 2px var(--bg);
+  will-change: transform;
+}
+
+.ticker-mark {
+  color: var(--signal);
+}
+
+.ticker-mark[data-choice="yes"] {
+  background: var(--signal);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+.ticker-mark[data-choice="no"] {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+}
+
+.ticker-said {
+  color: var(--signal);
+}
+
+@media (min-width: 900px) {
+  .ticker[data-edge] {
+    left: calc(var(--vw) - 2.1rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .ticker {
+    left: calc(var(--vw) - 16px - 1.35rem);
+    width: 1.1rem;
+  }
+
+  .ticker-strip {
+    font-size: 0.9375rem;
+    line-height: 1.1rem;
+  }
+
+  /* Room for the words beside the panel. */
+  #work .stage-dock {
+    margin-inline: var(--gut) calc(var(--gut) + 20px);
+    width: auto;
+  }
+}
+
+/* ---------- The trace, on Clinx's paper ---------- */
+
+.trace {
+  position: relative;
+  margin-inline: var(--gut);
+  margin-top: 6vh;
+  margin-bottom: 12vh;
+  scroll-margin-top: 5rem;
+}
+
+.trace-say h3 {
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 3rem);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.trace-say p {
+  max-width: 26rem;
+  margin-top: 1rem;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.trace-say .trace-check {
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+
+.trace-sheet {
+  padding: 1.25rem 1.4rem;
+  background: #fbf8f1;
+  box-shadow: 0 24px 50px -30px rgba(40, 24, 8, 0.55);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.trace-sheet mark {
+  background: transparent;
+  color: inherit;
+  border-bottom: 1.5px solid rgba(182, 63, 5, 0.4);
+  box-decoration-break: clone;
+  transition: background-color 0.3s ease;
+}
+
+.trace-sheet mark.is-on {
+  background: rgba(255, 122, 46, 0.34);
+  border-bottom-color: var(--signal);
+}
+
+.trace-gist {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 110;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.trace-list h4,
+.brief-group h3,
+.brief-sent h3 {
+  margin-top: 1.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1.5px solid var(--rule-strong);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+.trace-list button {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 0.45rem;
+  cursor: pointer;
+  text-align: left;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  transition: color 0.2s ease;
+}
+
+.trace-list button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.trace-list button[aria-pressed="true"] .trace-line {
+  background: rgba(255, 122, 46, 0.34);
+  box-decoration-break: clone;
+}
+
+.trace-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.trace-wires path {
+  stroke: var(--signal);
+  stroke-width: 1;
+  stroke-opacity: 0.32;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.trace[data-seen] .trace-wires path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s ease;
+}
+
+.trace-wires path.is-on {
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+}
+
+.trace[data-seen] .trace-wires path.is-on {
+  animation: wire 0.55s ease both;
+}
+
+@keyframes wire {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (min-width: 900px) {
+  .trace {
+    margin-inline: var(--cx0) 0;
+    width: var(--cw);
+    display: grid;
+    /* The message, the lines, and past the page's line, what's going on. */
+    grid-template-columns: calc((var(--line-x) - var(--cx0)) * 0.5) calc((var(--line-x) - var(--cx0)) * 0.5 - 2.5rem) 1fr;
+    column-gap: 0;
+    align-items: start;
+  }
+
+  .trace-from {
+    grid-area: 1 / 1;
+  }
+
+  .trace-list {
+    grid-area: 1 / 2;
+    padding-left: clamp(3rem, 5vw, 6rem);
+  }
+
+  .trace-say {
+    grid-area: 1 / 3;
+    padding-left: 5rem;
+  }
+
+  .trace-list h4 {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .trace {
+    margin-right: calc(var(--gut) + 22px);
+  }
+
+  .trace-from {
+    position: sticky;
+    z-index: 2;
+    top: 3.75rem;
+    margin-top: 1.25rem;
+    padding-block: 0.25rem 0.6rem;
+    background: #f1ebdf;
+  }
+
+  .trace-sheet {
+    padding: 0.8rem 0.9rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    max-height: 42svh;
+    overflow-y: auto;
+  }
+
+  .trace-list {
+    padding-top: 0.75rem;
+  }
+
+  .trace-list button {
+    padding-block: 0.7rem;
+  }
+
+  .trace-wires {
+    display: none;
+  }
+}
+
+/* ---------- The brief ---------- */
+
+.brief > header h2 {
+  max-width: 20ch;
+  margin-top: 0.75rem;
+  font-size: clamp(2.1rem, 1rem + 4vw, 5.2rem);
+  line-height: 0.98;
+  color: var(--ink);
+}
+
+.brief-lead {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.brief-cols {
+  display: grid;
+  gap: 0 3rem;
+  margin-top: 2rem;
+}
+
+.brief-group li {
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brief-item {
+  display: block;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.brief-quote {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+li[data-choice="no"] .brief-item {
+  text-decoration: line-through;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  color: var(--ink-3);
+}
+
+li[data-choice="yes"] .brief-item {
+  background: rgba(255, 122, 46, 0.34);
+  display: inline;
+  box-decoration-break: clone;
+}
+
+.brief-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.brief-choice > span {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+.brief aside figure svg {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 1;
+  margin-top: 1rem;
+  fill: none;
+  overflow: visible;
+}
+
+.brief aside polyline {
+  stroke: var(--ink);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brief aside polyline.is-hot {
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+.brief aside figcaption {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.brief aside figcaption strong {
+  display: block;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.1875rem;
+  color: var(--ink);
+}
+
+.brief-sent p {
+  margin-top: 0.6rem;
+  white-space: pre-wrap;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.brief-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2.5rem;
+  row-gap: 0.25rem;
+  margin-top: 2.5rem;
+}
+
+.brief-end .go {
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 3.2rem);
+}
+
+.brief-note {
+  flex-basis: 100%;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 900px) {
+  /* The line runs down the sheet, and the headline stays this side of it. */
+  .brief > header h2 {
+    max-width: calc(var(--line-x) - var(--cx0) - 3rem);
+    font-size: clamp(2.1rem, 0.8rem + 3.2vw, 4.6rem);
+  }
+
+  .brief-cols {
+    grid-template-columns: calc((var(--line-x) - var(--cx0)) * 0.5 - 1.5rem) calc((var(--line-x) - var(--cx0)) * 0.5 - 4rem) 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .brief-end {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .brief aside {
+    grid-area: 1 / 3 / 3 / 4;
+    padding-left: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace[data-seen] .trace-wires path {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .ticker {
+    display: none;
+  }
+}
