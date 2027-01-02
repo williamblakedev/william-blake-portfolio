@@ -282,17 +282,46 @@ function rehearse() {
   void createImageBitmap(canvas).then((x) => x.close(), () => {});
 }
 
-/** Done as the scene comes near: most people never get as far as clicking. */
+/** How long the page has to be still before the rehearsal, which holds up the next frame. */
+const STILL_MS = 220;
+
+/** Done once the scene is near and the scrolling has paused, or as someone reaches for the link: most people never get as far as clicking. */
 export function prepare() {
   const grid = document.getElementById("grid");
   if (!grid) return;
+  let timer = 0;
+  const go = () => {
+    stop();
+    if (grid.isConnected) rehearse();
+  };
+  const wait = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      // Gone by without stopping: it can wait until they come back.
+      const { top, bottom } = grid.getBoundingClientRect();
+      const room = window.innerHeight / 2;
+      if (!grid.isConnected || (top < window.innerHeight + room && bottom > -room)) go();
+    }, STILL_MS);
+  };
+  const reach = (e: Event) => {
+    if ((e.target as Element).closest(`a[href="${PATH}"]`)) go();
+  };
+  const reaches = ["pointerover", "focusin"] as const;
+  const stop = () => {
+    clearTimeout(timer);
+    near.disconnect();
+    window.removeEventListener("scroll", wait);
+    for (const e of reaches) grid.removeEventListener(e, reach);
+  };
   const near = new IntersectionObserver(
     ([at]) => {
       if (!at.isIntersecting) return;
       near.disconnect();
       // The photo's sky, so it's there when the scene has become it.
       new Image().src = "/work/dusk.webp";
-      rehearse();
+      window.addEventListener("scroll", wait, { passive: true });
+      for (const e of reaches) grid.addEventListener(e, reach, { passive: true });
+      wait();
     },
     { rootMargin: "50% 0px" },
   );

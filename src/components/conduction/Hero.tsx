@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { site } from "@/content/site";
 import type { BreakState } from "@/lib/conduction/break";
@@ -79,6 +80,17 @@ export function Hero() {
               {state === "mended" ? <span key="mended">{hero.mended}</span> : null}
             </button>
           </span>
+          <nav aria-label={hero.ways.label} className="mt-1 flex gap-x-7 md:hidden">
+            <a href="#work" className="way">
+              {hero.ways.work}
+            </a>
+            <Link href="/cv" className="way">
+              {hero.ways.cv}
+            </Link>
+            <a href={`mailto:${site.email}`} className="way">
+              {hero.ways.email}
+            </a>
+          </nav>
         </div>
       </div>
     </section>

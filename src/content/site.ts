@@ -158,12 +158,14 @@ export const site = {
       broken: "Broken.",
       mended: "It found a way round.",
       demo: { label: "Try Clinx live", href: "/clinx" },
+      /** Phones only: wider screens have these in the nav. */
+      ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
     },
     /** The box under the hero, and what happens to what's put in it (components/untangle). */
     mess: {
       section: "Try it",
       knots: "Pull one.",
-      knotsSay: "Three rambling messages, made up. Claude bends each one into the thing it’s about, then sorts out what to do and what’s still unclear.",
+      knotsSay: "Each knot is a rambling message I made up. Claude turns it into a to-do list, with the dates and what’s still unclear.",
       label: "Now give me yours.",
       go: "Untangle it",
       privacy: "Claude reads it, and this site keeps nothing. Leave out anything private.",
@@ -175,7 +177,7 @@ export const site = {
       pull: "Pull the loose end",
       gave: "What you gave me",
       bending: "Claude is bending this out of the message",
-      bent: "Claude bent this out of the message. Turn it round.",
+      bent: "Claude bent this out of the message. Turn it round, then pull the loose end for the list.",
       made: (thing: string) => `${thing}, in wire. Claude made it from the message.`,
       kinds: { do: "To do", when: "Dates", know: "Good to know", ask: "Still unclear" },
       quote: "From",
@@ -315,7 +317,8 @@ export const site = {
       title: ["Lab report in,", "data out."],
       cta: "Try Clinx",
       body: "Clinx shows where every value came from, and asks a person when one might be wrong.",
-      film: "Recording: correcting a misread urea result in Clinx, then moving on to the next value to check",
+      still: "/work/clinx-caught.webp",
+      stillAlt: "Clinx’s review screen: urea was read as 45, marked low confidence, with the note “Two readings of this scan disagree about this row: check it against the page”.",
       // Five neighbouring rows of the sample scan (public/work/report.webp, cut from public/clinx/data/scan-1.webp). `y` is the row's middle in that picture.
       reading: {
         alt: "Part of a scanned lab report for a fictional patient, with sixteen blood test results",

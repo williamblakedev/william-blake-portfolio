@@ -1313,13 +1313,13 @@ html:not([data-gl="on"]) .gl-room {
 @media (max-width: 899px) {
   .stage-col.is-pinned {
     --figure: max(500px, 100svh);
-    --hold: 45svh;
+    --hold: 25svh;
     height: calc(var(--figure) + var(--hold));
   }
 
   .stage-col.is-pinned.has-dock {
     --figure: max(660px, 100svh);
-    --hold: 25svh;
+    --hold: 12svh;
   }
 
   .is-pinned > .stage-sticky {
@@ -2035,19 +2035,25 @@ html[data-over="paper"] body > header {
   }
 }
 
-.film-notes {
+.film-notes,
+.clinx-notes {
   display: grid;
   gap: 1.75rem 3rem;
+}
+
+.film-notes {
   margin-top: 1rem;
 }
 
 @media (min-width: 900px) {
-  .film-notes {
+  .film-notes,
+  .clinx-notes {
     grid-template-columns: calc(var(--line-x) - var(--cx0) - 3rem) 1fr;
   }
 
   /* Clear of the line, which comes down on this column's edge. */
-  .film-notes > :last-child {
+  .film-notes > :last-child,
+  .clinx-notes > :last-child {
     justify-self: end;
     padding-left: 2.5rem;
   }
@@ -2084,7 +2090,7 @@ html[data-over="paper"] body > header {
 /* ---------- Dusk: the power line ---------- */
 
 .dusk {
-  height: 160vh;
+  height: 145vh;
 }
 
 .dusk-stage {
@@ -2172,7 +2178,7 @@ html[data-gl="off"] .dusk-foot {
 
 @media (max-width: 899px) {
   .dusk {
-    height: 145vh;
+    height: 130vh;
   }
 
   .dusk-head h2 {
@@ -3321,7 +3327,8 @@ main :is(h1, h2, h3) {
 
 .offer {
   padding-block: 12vh 10vh;
-  scroll-margin-top: 1rem;
+  /* Clear of the header, on a short screen too. */
+  scroll-margin-top: max(1rem, 5.5rem - 12vh);
 }
 
 /* Three messes on one thread, which runs to the line. The canvas draws them; the buttons are where they hang. */

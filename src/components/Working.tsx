@@ -44,6 +44,7 @@ function turn(id: string, next: string | null, reveal = false) {
 
   const until = performance.now() + FOLDING;
   let frame = 0;
+  let held = false;
   const takeOver = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
   const stop = () => {
     cancelAnimationFrame(frame);
@@ -53,7 +54,10 @@ function turn(id: string, next: string | null, reveal = false) {
     // Gone to another page: that one's scroll isn't ours to move.
     if (!card.isConnected) return stop();
     const off = card.getBoundingClientRect().top - at;
-    if (Math.abs(off) >= 1) window.scrollBy({ top: off, left: 0, behavior: "instant" });
+    // A frame that comes too late mustn't undo a scroll made since, unless it's the first and nothing has been held yet.
+    const late = held && performance.now() >= until;
+    held = true;
+    if (!late && Math.abs(off) >= 1) window.scrollBy({ top: off, left: 0, behavior: "instant" });
     if (performance.now() < until) frame = requestAnimationFrame(hold);
     else stop();
   };

@@ -9,7 +9,11 @@ import { Ball, type Hung, type Near, type Tones } from "./knot";
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
-type One = { ball: Ball; spot: HTMLElement; seed: number; x: number; y: number; r: number; /** 0 to 1: being looked at, and being there at all. */ keen: number; here: number; turn: number; tilt: number };
+/** Seconds each one takes to loosen and wind up again, and from one starting to the next. */
+const LOOSEN = 2;
+const NEXT = 1.5;
+
+type One = { ball: Ball; spot: HTMLElement; seed: number; x: number; y: number; r: number; /** 0 to 1: being looked at, and being there at all. */ keen: number; here: number; /** Coming undone for a moment, to show that it does. */ loose: number; turn: number; tilt: number };
 
 export class Hang {
   private fib: Fibres | null;
@@ -27,6 +31,9 @@ export class Hang {
   private seen = false;
   private keen = -1;
   private taken = -1;
+  /** Seconds into showing that they come undone, which they do once, or not at all if someone finds out first. */
+  private shown = 0;
+  private met = false;
   private near: Near & { tx: number; ty: number; to: number } = { x: 0, y: 0, on: 0, tx: 0, ty: 0, to: 0 };
   private watch?: IntersectionObserver;
   private size?: ResizeObserver;
@@ -43,7 +50,7 @@ export class Hang {
       const letters = lettersOf(mess);
       await pause();
       if (gone()) return null;
-      const one = { ball: new Ball(letters, font, tones, seed), spot: spots[n], seed, x: 0, y: 0, r: 1, keen: 0, here: still ? 1 : 0, turn: n * 1.3, tilt: n * 0.25 };
+      const one = { ball: new Ball(letters, font, tones, seed), spot: spots[n], seed, x: 0, y: 0, r: 1, keen: 0, here: still ? 1 : 0, loose: 0, turn: n * 1.3, tilt: n * 0.25 };
       hang.wind(one, canvas.getBoundingClientRect());
       hang.all.push(one);
     }
@@ -129,10 +136,12 @@ export class Hang {
   /** One of them has someone's attention. -1 for none. */
   look(n: number) {
     this.keen = n;
+    if (n >= 0) this.met = true;
   }
 
   /** Where one is, for the big knot to grow out of. It stays where it is until the big one covers it. */
   take(n: number): Hung {
+    this.met = true;
     const o = this.all[n];
     const box = this.canvas.getBoundingClientRect();
     return { x: box.left + o.x, y: box.top + o.y, r: this.radius(o), t: this.t, turn: o.turn, tilt: this.tilt(o), seed: o.seed };
@@ -153,6 +162,11 @@ export class Hang {
     return o.r * (1 + 0.07 * o.keen);
   }
 
+  /** How much of it is wound up. */
+  private wound(o: One) {
+    return o.here * (1 - 0.5 * o.loose);
+  }
+
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
     // A device too busy for more than a frame or two a second still gets them wound up on time.
@@ -168,7 +182,11 @@ export class Hang {
     near.on += (near.to - near.on) * (1 - Math.exp(-dt * 7));
     near.x += (near.tx - near.x) * (1 - Math.exp(-dt * 14));
     near.y += (near.ty - near.y) * (1 - Math.exp(-dt * 14));
+    // From once they're all wound up, and well up the screen. Once begun it finishes, wherever they've been scrolled to.
+    if (this.shown > 0 || (this.up > 0.97 && this.all.every((o) => o.here > 0.97))) this.shown += dt;
     this.all.forEach((o, n) => {
+      const at = clamp01((this.shown - 0.5 - n * NEXT) / LOOSEN);
+      o.loose += ((this.met ? 0 : Math.sin(at * Math.PI) ** 2) - o.loose) * (1 - Math.exp(-dt * 10));
       o.keen += ((n === this.keen ? 1 : 0) - o.keen) * (1 - Math.exp(-dt * 6));
       // One after another, left to right.
       const wound = clamp01((this.up - n * 0.16) / 0.6);
@@ -184,7 +202,7 @@ export class Hang {
     const at = { x: near.x - box.left, y: near.y - box.top, on: near.on };
     for (const o of this.all) {
       // It winds itself up out of loose loops.
-      const r = this.radius(o) * (1 + 0.5 * (1 - smooth(o.here)) ** 2);
+      const r = this.radius(o) * (1 + 0.5 * (1 - smooth(this.wound(o))) ** 2);
       o.ball.curve(t, r, o.turn, this.tilt(o), o.x, o.y);
       o.ball.place(at, r / o.ball.reach);
     }
@@ -196,9 +214,9 @@ export class Hang {
       for (const o of this.all) {
         if (o.here < 0.01) continue;
         const { ball } = o;
-        const there = smooth(o.here);
+        const there = smooth(this.wound(o));
         fib.bundle(ball, t, { rad: this.radius(o) * 0.105, strands: this.W < 600 ? 20 : 30, alpha: Math.min(1, there * 1.6), upto: ball.points * there, keen: o.keen, seed: o.seed });
-        fib.letters(ball, smooth(clamp01(o.here * 1.8 - 0.8)) * (0.9 + 0.3 * o.keen), Math.min(1, (o.r / ball.reach) * 1.2));
+        fib.letters(ball, smooth(clamp01(this.wound(o) * 1.8 - 0.8)) * (0.9 + 0.3 * o.keen), Math.min(1, (o.r / ball.reach) * 1.2));
       }
       return;
     }
@@ -218,7 +236,7 @@ export class Hang {
     for (const o of this.all) {
       if (!o.here) continue;
       const { ball } = o;
-      const there = smooth(o.here);
+      const there = smooth(this.wound(o));
       c.setTransform(k, 0, 0, k, 0, 0);
       c.lineWidth = 1;
       c.globalAlpha = (0.42 + 0.3 * o.keen) * there;

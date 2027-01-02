@@ -16,7 +16,7 @@ const GROW = 900;
 /** Nobody has to find the loose end. It gives by itself in the end. */
 const PATIENCE = 9000;
 /** Longer with something to look at and turn round, counted from when it's finished. */
-const LOOKED = 8000;
+const LOOKED = 20_000;
 /** As long as a piece could take, should its end never come. */
 const NEVER = 40_000;
 
