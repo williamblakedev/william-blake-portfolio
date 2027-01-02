@@ -8,6 +8,7 @@ import type { FrameInfo } from "@/lib/conduction/engine";
 import { noteBroken } from "@/lib/broken";
 import { useStage } from "./Root";
 import { useAsked } from "./useAsked";
+import { WorkingCard, WorkingMark } from "@/components/Working";
 
 /** The frame round the top of a pole: its corner, width and height. */
 const frame = (p: Pole) => {
@@ -89,6 +90,7 @@ export function Grid() {
   });
 
   return (
+    <>
     <section id="grid" ref={sectionRef} aria-labelledby="grid-title" data-chapter={c.org} className="dusk relative">
       <div ref={elRef} className="dusk-stage">
         <div className="col-wide dusk-head">
@@ -136,7 +138,10 @@ export function Grid() {
         <div className="col-wide dusk-foot">
           <p className="dusk-stat">
             <span className="display text-[clamp(3rem,2rem+3.6vw,5.6rem)] text-signal">95%</span>
-            <span className="max-w-[14rem] text-base leading-snug text-ink-2 min-[900px]:max-w-[11rem]">{c.stat}</span>
+            <span className="max-w-[14rem] text-base leading-snug text-ink-2 min-[900px]:max-w-[11rem]">
+              {c.stat}
+              <WorkingMark id="pole-95" />
+            </span>
           </p>
           <div className="max-w-[31rem]">
             <p className="text-base leading-normal text-ink min-[900px]:text-[1.1875rem]">{c.body}</p>
@@ -153,5 +158,7 @@ export function Grid() {
         </div>
       </div>
     </section>
+    <WorkingCard id="pole-95" />
+    </>
   );
 }

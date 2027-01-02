@@ -4371,3 +4371,185 @@ html[data-demo] body > :is(header, a[href="#main"]) {
   align-items: baseline;
   column-gap: 1.5rem;
 }
+
+/* ---------- The working ---------- */
+
+.wk-mark {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.12em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 106;
+  font-size: 0.6em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: super;
+  color: var(--signal);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+/* The mark stays small, but its tap area is at least 44 by 44. */
+.wk-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.wk-mark:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--signal-hot);
+}
+
+.wk-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--glide);
+}
+
+.wk-fold[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.wk-fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wk-card {
+  --wk-paper: #f1ebdf;
+  --wk-ink: #17130e;
+  --wk-ink-2: #4d463b;
+  --wk-ink-3: #6b6355;
+  --wk-signal: #b63f05;
+  --wk-signal-hot: #8f2f00;
+  --wk-rule: rgba(23, 19, 14, 0.16);
+  margin-top: 1.1rem;
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  background: var(--wk-paper);
+  color: var(--wk-ink);
+  border-top: 2px solid var(--wk-signal);
+  border-bottom: 1px solid var(--wk-rule);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.wk-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 106;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--wk-ink-3);
+}
+
+.wk-kicker span:first-child {
+  color: var(--wk-ink-2);
+}
+
+.wk-claim {
+  margin-top: 0.9rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  line-height: 1.45;
+  color: var(--wk-ink);
+}
+
+.wk-rows {
+  margin-top: 1rem;
+}
+
+.wk-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--wk-rule);
+}
+
+.wk-row dt {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 106;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--wk-ink-3);
+}
+
+.wk-row dd {
+  color: var(--wk-ink-2);
+}
+
+.wk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.35rem;
+}
+
+.wk-link {
+  color: var(--wk-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--wk-signal);
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.wk-link:hover {
+  color: var(--wk-signal-hot);
+}
+
+.wk-foot {
+  margin-top: 0.25rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--wk-rule);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: var(--wk-ink-3);
+}
+
+@media (max-width: 520px) {
+  .wk-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-fold {
+    transition: none;
+  }
+}
+
+/* The dusk working follows the section in flow, so the stage stays sticky and unchanged when it opens. */
+.dusk + .wk-fold {
+  margin-left: var(--cx0);
+  width: calc(var(--line-x) - var(--cx0) - 2.5rem);
+}
+
+.dusk + .wk-fold .wk-card {
+  margin-bottom: clamp(2.5rem, 6vh, 5rem);
+}
+
+@media (max-width: 899px) {
+  .dusk + .wk-fold {
+    margin-left: var(--gut);
+    margin-right: calc(var(--gut) + 22px);
+    width: auto;
+  }
+}
