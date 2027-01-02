@@ -67,7 +67,7 @@ export function MoreWork() {
             </li>
           ))}
         </ol>
-        <article id="writing" data-light="rule" data-branch="rule" className="far-row is-short rise">
+        <article id="writing" data-light="rule" data-branch="rule" className="far-row is-short rise scroll-mt-16">
           <div>
             <h3 className="label text-ink-2">Latest writing</h3>
             <p className="display mt-3 text-[clamp(1.5rem,1.1rem+1.5vw,2.6rem)] text-ink">

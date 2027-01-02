@@ -161,7 +161,7 @@ export const site = {
       /** Phones only: wider screens have these in the nav. */
       ways: { label: "Shortcuts", work: "Work", cv: "CV", email: "Email me" },
     },
-    /** The box under the hero, and what happens to what's put in it (components/untangle). */
+    /** The knots under the hero, the box before the contact section, and what happens to what's put in it (components/untangle). */
     mess: {
       section: "Try it",
       knots: "Pull one.",
@@ -193,9 +193,9 @@ export const site = {
       close: "Close",
       back: "Back to the box",
       why: {
-        failed: "That didn’t come back. Your words are still in the box, so try again or use one of mine.",
-        busy: "A lot of messes today. Try again later, or use one of mine.",
-        off: "This only does the ready-made ones right now. Pick one of those.",
+        failed: "That didn’t come back. Your words are still in the box, so try again, or pull one of mine at the top of the page.",
+        busy: "A lot of messes today. Try again later, or pull one of mine at the top of the page.",
+        off: "This only does the ready-made ones right now. They’re at the top of the page.",
         size: "That was too long or too short to work with.",
       },
     },
@@ -221,7 +221,6 @@ export const site = {
       tool: { cta: "Try the exam", href: "/isncsci" },
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
-      href: "https://github.com/Vrishab17/SpinalCordProject",
       photo: "/images/health-nz.jpg",
       photoAlt: "William Blake with the Health New Zealand spinal cord injury assessment team",
       photoCaption: "With the Health NZ spinal cord injury assessment team.",

@@ -3175,6 +3175,8 @@ main :is(h1, h2, h3) {
 
 .yours {
   padding-block: 9vh 4vh;
+  /* Clear of the header, on a short screen too. */
+  scroll-margin-top: max(0px, 5.5rem - 9vh);
 }
 
 .yours .mess {
@@ -3190,7 +3192,7 @@ main :is(h1, h2, h3) {
 
 .offer {
   padding-block: 11vh 9vh;
-  scroll-margin-top: 1rem;
+  scroll-margin-top: max(1rem, 5.5rem - 11vh);
 }
 
 /* Three messes on one thread, which runs to the line. The canvas draws them; the buttons are where they hang. */
@@ -3394,10 +3396,6 @@ main :is(h1, h2, h3) {
     left: calc(var(--line-x) - var(--cx0) + 2.5rem);
     max-width: none;
     font-size: clamp(1.25rem, 0.75rem + 0.95vw, 2rem);
-  }
-
-  .offer {
-    padding-block: 11vh 9vh;
   }
 
   .knots-about {
