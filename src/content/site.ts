@@ -16,7 +16,7 @@ export const site = {
   /** Under every post: who wrote it. */
   byline: "I’m William Blake, a software engineer in Auckland, New Zealand. I build LLM agents, apps and data pipelines, and test how they fail.",
   // When each page's text last changed, for the sitemap. Update these with the copy.
-  updated: { home: "2027-01-01", about: "2027-01-01", cv: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01", work: "2027-01-01" },
+  updated: { home: "2027-01-02", about: "2027-01-01", cv: "2027-01-01", services: "2027-01-01", mcpServers: "2027-01-01", isncsci: "2027-01-01", clinx: "2027-01-01", work: "2027-01-01" },
   headshot: {
     src: "/images/william-blake-software-engineer-auckland.jpg",
     alt: "William Blake, software engineer in Auckland, New Zealand",
