@@ -179,7 +179,7 @@ export const site = {
       pull: "Pull the loose end",
       gave: "What you gave me",
       bending: "Claude is bending this out of the message",
-      bent: "Claude bent this out of the message. Turn it round.",
+      bent: "Claude bent this out of the message. Turn it round, then pull the loose end for the list.",
       made: (thing: string) => `${thing}, in wire. Claude made it from the message.`,
       kinds: { do: "To do", when: "Dates", know: "Good to know", ask: "Still unclear" },
       quote: "From",
@@ -218,7 +218,8 @@ export const site = {
         "The ISNCSCI exam is how clinicians classify a spinal cord injury. It tests 28 levels, C2 down to S4-5, and a clinician acts on the result.",
         "I led the five-person team that built an app for it, from the first sessions with clinicians to the handover. Health New Zealand now runs a production version.",
       ],
-      tool: { cta: "Try the exam", href: "/isncsci" },
+      tool: { cta: "Try the exam", href: "/isncsci", note: "Made-up scores, for education only.", still: "/work/exam-t4.webp", stillAlt: "The exam page: scores of 2 and 5 down to T4, zeros below it, and a body chart lit to the same level." },
+      source: "https://github.com/Vrishab17/SpinalCordProject",
       tryIt: "Choose a level on the cord. Everything below it stops getting the signal. That’s the picture the exam maps out.",
       stack: ["Next.js", "React", "TypeScript", "Supabase"],
       photo: "/images/health-nz.jpg",
@@ -313,6 +314,8 @@ export const site = {
       title: ["Lab report in,", "data out."],
       cta: "Try Clinx",
       body: "Clinx shows where every value came from, and asks a person when one might be wrong.",
+      still: "/work/clinx-caught.webp",
+      stillAlt: "Clinx’s review screen: urea was read as 45, marked low confidence, with the note “Two readings of this scan disagree about this row: check it against the page”.",
       // Five neighbouring rows of the sample scan (public/work/report.webp, cut from public/clinx/data/scan-1.webp). `y` is the row's middle in that picture.
       reading: {
         alt: "Part of a scanned lab report for a fictional patient, with sixteen blood test results",

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Claim, WorkingCard } from "@/components/Working";
 import { site } from "@/content/site";
@@ -29,6 +30,7 @@ export function Clinx() {
                 <Claim id="clinx-provenance" text={clinx.body} />
               </p>
               <WorkingCard id="clinx-provenance" />
+              <Image src={clinx.still} alt={clinx.stillAlt} width={780} height={378} sizes="(min-width: 900px) 34rem, 90vw" className="mt-8 w-full max-w-[34rem]" />
             </div>
             <div>
               <p className="flex flex-wrap items-center gap-x-8 gap-y-2">

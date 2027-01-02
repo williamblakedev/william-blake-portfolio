@@ -14,7 +14,7 @@ export function MoreWork() {
   const [post] = posts;
   const projects = ORDER.map((n) => site.projects.find((p) => p.name === n)).filter((p) => p !== undefined);
   return (
-    <section id="more" aria-labelledby="more-title" className="relative pt-[6vh]">
+    <section id="more" aria-labelledby="more-title" className="relative pt-[6vh] pb-[6vh]">
       <Rail />
       {/* An older address for this section. */}
       <span id="projects" className="absolute top-0" />
